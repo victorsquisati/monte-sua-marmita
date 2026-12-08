@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Monte sua marmita · Dias de Marmita</title>
+<title>Sua marmita, do seu jeito · Dias de Marmita</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--creme:#FBF1D6;--papel:#FFFBF0;--mostarda:#F2B71F;--verde:#1DB87A;--verde-escuro:#0F7A50;--tomate:#E2402B;--tinta:#1E1712;
@@ -146,12 +146,163 @@ header h1,.painel h2{letter-spacing:-.01em}
   .passos{flex-wrap:wrap;overflow:visible}.passo{flex:1 1 auto}
 }
 @media (prefers-reduced-motion:reduce){.pd{transition:opacity .2s;transform:none}.fala img.pop,.opt.no{animation:none}.zona{transition:opacity .2s}.zona.sai{transform:none}}
+
+/* ===== versão clean: alimento em porção, cartão claro, nome embaixo e "+" redondo ===== */
+.opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts.linhas{grid-template-columns:1fr}
+.opt{position:relative;border:0;box-shadow:none;background:var(--papel);border-radius:20px;padding:12px 54px 12px 16px;min-height:60px;transition:transform .1s ease-out,background .2s}
+.opt:active{transform:scale(.97);box-shadow:none}
+.opt.tile{display:block;padding:8px 12px 12px}
+.opt.tile img{display:block;width:100%;height:auto;aspect-ratio:1;border:0;border-radius:0;mix-blend-mode:multiply}
+.opt.tile span{display:block;padding-right:38px;min-height:2.4em}
+.mais{position:absolute;right:10px;bottom:10px;width:32px;height:32px;border-radius:50%;background:var(--tinta);display:grid;place-items:center;transition:background .2s}
+.mais::before{content:"+";color:var(--creme);font:normal 700 1.25rem/1 var(--texto)}
+.opt:not(.tile) .mais{bottom:50%;transform:translateY(50%)}
+.opt[aria-pressed=true]{background:color-mix(in srgb,var(--mostarda) 42%,var(--papel));box-shadow:inset 0 0 0 3px var(--tinta)}
+.opt[aria-pressed=true]::after{content:none}
+.opt[aria-pressed=true] .mais{background:var(--verde-escuro)}.opt[aria-pressed=true] .mais::before{content:"✓";font-size:1rem}
+.opt.fixo{display:flex;padding:6px 16px 6px 8px;background:var(--papel)}.opt.fixo img{width:72px;height:72px;border:0;mix-blend-mode:multiply}
+.passo{border:0;border-radius:999px;background:var(--papel);padding:6px 16px}
+.passo[aria-current=step]{box-shadow:none}
+.bubble{border:0;box-shadow:none;border-radius:18px}.bubble::before{border-right-color:var(--papel)}
+.painel h2{text-transform:none;font-size:1.5rem}
+.painel h3{text-transform:none;letter-spacing:0;font-size:1rem;color:var(--tinta);margin:18px 0 8px}
+.combo,.lista li,.rev dl{border:0;border-radius:20px}
+.lista li{padding:10px 12px;flex-wrap:wrap}.lista li>span{flex:1 1 55%}.lista .qty{margin-left:auto}
+.mini{display:flex;flex:none}.mini img{width:48px;height:48px;mix-blend-mode:multiply}.mini img+img{margin-left:-18px}
+.combo button{border:0;border-radius:999px;padding:4px 14px}
+.atual{border:0;box-shadow:none;border-radius:20px}
+.add{border:0;border-radius:999px}.add.outra{box-shadow:inset 0 0 0 2px var(--tinta)}
+.send{border-radius:999px}
+.rev input,.rev textarea{border-width:2px}
+.desfazer button{border-width:2px;border-radius:999px}
+@media (min-width:900px){.opts{grid-template-columns:repeat(3,minmax(0,1fr))}.opts.linhas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== opções de visual (rascunho): fundo, botões e jeito de servir ===== */
+body{position:relative;isolation:isolate}
+body::before,.stage::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--creme)}
+.stage{background:none;clip-path:inset(0)}.stage::after{display:none}
+.fundo-a::before,.fundo-a .stage::before{background:linear-gradient(to bottom,rgba(251,241,214,.15),var(--creme) 58%),conic-gradient(var(--mostarda) 25%,#0000 0 50%,var(--mostarda) 0 75%,#0000 0) 0 0/64px 64px,var(--creme)}
+.fundo-b::before,.fundo-b .stage::before{background:linear-gradient(to bottom,#0000,var(--creme) 72%),radial-gradient(circle,rgba(30,23,18,.16) 1.6px,#0000 2.1px) 0 0/16px 16px,radial-gradient(130% 55% at 50% 0,var(--mostarda),var(--creme) 78%)}
+.fundo-c::before,.fundo-c .stage::before{background:linear-gradient(to bottom,rgba(251,241,214,.1),var(--creme) 62%),repeating-linear-gradient(-45deg,rgba(242,183,31,.6) 0 16px,rgba(242,183,31,.2) 16px 32px),var(--creme)}
+/* botões 2: adesivo (contorno de tinta e sombra dura, a cara do Bolota) */
+.bt-2 .opt,.bt-2 .combo,.bt-2 .lista li{box-shadow:0 0 0 2.5px var(--tinta),4px 4px 0 2.5px var(--tinta)}
+.bt-2 .opt[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--tinta),4px 4px 0 2.5px var(--tinta)}
+.bt-2 .opt:active{transform:translate(2px,2px);box-shadow:0 0 0 2.5px var(--tinta),2px 2px 0 2.5px var(--tinta)}
+.bt-2 .opts{gap:14px}.bt-2 .opt.fixo{box-shadow:0 0 0 2.5px var(--tinta)}
+.bt-2 .mais{background:var(--mostarda);box-shadow:0 0 0 2.5px var(--tinta),2px 2px 0 2.5px var(--tinta)}.bt-2 .mais::before{color:var(--tinta)}
+.bt-2 .opt[aria-pressed=true] .mais{background:var(--verde)}
+.bt-2 .passo{border-radius:14px;box-shadow:inset 0 0 0 2.5px var(--tinta)}
+.bt-2 .send{border-radius:14px}.bt-2 .add,.bt-2 .combo button{border-radius:12px;box-shadow:inset 0 0 0 2.5px var(--tinta)}
+.bt-2 .bubble{box-shadow:0 0 0 2.5px var(--tinta),3px 3px 0 2.5px var(--tinta)}.bt-2 .bubble::before{border-right-color:var(--tinta)}
+/* botões 3: macio (verde, canto arredondado, sombra suave) */
+.bt-3 .opt,.bt-3 .combo,.bt-3 .lista li{border-radius:24px;box-shadow:0 2px 0 rgba(30,23,18,.1),0 14px 26px -16px rgba(30,23,18,.5)}
+.bt-3 .opt[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--verde-escuro),0 14px 26px -16px rgba(30,23,18,.5)}
+.bt-3 .mais{border-radius:12px;background:var(--verde);box-shadow:0 3px 0 var(--verde-escuro)}.bt-3 .mais::before{color:var(--tinta)}
+.bt-3 .opt[aria-pressed=true] .mais{background:var(--tinta);box-shadow:none}.bt-3 .opt[aria-pressed=true] .mais::before{color:var(--creme)}
+.bt-3 .passo{border-radius:14px}.bt-3 .passo[aria-current=step]{background:var(--mostarda);color:var(--tinta)}.bt-3 .passo[aria-current=step] small{color:var(--tinta)}
+.bt-3 .send,.bt-3 .add,.bt-3 .combo button{border-radius:16px}
+/* jeitos de servir */
+.zona.colher{clip-path:circle(0 at 50% 55%);transform:scale(1.25);transition:clip-path .55s cubic-bezier(.3,1.2,.5,1),transform .55s cubic-bezier(.3,1.2,.5,1),opacity .3s}
+.zona.colher.in{clip-path:circle(85% at 50% 50%);transform:none}
+.zona.pouso{opacity:0;transform:scale(.75);transition:opacity .25s,transform .4s cubic-bezier(.3,1.6,.5,1)}
+.zona.pouso.in{opacity:1;transform:none}
+.zona.colher.sai,.zona.pouso.sai{opacity:0;transform:translateY(-35%)}
+.voa{position:fixed;z-index:20;pointer-events:none;clip-path:circle(47%)}
+.aviso{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.aviso button{min-height:36px;border:0;border-radius:999px;background:var(--mostarda);color:var(--tinta);font-weight:700;font-size:.875rem;padding:4px 14px}
+.ops[hidden]{display:none}
+.ops{background:var(--tinta);color:var(--creme);padding:4px 16px 12px;display:grid;gap:8px;font-size:.875rem}
+.ops div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ops b{min-width:64px}
+.ops button{min-height:40px;border:0;border-radius:999px;background:#4a4239;color:var(--creme);font-weight:600;font-size:.875rem;padding:4px 14px}
+.ops button[aria-pressed=true]{background:var(--mostarda);color:var(--tinta)}
+@media (prefers-reduced-motion:reduce){.zona.colher,.zona.pouso{clip-path:none;transform:none;transition:opacity .2s}}
+
+/* ===== correções da crítica (07/12) ===== */
+/* 1. bandeja encolhe quando a pessoa rola a lista */
+.stage{border-bottom:2px solid rgba(30,23,18,.14)}
+@media (max-width:899px){
+  .stage.mini{display:flex;flex-direction:row-reverse;align-items:center;gap:10px;padding:8px 0}
+  .stage.mini .tray{flex:none;width:48%;max-width:calc(19dvh*4/3);margin:0;border-radius:20px}
+  .stage.mini .comp{border-radius:12px}.stage.mini .comp small{display:none}.stage.mini .comp:not(.cheio)::before{inset:4px;border-radius:9px}
+  .stage.mini .fala{flex:1;margin:0}.stage.mini .fala img,.stage.mini .bubble::before{display:none}
+  .stage.mini .bubble{font-size:.875rem;padding:8px 10px}
+}
+/* 2. atalhos por tipo de proteína */
+.atalhos{position:sticky;top:var(--sh,0px);z-index:4;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:6px 16px;background:var(--creme)}
+.atalhos::-webkit-scrollbar{display:none}
+.atalhos button{flex:none;min-height:44px;border:0;border-radius:999px;background:var(--papel);box-shadow:inset 0 0 0 2px var(--tinta);padding:0 11px;font-weight:600;font-size:.875rem}
+.atalhos button:active{transform:scale(.97)}
+/* 3. combinação sugerida: xadrez suave só no topo, contorno só no "+" e no botão principal */
+.fundo-a::before,.fundo-a .stage::before{background:linear-gradient(to bottom,rgba(251,241,214,.3),var(--creme) 36%),conic-gradient(color-mix(in srgb,var(--mostarda) 62%,var(--creme)) 25%,#0000 0 50%,color-mix(in srgb,var(--mostarda) 62%,var(--creme)) 0 75%,#0000 0) 0 0/56px 56px,var(--creme)}
+.bt-4 .mais{background:var(--mostarda);box-shadow:0 0 0 2.5px var(--tinta),2px 2px 0 2.5px var(--tinta)}.bt-4 .mais::before{color:var(--tinta)}
+.bt-4 .opt[aria-pressed=true]{background:var(--papel);box-shadow:inset 0 0 0 3px var(--tinta)}
+.bt-4 .opt[aria-pressed=true] .mais{background:var(--verde)}
+.bt-4 .send{border-radius:14px}
+/* 5. acertos pequenos */
+.comp small{font-size:.875rem;letter-spacing:.08em}
+.qty button,.lista .qty button{width:44px}
+.aviso button{min-height:44px}
+.opts:not(.linhas){grid-auto-rows:1fr}
+.opt.tile span{padding-right:0}.opt.tile .mais{top:10px;bottom:auto}
+.passo .ct{display:none}
+.passo.feito:not([aria-current]){background:color-mix(in srgb,var(--mostarda) 45%,var(--papel))}
+@media (max-width:479px){
+  .passos{gap:4px}.passo{flex:1 1 auto;padding:6px 6px;text-align:center}
+  .passo .lg,.passo small{display:none}.passo .ct{display:inline}
+}
+@media (max-width:899px) and (max-height:720px){.comp small{font-size:.875rem;letter-spacing:.03em}}
+
+/* ===== respostas do Victor (07/12): app de pedido, macio, 3 por linha, barra de progresso ===== */
+.fundo-a::before,.fundo-a .stage::before{background:linear-gradient(to bottom,rgba(251,241,214,.3),rgba(251,241,214,.8) 42%),conic-gradient(color-mix(in srgb,var(--mostarda) 62%,var(--creme)) 25%,#0000 0 50%,color-mix(in srgb,var(--mostarda) 62%,var(--creme)) 0 75%,#0000 0) 0 0/56px 56px,var(--creme)}
+.bt-3 .opt[aria-pressed=true]{background:var(--papel)}
+.opts:not(.linhas){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt.tile{padding:6px 8px 10px;font-size:.875rem;line-height:1.25;overflow-wrap:anywhere}
+.opt.tile .mais{width:28px;height:28px;top:6px;right:6px}.opt.tile .mais::before{font-size:1.1rem}
+.bt-3 .opt.tile{border-radius:18px}.bt-3 .opt.tile .mais{border-radius:10px}
+@media (min-width:900px){.opt.tile{padding:8px 12px 12px;font-size:.92rem}}
+.passos{gap:6px;overflow:visible}
+.pt{flex:1;min-height:44px;border:0;background:none;padding:0;display:grid;align-items:center}
+.pt i{display:block;height:8px;border-radius:99px;background:rgba(30,23,18,.2);transition:background .2s}
+.pt.feito i{background:var(--verde)}.pt[aria-current] i{background:var(--tinta)}
+.fala img{width:auto;height:83px;max-width:86px;object-fit:contain}
+@media (max-width:899px) and (max-height:720px){.fala img{width:auto;height:63px;max-width:66px}}
+.ondel{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.onde{font-size:.875rem;font-weight:600;color:#4a4239}
+.som{min-height:44px;border:0;background:none;font-weight:600;font-size:.875rem;color:#4a4239;text-decoration:underline;padding:0 2px}
+.fala img.festa{animation:festa .8s cubic-bezier(.3,1.4,.5,1)}
+@keyframes festa{20%{transform:translateY(-22px) rotate(-8deg)}40%{transform:none}60%{transform:translateY(-14px) rotate(6deg)}80%{transform:none}}
+.tm{position:relative;flex:none;width:84px;aspect-ratio:4/3;border-radius:12px;background:linear-gradient(145deg,#322d28,#0f0d0b 70%);box-shadow:0 8px 12px -8px rgba(30,23,18,.6)}
+.tm i{position:absolute;border-radius:6px;background-size:cover;background-position:center;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.tm .a{left:5%;top:7%;width:51%;height:86%}.tm .b{left:60%;top:7%;width:35%;height:41%}.tm .c{left:60%;top:52%;width:35%;height:41%}
+@media (prefers-reduced-motion:reduce){.fala img.festa{animation:none}}
+
+/* ===== contraste (07/12): texto sempre sobre fundo liso, padrão só de enfeite ===== */
+.fundo-a::before,.fundo-a .stage::before{background:linear-gradient(to bottom,rgba(251,241,214,.5),rgba(251,241,214,.9) 40%),conic-gradient(color-mix(in srgb,var(--mostarda) 62%,var(--creme)) 25%,#0000 0 50%,color-mix(in srgb,var(--mostarda) 62%,var(--creme)) 0 75%,#0000 0) 0 0/56px 56px,var(--creme)}
+.fundo-b::before,.fundo-b .stage::before{background:linear-gradient(to bottom,rgba(251,241,214,.35),rgba(251,241,214,.92) 45%),radial-gradient(circle,rgba(30,23,18,.16) 1.6px,#0000 2.1px) 0 0/16px 16px,radial-gradient(130% 55% at 50% 0,var(--mostarda),var(--creme) 78%)}
+.fundo-c::before,.fundo-c .stage::before{background:linear-gradient(to bottom,rgba(251,241,214,.45),rgba(251,241,214,.92) 45%),repeating-linear-gradient(-45deg,rgba(242,183,31,.6) 0 16px,rgba(242,183,31,.2) 16px 32px),var(--creme)}
+header{background:var(--creme);border-bottom:2px solid rgba(30,23,18,.1)}
+.painel{background:var(--creme);border-radius:22px;padding:4px 12px 16px;box-shadow:0 0 0 1.5px rgba(30,23,18,.1)}
+.atalhos{margin:0 -12px;padding:6px 12px}
+.painel p.dica{color:var(--tinta);font-size:.95rem}
+.onde,.som{color:var(--tinta)}
+.opt small,.lista small,.combo small,.passo small{color:#33291f}
+.painel h3{color:var(--tinta);font-weight:700}
+.comp small{color:rgba(251,241,214,.9)}
+.comp:not(.cheio)::before{border-color:rgba(251,241,214,.45)}
+.pt i{background:rgba(30,23,18,.32)}.pt.feito i{background:var(--verde-escuro)}
+.send:disabled{background:#5b5147;color:var(--creme)}
+.total small{color:var(--creme)}
+.rev label{font-weight:700}
+.rev input::placeholder,.rev textarea::placeholder{color:#5d5348;opacity:1}
+.lista button,.desfazer span{color:var(--tinta)}
 </style></head><body>
 
-<div class="aviso" id="aviso" hidden>Rascunho: cardápio 2025, preços a confirmar</div>
+<div class="aviso" id="aviso" hidden><span>Rascunho: preços a confirmar</span><button id="opb" aria-expanded="false">Opções de visual</button></div>
+<div class="ops" id="ops" hidden></div>
 <header><div class="wrap">
   <img src="img/bolota/logo.png" alt="Dias de Marmita">
-  <h1>Monte sua <span>marmita</span></h1>
+  <h1>Sua marmita, <span>do seu jeito</span></h1>
 </div></header>
 
 <main class="wrap">
@@ -166,6 +317,7 @@ header h1,.painel h2{letter-spacing:-.01em}
 
   <section class="painel">
     <nav class="passos" id="passos" aria-label="Passos do pedido"></nav>
+    <div class="ondel"><p class="onde" id="onde"></p><button class="som" id="som"></button></div>
     <h2 id="titulo"></h2><p class="dica" id="dica"></p>
     <div id="conteudo"></div>
   </section>
@@ -214,12 +366,36 @@ const COMBOS = [                // combos prontos de 5 refeições, só em P e M
 ];
 /* ================================================================== */
 
-const $=id=>document.getElementById(id), foto=a=>`img/comida/${a}.jpg`, brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const $=id=>document.getElementById(id), foto=a=>`img/comida/${a}.jpg`, porcao=a=>`img/porcao/${a}.jpg`, brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const sel={carbo:null,prot:null}, extras=new Set(), zonas={}; let desfaz=null, passo=0, tam=null, iguais=1, nome="", obs="";
 const lista=[];                 // itens do pedido: {txt, q, preco, ref}
 const PASSOS=["Tamanho","Carboidrato","Proteína","Extras","Meu pedido"], FIM=PASSOS.length-1;
 const CORTES=["polygon(0 0,56% 0,52% 48%,0 45%)","polygon(56% 0,100% 0,100% 58%,52% 48%)","polygon(100% 58%,100% 100%,42% 100%,52% 48%)","polygon(42% 100%,0 100%,0 45%,52% 48%)"];
 $("aviso").hidden=!RASCUNHO;
+const CURTO={penne:"Penne ao molho vermelho","pure-mandioquinha":"Purê de mandioquinha",pure:"Purê de batata",mandioca:"Mandioca em cubos","frango-grelhado":"Frango grelhado","frango-creme-milho":"Frango ao creme de milho","strogonoff-frango":"Strogonoff de frango","strogonoff-carne":"Strogonoff de carne",ragu:"Carne de panela","file-suino":"Filé suíno","grao-de-bico":"Grão-de-bico",lentilha:"Lentilha",soja:"Carne de soja"};   // nome que cabe no cartão; o completo vai no pedido
+const POSES=["apontando","pensando","forte","joinha","comemorando"];   // uma pose do Bolota por passo
+const pose=n=>{const b=$("bolota"), u=`img/bolota/${n}.png`;if(!b.src.endsWith(u))b.src=u};
+let actx=null, tocou=false, voando=false, somOn=(()=>{try{return localStorage.getItem("som")!=="0"}catch(e){return true}})();
+function preparaSom(){tocou=true;if(!somOn)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume()}catch(e){}}
+function ploc(){if(!somOn||!tocou)return;if(navigator.vibrate)navigator.vibrate(18);if(!actx)return;   // "ploc" curto + vibração (a vibração só existe no Android)
+  const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(150,t+.09);
+  g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.13)}
+function botaoSom(){const b=$("som");b.textContent=somOn?"Som ligado":"Som desligado";b.setAttribute("aria-pressed",somOn)}
+$("som").onclick=()=>{somOn=!somOn;try{localStorage.setItem("som",somOn?"1":"0")}catch(e){}botaoSom();if(somOn){preparaSom();ploc()}};botaoSom();
+const tm=f=>`<div class="tm" aria-hidden="true"><i class="a" style="background-image:url(${foto(f[0])})"></i><i class="b" style="background-image:url(${foto(f[1])})"></i><i class="c" style="background-image:url(${foto(LEGUMES.arq)})"></i></div>`;
+const st=document.querySelector(".stage"), cel=matchMedia("(max-width:899px)"), CURTOS=["Tamanho","Carbo","Proteína","Extras","Pedido"];
+function encolher(){const T=document.querySelector("main").offsetTop;   // com folga entre ligar e desligar, pra não ficar piscando
+  if(!cel.matches||st.classList.contains("sem"))return st.classList.remove("mini");
+  if(scrollY>T+90)st.classList.add("mini");else if(scrollY<T+20)st.classList.remove("mini")}
+addEventListener("scroll",encolher,{passive:true});
+new ResizeObserver(()=>document.body.style.setProperty("--sh",(cel.matches?st.offsetHeight:0)+"px")).observe(st);
+/* opções de visual: ficam no endereço (?f=a&b=2&p=3) para dar pra mandar o link de cada combinação */
+const Q=new URLSearchParams(location.search), OP={f:Q.get("f")||"a",b:Q.get("b")||"3",p:Q.get("p")||"3"}; let PRATO=+OP.p;
+const OPS={f:["Fundo",{0:"Liso",a:"Xadrez",b:"Sol e pontos",c:"Listras"}],b:["Botões",{4:"Misto",1:"Redondo",2:"Adesivo",3:"Macio"}],p:["No prato",{1:"Cai em pedaços",2:"Colherada",3:"Voa do cartão"}]};
+function aplicar(){document.body.className=`fundo-${OP.f} bt-${OP.b}`;PRATO=+OP.p;history.replaceState(null,"",`?f=${OP.f}&b=${OP.b}&p=${OP.p}`);
+  $("ops").innerHTML="";Object.entries(OPS).forEach(([k,[nome,vs]])=>{const d=document.createElement("div");d.innerHTML=`<b>${nome}</b>`;
+    Object.entries(vs).forEach(([v,t])=>{const b=document.createElement("button");b.textContent=t;b.setAttribute("aria-pressed",OP[k]===v);b.onclick=()=>{OP[k]=v;aplicar()};d.appendChild(b)});$("ops").appendChild(d)})}
+$("opb").onclick=()=>{const o=$("ops");o.hidden=!o.hidden;$("opb").setAttribute("aria-expanded",!o.hidden)};aplicar();
 
 function falar(t,pulo){$("fala").textContent=t;if(pulo){const b=$("bolota");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}}
 function treme(b){b.classList.remove("no");void b.offsetWidth;b.classList.add("no")}
@@ -234,47 +410,66 @@ function precoAtual(){ if(!pronta())return null;
 function descricao(){ const p=[it("carbo",sel.carbo)[0],it("prot",sel.prot)[0],"legumes"];
   return `Tamanho ${tam.n}: ${p.join(" + ")}${extras.size?" | Extras: "+[...extras].join(", "):""}` }
 
-function por(id,arq){               // coloca (ou troca) a comida de um compartimento
+function voar(de,comp,arq,fim){               // a porção sai do cartão e pousa no compartimento
+  const im=de.querySelector("img");if(!im||matchMedia("(prefers-reduced-motion:reduce)").matches)return fim();
+  const a=im.getBoundingClientRect(), b=comp.getBoundingClientRect(), v=document.createElement("img");v.src=porcao(arq);v.className="voa";v.alt="";
+  Object.assign(v.style,{left:a.left+"px",top:a.top+"px",width:a.width+"px",height:a.height+"px"});document.body.appendChild(v);
+  const dx=b.left+b.width/2-(a.left+a.width/2), dy=b.top+b.height/2-(a.top+a.height/2), s=Math.min(b.width,b.height)/a.width*.85;
+  v.animate([{transform:"none"},{transform:`translate(${dx*.5}px,${dy*.5-46}px) scale(${(1+s)/2}) rotate(-10deg)`,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:520,easing:"cubic-bezier(.4,0,.2,1)"}).onfinish=()=>{v.remove();fim()};
+}
+function por(id,arq,de){               // coloca (ou troca) a comida de um compartimento
   const comp=$("c-"+id), velho=zonas[id];
   if(velho){velho.classList.add("sai");setTimeout(()=>velho.remove(),320);delete zonas[id]}
   comp.classList.toggle("cheio",!!arq); if(!arq)return;
   const z=zonas[id]=document.createElement("div");z.className="zona";z.style.inset="0";
+  if(PRATO!==1){z.style.backgroundImage=`url(${foto(arq)})`;z.classList.add(PRATO===2?"colher":"pouso");comp.appendChild(z);
+    const entra=()=>{ploc();requestAnimationFrame(()=>requestAnimationFrame(()=>z.classList.add("in")))};
+    return PRATO===3&&de?voar(de,comp,arq,entra):entra()}
   CORTES.forEach((c,j)=>{const p=document.createElement("div");p.className="pd";p.style.backgroundImage=`url(${foto(arq)})`;p.style.clipPath=c;
     p.style.setProperty("--r",(j%2?18:-22)+"deg");p.style.transitionDelay=j*110+"ms";z.appendChild(p)});
-  comp.appendChild(z);
+  comp.appendChild(z);setTimeout(ploc,350);
   requestAnimationFrame(()=>requestAnimationFrame(()=>z.querySelectorAll(".pd").forEach(p=>p.classList.add("cai"))));
   setTimeout(()=>{if(zonas[id]===z)z.style.backgroundImage=`url(${foto(arq)})`},1150);
 }
 function esvaziar(){sel.carbo=sel.prot=null;por("carbo");por("prot");extras.clear();iguais=1}
 
-function avancar(){const p=passo;setTimeout(()=>{if(passo===p)ir(p+1)},600)}   // dá tempo de ver a comida cair
-function escolher(g,[n,arq]){const primeira=!sel[g.id];
+function avancar(){const p=passo;setTimeout(()=>{if(passo===p)ir(p+1)},PRATO===3?900:600)}   // dá tempo de ver a comida cair
+function escolher(g,[n,arq],de){preparaSom();const primeira=!sel[g.id];
   if(sel[g.id]===arq){sel[g.id]=null;por(g.id);falar("Tirei "+n.toLowerCase()+".")}
-  else{const troca=sel[g.id];sel[g.id]=arq;por(g.id,arq);falar((troca?"Troquei pra ":"Boa! ")+(troca?n.toLowerCase()+"!":n+" na marmita."),1)}
+  else{const troca=sel[g.id];sel[g.id]=arq;por(g.id,arq,de);falar((troca?"Troquei pra ":"Boa! ")+(troca?n.toLowerCase()+"!":n+" na marmita."),1)}
   pintar();if(primeira)avancar();
 }
-function colocar(txt,q,preco,ref){desfaz=null;const igual=lista.find(m=>m.txt===txt);if(igual)igual.q+=q;else lista.push({txt,q,preco,ref})}
+function colocar(txt,q,preco,ref,fotos=[]){desfaz=null;const igual=lista.find(m=>m.txt===txt);if(igual)igual.q+=q;else lista.push({txt,q,preco,ref,fotos})}
 function adicionar(){
-  if(cheio())return falar(`Já tem ${MAX_CARDAPIOS} cardápios no pedido. Tira um pra trocar, ou aumenta a quantidade de um deles.`,1);
-  colocar(descricao(),iguais,precoAtual(),1);esvaziar();pintar();const n=cards().length;
-  falar(n<MAX_CARDAPIOS?`Cardápio ${n} no pedido! Monta o cardápio ${n+1} pra não enjoar.`:`Fechou os ${MAX_CARDAPIOS} cardápios. Confere e manda!`,1);
+  if(cheio())return falar(`Já tem ${MAX_CARDAPIOS} cardápios no pedido. Tire um pra trocar, ou aumente a quantidade de um deles.`,1);
+  if(voando)return;
+  colocar(descricao(),iguais,precoAtual(),1,[sel.carbo,sel.prot]);
+  const fim=()=>{voando=false;esvaziar();pintar();const n=cards().length;
+    falar(n<MAX_CARDAPIOS?`Cardápio ${n} no pedido! Monte o cardápio ${n+1} pra não enjoar.`:`Fechou os ${MAX_CARDAPIOS} cardápios. Confira e mande!`);
+    const b=$("bolota");b.classList.remove("festa","pop");void b.offsetWidth;b.classList.add("festa");ploc()};
+  const tr=document.querySelector(".tray");
+  if(!tr.animate||!tr.offsetWidth||matchMedia("(prefers-reduced-motion:reduce)").matches)return fim();
+  voando=true;preparaSom();
+  tr.animate([{transform:"none",opacity:1},{transform:"translateY(42vh) scale(.25)",opacity:0}],{duration:420,easing:"cubic-bezier(.5,0,.8,.4)"}).onfinish=fim;
 }
 
 function botoes(itens,rotulo,ativo,aoClicar){
   const o=document.createElement("div");o.className="opts";
-  itens.forEach(x=>{const b=document.createElement("button");b.className="opt";b.setAttribute("aria-pressed",ativo(x));b.innerHTML=rotulo(x);b.onclick=()=>aoClicar(x,b);o.appendChild(b)});
+  itens.forEach(x=>{const b=document.createElement("button");b.className="opt";b.setAttribute("aria-pressed",ativo(x));b.innerHTML=rotulo(x)+'<i class="mais" aria-hidden="true"></i>';if(b.querySelector("img"))b.classList.add("tile");b.onclick=()=>aoClicar(x,b);o.appendChild(b)});
+  if(!o.querySelector("img"))o.classList.add("linhas");
   return o;
 }
 function h3(c,t){const h=document.createElement("h3");h.textContent=t;c.appendChild(h)}
 function pintar(){
   $("passos").innerHTML="";
-  PASSOS.forEach((p,i)=>{const b=document.createElement("button");b.className="passo";if(i===passo)b.setAttribute("aria-current","step");
+  PASSOS.forEach((p,i)=>{const b=document.createElement("button");b.className="pt";if(i===passo)b.setAttribute("aria-current","step");
     const sub=i===0?(tam?`${tam.n} · ${tam.g} g`:"escolher"):i===1?(sel.carbo?"escolhido":"escolher"):i===2?(sel.prot?"escolhida":"escolher"):i===3?(extras.size?extras.size+" extra"+(extras.size>1?"s":""):"opcional"):`${cards().length}/${MAX_CARDAPIOS} cardápios`;
-    b.innerHTML=`${i+1}. ${p}<small>${sub}</small>`;b.onclick=()=>ir(i);$("passos").appendChild(b)});
-  const c=$("conteudo");c.innerHTML="";
+    const feito=i===0?!!tam:i===1?!!sel.carbo:i===2?!!sel.prot:i===3?extras.size>0:lista.length>0;b.classList.toggle("feito",feito);if(feito)b.setAttribute("aria-label",`${p}, feito`);
+    b.innerHTML="<i></i>";b.setAttribute("aria-label",`Passo ${i+1} de ${PASSOS.length}: ${p}, ${sub}`);b.onclick=()=>ir(i);$("passos").appendChild(b)});
+  const c=$("conteudo");c.innerHTML="";$("onde").textContent=`Passo ${passo+1} de ${PASSOS.length}`;pose(POSES[passo]);
   if(passo===0){
     $("titulo").textContent="Qual o tamanho?";$("dica").textContent="O tamanho muda a quantidade de carbo e de proteína. Os legumes são sempre 80 g. Dá pra montar até "+MAX_CARDAPIOS+" cardápios diferentes no mesmo pedido.";
-    c.appendChild(botoes(TAMANHOS,t=>`<span>Tamanho ${t.n}<small>${t.g} g de carbo · ${t.g} g de proteína · a partir de ${brl(PRECOS.frango[TAMANHOS.indexOf(t)])}</small></span>`,t=>tam===t,t=>{const primeira=!tam;tam=t;pintar();falar(`Tamanho ${t.n}, fechou. Agora escolhe o carbo!`,1);if(primeira)avancar()}));
+    c.appendChild(botoes(TAMANHOS,t=>`<span>Tamanho ${t.n}<small>${t.g} g de carbo · ${t.g} g de proteína · a partir de ${brl(PRECOS.frango[TAMANHOS.indexOf(t)])}</small></span>`,t=>tam===t,t=>{const primeira=!tam;tam=t;pintar();falar(`Tamanho ${t.n}, fechou. Agora escolha o carbo!`,1);if(primeira)avancar()}));
     h3(c,"Ou leve um combo pronto de 5 refeições");
     COMBOS.forEach(k=>{const e=document.createElement("div");e.className="combo";
       e.innerHTML=`<span>${k.n}<small>${k.kcal} kcal por refeição</small></span>`+["P","M"].map(t=>`<button aria-label="Colocar combo ${k.n} tamanho ${t}, ${brl(k[t])}">${t} · ${brl(k[t])}</button>`).join("");
@@ -286,18 +481,21 @@ function pintar(){
   } else if(passo<3){
     const g=GRUPOS[passo-1];$("titulo").textContent=g.nome;
     $("dica").textContent="Escolha 1 opção"+(tam?` (${tam.g} g).`:".")+(passo===2?" O preço da marmita depende da proteína.":"");
-    const rot=x=>{const s=passo===1&&x[2]?"+ "+brl(x[2]):"";return `<img src="${foto(x[1])}" alt=""><span>${x[0]}${s?`<small>${s}</small>`:""}</span>`};
-    const grade=itens=>c.appendChild(botoes(itens,rot,x=>sel[g.id]===x[1],x=>escolher(g,x)));
+    const rot=x=>{const s=passo===1&&x[2]?"+ "+brl(x[2]):"";return `<img src="${porcao(x[1])}" alt=""><span title="${x[0]}">${CURTO[x[1]]||x[0]}${s?`<small>${s}</small>`:""}</span>`};
+    const grade=itens=>c.appendChild(botoes(itens,rot,x=>sel[g.id]===x[1],(x,b)=>escolher(g,x,b)));
     if(passo===1)grade(g.itens);
-    else TIPOS.forEach(([cat,nome])=>{h3(c,nome+(tam?" · "+brl(precoBase(cat)):""));grade(g.itens.filter(x=>x[2]===cat))});
+    else{const at=document.createElement("nav");at.className="atalhos";at.setAttribute("aria-label","Tipos de proteína");c.appendChild(at);
+      TIPOS.forEach(([cat,nome])=>{h3(c,nome+(tam?" · "+brl(precoBase(cat)):""));const h=c.lastChild;grade(g.itens.filter(x=>x[2]===cat));
+        const b=document.createElement("button");b.textContent=nome.replace("Proteína vegetal","Vegetal");
+        b.onclick=()=>scrollTo({top:h.getBoundingClientRect().top+scrollY-(cel.matches?innerHeight*.19+18+64:16),behavior:"smooth"});at.appendChild(b)})}
   } else if(passo===3){
     $("titulo").textContent="Legumes e extras";$("dica").textContent="Os legumes já vão em toda marmita. Molhos e adicionais são opcionais.";
-    const l=document.createElement("div");l.className="opt fixo";l.innerHTML=`<img src="${foto(LEGUMES.arq)}" alt=""><span>${LEGUMES.nome}<small>${LEGUMES.d}</small></span>`;c.appendChild(l);
+    const l=document.createElement("div");l.className="opt fixo";l.innerHTML=`<img src="${porcao(LEGUMES.arq)}" alt=""><span>${LEGUMES.nome}<small>${LEGUMES.d}</small></span>`;c.appendChild(l);
     h3(c,"Molhos e adicionais");
     c.appendChild(botoes(EXTRAS,e=>`<span>${e[0]}<small>+ ${brl(e[1])}</small></span>`,e=>extras.has(e[0]),e=>{extras.has(e[0])?extras.delete(e[0]):extras.add(e[0]);pintar()}));
   } else {
     $("titulo").textContent="Meu pedido";
-    $("dica").textContent=pronta()?(cheio()?`Já tem ${MAX_CARDAPIOS} cardápios. Tira um da lista pra colocar este.`:`Cardápio ${Math.min(cards().length+1,MAX_CARDAPIOS)} de ${MAX_CARDAPIOS}. Diz quantas dessa tu quer.`):temItem()?"Falta escolher "+(!tam?"o tamanho":!sel.carbo?"o carboidrato":"a proteína")+" dessa marmita.":lista.length?(cards().length<MAX_CARDAPIOS?`Tu ainda pode montar mais ${MAX_CARDAPIOS-cards().length} cardápio${MAX_CARDAPIOS-cards().length>1?"s":""} diferente${MAX_CARDAPIOS-cards().length>1?"s":""}. Ou confere e manda.`:"Confere as quantidades, coloca teu nome e manda."):"Teu pedido ainda está vazio. Monta a primeira marmita.";
+    $("dica").textContent=pronta()?(cheio()?`Já tem ${MAX_CARDAPIOS} cardápios. Tire um da lista pra colocar este.`:`Cardápio ${Math.min(cards().length+1,MAX_CARDAPIOS)} de ${MAX_CARDAPIOS}. Diga quantas dessa você quer.`):temItem()?"Falta escolher "+(!tam?"o tamanho":!sel.carbo?"o carboidrato":"a proteína")+" dessa marmita.":lista.length?(cards().length<MAX_CARDAPIOS?`Você ainda pode montar mais ${MAX_CARDAPIOS-cards().length} cardápio${MAX_CARDAPIOS-cards().length>1?"s":""} diferente${MAX_CARDAPIOS-cards().length>1?"s":""}. Ou confira e mande.`:"Confira as quantidades, coloque seu nome e mande."):"Seu pedido ainda está vazio. Monte a primeira marmita.";
     const r=document.createElement("div");r.className="rev";
     if(pronta()){
       const a=document.createElement("div");a.className="atual";
@@ -308,7 +506,7 @@ function pintar(){
     }
     if(lista.length){
       const ul=document.createElement("ul");ul.className="lista";
-      lista.forEach((m,i)=>{const li=document.createElement("li");li.innerHTML=`<span><strong>${rotulo(m)}</strong>${m.txt}<small>${brl(m.preco)} cada · ${brl(m.preco*m.q)}</small></span>
+      lista.forEach((m,i)=>{const li=document.createElement("li");li.innerHTML=`${m.fotos.length?tm(m.fotos):""}<span><strong>${rotulo(m)}</strong>${m.txt}<small>${brl(m.preco)} cada · ${brl(m.preco*m.q)}</small></span>
           <div class="qty claro"><button aria-label="Menos uma de ${rotulo(m)}">−</button><output>${m.q}</output><button aria-label="Mais uma de ${rotulo(m)}">+</button></div>`;
         const [me,ma]=li.querySelectorAll("button");
         me.onclick=()=>{if(m.q>1)m.q--;else{lista.splice(i,1);desfaz={m,i};falar("Tirei do pedido. Se foi sem querer, dá pra desfazer.")}pintar()};ma.onclick=()=>{m.q=Math.min(60,m.q+1);pintar()};ul.appendChild(li)});
@@ -328,8 +526,10 @@ function pintar(){
   const nav=$("passos"), at=nav.querySelector("[aria-current]");nav.scrollLeft=at.offsetLeft-(nav.clientWidth-at.offsetWidth)/2;   // o passo atual sempre à vista
   document.querySelector(".stage").classList.toggle("sem",passo===FIM&&!temItem());
   const n=refeicoes();
-  $("tlabel").textContent=n?`${n} refeiç${n===1?"ão":"ões"}`:pronta()?"Esta marmita":"Total";
-  $("total").textContent=n?brl(total()):pronta()?brl(precoAtual()):"—";
+  const piso=tam&&!pronta()?(sel.prot?precoBase(it("prot",sel.prot)[2]):Math.min(...Object.values(PRECOS).map(v=>v[TAMANHOS.indexOf(tam)])))+(sel.carbo?it("carbo",sel.carbo)[2]:0):null;
+  $("tlabel").textContent=n?`${n} refeiç${n===1?"ão":"ões"}`:pronta()?"Esta marmita":piso?"A partir de":"Total";
+  $("total").textContent=n?brl(total()):pronta()?brl(precoAtual()):piso?brl(piso):"—";
+  encolher();
   const b=$("send");b.disabled=false;
   if(passo<FIM){const g=GRUPOS[passo-1], falta=g&&!sel[g.id];b.textContent=falta?(passo===1?"Escolha o carboidrato":"Escolha a proteína"):"Próximo: "+(passo===3?"conferir":PASSOS[passo+1]);b.disabled=falta||(passo===0&&!tam&&!lista.length)}
   else if(pronta()){b.textContent=`Colocar ${iguais} no pedido`;b.disabled=cheio()}
@@ -338,9 +538,9 @@ function pintar(){
 }
 function ir(i){
   if(i>0&&i<FIM&&!temItem()&&cards().length>=MAX_CARDAPIOS){passo=FIM;pintar();   // avisa antes de a pessoa montar um cardápio que não cabe
-    return falar(`Teu pedido já tem ${MAX_CARDAPIOS} cardápios. Pra trocar, tira um da lista. Pra levar mais, aumenta a quantidade.`,1)}
+    return falar(`Seu pedido já tem ${MAX_CARDAPIOS} cardápios. Pra trocar, tire um da lista. Pra levar mais, aumente a quantidade.`,1)}
   passo=i;pintar();
-  if(i===FIM&&pronta())falar("Quantas iguais a essa tu quer?",1);
+  if(i===FIM&&pronta())falar("Quantas iguais a essa você quer?",1);
   if(matchMedia("(max-width:899px)").matches)document.querySelector(".painel").scrollIntoView({block:"nearest"});}
 
 $("send").onclick=()=>{
@@ -352,8 +552,8 @@ $("send").onclick=()=>{
   if(nome.trim())l.push(`*Nome:* ${nome.trim()}`);if(obs.trim())l.push(`*Obs.:* ${obs.trim()}`);
   window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(l.join("\n"))}`,"_blank","noopener");
 };
-GRUPOS.forEach(g=>g.itens.forEach(x=>{new Image().src=foto(x[1])}));
+GRUPOS.forEach(g=>g.itens.forEach(x=>{new Image().src=foto(x[1]);new Image().src=porcao(x[1])}));
 por("veg",LEGUMES.arq);
-falar("Bora montar tua marmita! Começa pelo tamanho.");pintar();
+falar("Bora montar sua marmita! Comece pelo tamanho.");pintar();
 </script>
 </body></html>
