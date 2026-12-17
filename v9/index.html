@@ -196,8 +196,7 @@ textarea.ent{min-height:96px;resize:vertical}
 .passos{list-style:none;padding:0;display:grid;gap:16px;counter-reset:p;padding:20px;border-radius:var(--r-card);background:var(--papel);box-shadow:var(--anel)}
 .passos li{counter-increment:p;display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start;font-size:15px}
 .passos li::before{content:counter(p);width:32px;height:32px;border-radius:50%;background:var(--mostarda-fundo);display:grid;place-items:center;font-weight:700;font-size:14px}
-.arquivo{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:16px;border-radius:var(--r-card);border:1.5px dashed var(--linha-forte)}
-.arquivo input{font-size:15px;width:100%;min-width:0}
+.lembrete{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:center;margin-top:24px;padding:16px;border-radius:var(--r-card);background:var(--mostarda-fundo);font-size:15px;line-height:1.4}.lembrete .des{width:34px;height:34px}.lembrete b{display:block}
 
 /* ================= SACOLA ================= */
 .itens{background:var(--papel);border-radius:var(--r-card);box-shadow:var(--anel);padding:4px 20px}
@@ -372,7 +371,7 @@ dialog[open] .bilhete{animation:bilhete .6s .12s var(--ease-out) both}
 /* letra reserva com a mesma largura da Lilita One: nada pula quando a fonte chega */
 @font-face{font-family:"Lilita reserva";src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Helvetica Neue Bold"),local("HelveticaNeue-Bold");size-adjust:87.4%;ascent-override:105.2%;descent-override:25.2%;line-gap-override:0%}
 button,.bt,.ficha,.opc,.extra,.tam label,.entrada{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
-.marca{min-height:44px}.rodape a{display:inline-flex;align-items:center;min-height:44px}.arquivo input{min-height:44px;padding:8px 0}
+.marca{min-height:44px}.rodape a{display:inline-flex;align-items:center;min-height:44px}
 .barra strong{white-space:nowrap}
 @media (max-width:359px){.barra .w{gap:12px}.barra .bt{min-width:0;padding:0 16px}.barra strong{font-size:21px}}
 @media (prefers-reduced-motion:reduce){dialog.folha,dialog.folha::backdrop{transition:none}}
@@ -734,7 +733,7 @@ html{scroll-padding-top:76px}
   </div>
   <div class="vitrine">
   <ol class="tres" id="tres"><li><svg class="des" aria-hidden="true"><use href="#d-marmita"/></svg><span><b>Escolha suas marmitas</b>Combo, prato ou monte a sua.</span></li><li><svg class="des" aria-hidden="true"><use href="#d-cal"/></svg><span><b>Agende a entrega</b>Dia e horário, a partir de amanhã.</span></li><li><svg class="des" aria-hidden="true"><use href="#d-zap"/></svg><span><b>Envie pelo WhatsApp</b>O pedido já vai escrito para a gente.</span></li></ol>
-  <ul class="ganhos"><li><b>6%</b><span>de desconto, levando 20 marmitas</span></li><li><b>+3%</b><span>pagando no Pix</span></li></ul>
+  <ul class="ganhos"><li><b>6%</b><span>de desconto, levando 20 marmitas</span></li><li><b>3%</b><span>de desconto extra, pagando no Pix</span></li></ul>
   </div>
   <p class="rodape"><a href="https://www.instagram.com/diasdemarmita_/" rel="noopener">@diasdemarmita_</a> no Instagram</p>
 </section>
@@ -795,7 +794,7 @@ html{scroll-padding-top:76px}
     <div class="campo"><label for="pNao">O que você não come?</label><input class="ent" id="pNao" maxlength="200" enterkeyhint="next" name="nao-come" placeholder="Ex.: cebola, peixe…"></div>
     <div class="campo"><label for="pRest">Restrições ou alergias</label><input class="ent" id="pRest" maxlength="200" enterkeyhint="next" name="restricoes" placeholder="Ex.: sem lactose, sem glúten…"></div>
     <div class="campo"><label for="pNome">Seu nome</label><input class="ent" id="pNome" maxlength="80" enterkeyhint="done" name="name" autocomplete="name" placeholder="Ex.: Ana…"></div>
-    <div class="campo arquivo"><label class="rot" for="pDieta">Sua dieta <span class="ajuda">(opcional)</span></label><input id="pDieta" type="file" accept="application/pdf,image/*"><p class="ajuda">Depois de enviar, anexe o arquivo na conversa do WhatsApp.</p></div>
+    <div class="lembrete"><svg class="des" aria-hidden="true"><use href="#d-prancheta"/></svg><p><b>Sua dieta vai pela conversa</b>Envie a mensagem e depois anexe o PDF ou a foto no WhatsApp.</p></div>
     <button class="bt prim cheio" style="margin-top:24px" type="submit"><svg class="icone" aria-hidden="true"><use href="#i-zap"/></svg>Pedir orçamento no WhatsApp</button>
   </form>
 </section>
@@ -1258,9 +1257,9 @@ let pref="";
 ["Almoço","Jantar","Almoço e jantar"].forEach((r,i)=>{const l=document.createElement("label");l.className="ficha";l.innerHTML=`<input type="radio" name="pref" value="${r}"><span>${ic("ok")}${r}</span>`;l.querySelector("input").onchange=()=>pref=r;$("pRef").appendChild(l)});
 $("pNome").value=guarda.get("nome")||"";
 $("fPersonal").onsubmit=e=>{
-  e.preventDefault();const f=$("pDieta").files[0];
+  e.preventDefault();
   if($("pNome").value.trim())guarda.set("nome",$("pNome").value.trim());
-  const txt=["Olá! Quero um orçamento de marmitas personalizadas.",`Quantidade: ${$("pQtd").value.trim()||"a combinar"}`,pref&&`Refeições: ${pref}`,$("pNao").value.trim()&&`Não como: ${$("pNao").value.trim()}`,$("pRest").value.trim()&&`Restrições: ${$("pRest").value.trim()}`,$("pNome").value.trim()&&`Nome: ${$("pNome").value.trim()}`,`Vou anexar minha dieta aqui${f?` (${f.name})`:""}.`].filter(Boolean).join("\n");
+  const txt=["Olá! Quero um orçamento de marmitas personalizadas.",`Quantidade: ${$("pQtd").value.trim()||"a combinar"}`,pref&&`Refeições: ${pref}`,$("pNao").value.trim()&&`Não como: ${$("pNao").value.trim()}`,$("pRest").value.trim()&&`Restrições: ${$("pRest").value.trim()}`,$("pNome").value.trim()&&`Nome: ${$("pNome").value.trim()}`,"Vou anexar minha dieta aqui."].filter(Boolean).join("\n");
   window.open(zap(txt),"_blank","noopener");
 };
 const zap=t=>`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
