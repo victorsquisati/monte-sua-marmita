@@ -5,7 +5,8 @@ Escopo para quem vai ajudar a construir. Situação em 17/12/2026.
 - **Ver no ar (atual):** https://victorsquisati.github.io/monte-sua-marmita/v9/
 - **Ver com dados de exemplo:** https://victorsquisati.github.io/monte-sua-marmita/v9/?exemplo (filtros, proteína e "Mais pedido" com dados inventados)
 - **Código:** `v9/index.html` (HTML, CSS e JavaScript num arquivo só, sem framework e sem build)
-- As outras páginas do repositório (`index.html`, `v2/`, `versao-anterior.html`) são rascunhos antigos. A base é a V9; a V8 fica em `v8/` para comparar.
+- O `index.html` da raiz só redireciona para `v9/` (quem abre o endereço principal cai na versão atual).
+- As outras páginas do repositório (`rascunho-inicial.html`, que era a página da raiz, `v2/`, `versao-anterior.html`) são rascunhos antigos. A base é a V9; a V8 fica em `v8/` para comparar.
 
 ## O que é
 
@@ -40,14 +41,14 @@ npx serve
 - **Cupom:** só vai escrito na mensagem. O site não valida.
 - **Pagamento:** Pix, crédito, débito, VR, Alelo, Coop Certo e Ticket. É só informado, ninguém paga pelo site.
 - **Encomenda:** entrega a partir do dia seguinte, das 12h às 14h ou das 18h30 às 20h.
-- **Pedido grande:** pode ser dividido em entregas semanais (2 a 4), com a quantidade de cada uma.
+- **Em dias diferentes:** a pessoa marca no calendário os dias que quiser (até `MAX_DIAS`, hoje 4) e escolhe quantas unidades de cada item vão em cada dia. Combo vai inteiro. Só deixa enviar quando todo item tem dia e nenhum dia fica vazio. A mensagem lista o que chega em cada data.
 - **Máximo:** 99 unidades iguais por item.
 
 ## Onde mexer
 
-- No começo do `<script>` há um bloco **CONFIGURAÇÃO** com WhatsApp, descontos, horários, cardápio, preços e extras. `PROVISORIO = true` marca os preços ainda não confirmados.
+- No começo do `<script>` há um bloco **CONFIGURAÇÃO** com WhatsApp, descontos, horários, cardápio, preços e extras. `PROVISORIO` marca os preços ainda não confirmados (pratos, pronta entrega e tamanho G), que aparecem com "a confirmar". `EMPRESA` (CNPJ e contato) aparece no aviso de privacidade quando for preenchido.
 - `contas()` calcula o total. `mensagem()` monta o texto do WhatsApp.
-- Os dados ficam só no aparelho da pessoa, em `localStorage`, com o prefixo `ddm.` (sacola, último pedido, nome, endereço, entrega, pagamento). Não há servidor nem banco.
+- Os dados ficam só no aparelho da pessoa, em `localStorage`, com o prefixo `ddm.` (sacola, último pedido, nome, endereço, entrega, pagamento). Não há servidor nem banco. O aviso "Privacidade" (rodapé, sacola e Personalizadas) explica isso para o cliente; o texto é rascunho e precisa da revisão dos sócios.
 - Endereço na sacola: CEP em destaque, depois rua, número, complemento (opcional), bairro e cidade. Ao digitar os 8 números do CEP, `buscaCep()` consulta o ViaCEP (viacep.com.br, gratuito e sem chave) e preenche rua, bairro e cidade. Se o CEP não existir ou a consulta falhar, a pessoa preenche à mão. `endereco()` junta tudo numa linha para a conferência e o WhatsApp.
 - Fotos: `img/cliente/` são as reais; `img/comida/` são ilustrativas, a trocar quando chegarem as reais.
 
@@ -67,7 +68,7 @@ Fluxo completo até a mensagem do WhatsApp, descontos, calendário, divisão de 
 - Calorias das marmitas montadas.
 - Fotos de omelete, escondidinhos, brownie e parte dos ingredientes. Confirmar se as fotos do combo Bem-Estar e do fricassê são dos pratos certos.
 - Fontes da marca e cerca de 10 dietas de exemplo em PDF.
-- Confirmar: sacola com pronta entrega e encomenda chega toda na data escolhida?
+- Confirmar: pronta entrega junto com encomenda vai na data escolhida (ou no dia em que a pessoa colocar, quando divide)?
 
 - Aprovar: pronta entrega no mesmo dia, troca de itens no combo e retirada no local.
 - Quais pratos são sem lactose, sem glúten, vegetarianos ou low carb; proteína de cada um; o mais pedido.
