@@ -170,6 +170,7 @@ h2.sec small{font-weight:400;font-size:15px;color:var(--apoio);margin-left:4px}
 .qtd button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--papel);box-shadow:0 1px 2px rgba(30,23,18,.12);transition:transform .12s var(--ease-out)}
 .qtd button:active{transform:scale(.92)}
 .qtd button:disabled{opacity:.35;pointer-events:none}
+.qtd button.teto{opacity:.35}
 .qtd output{min-width:32px;text-align:center;font-weight:600}
 
 /* ================= FORMULÁRIOS ================= */
@@ -275,6 +276,7 @@ textarea.ent{min-height:96px;resize:vertical}
 .barra small{display:block;font-size:13px;color:var(--apoio);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .barra strong{font:400 24px/1.1 var(--display)}
 .barra .bt{flex:none;min-width:156px}
+@media (max-width:360px){.barra .w{gap:12px}.barra .bt{min-width:0;padding-left:18px;padding-right:18px}.barra small{white-space:normal;line-height:1.25}}
 @media (prefers-reduced-transparency:reduce){.barra,.topo{background:var(--papel);backdrop-filter:none;-webkit-backdrop-filter:none}}
 .aviso{position:fixed;left:50%;bottom:calc(var(--barra-h) + env(safe-area-inset-bottom) + 12px);z-index:var(--z-aviso);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 32px);min-height:48px;padding:6px 8px 6px 16px;border-radius:var(--r-pill);background:var(--tinta);color:var(--creme);font-size:15px;font-weight:500;box-shadow:0 12px 30px -10px rgba(30,23,18,.5);transform:translate(-50%,16px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .3s var(--ease-out),opacity .2s,visibility .3s}
 .aviso.on{transform:translate(-50%,0);opacity:1;visibility:visible;pointer-events:auto}
@@ -844,6 +846,7 @@ html{scroll-padding-top:76px}
   <div id="sacolaCheia">
     <div class="itens" id="itens"></div>
     <div class="progresso" id="prog" aria-live="polite"></div>
+    <p class="sobra" id="avMin" hidden></p>
 
     <form id="fPedido" novalidate>
       <fieldset class="campo"><legend><h2 class="sec" style="margin:24px 0 0">Pagamento</h2></legend><div class="fichas" id="pag"></div><p class="ajuda" id="pagAjuda">3% de desconto no Pix.</p></fieldset>
@@ -873,7 +876,7 @@ html{scroll-padding-top:76px}
         <div class="campo"><label for="bairro">Bairro</label><input class="ent" id="bairro" maxlength="80" enterkeyhint="next" name="address-level3" autocomplete="address-level3" aria-describedby="e-bairro" placeholder="Ex.: Zona 7…"><p class="erro" id="e-bairro" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva o bairro.</p></div>
         <div class="campo"><label for="cidade">Cidade</label><input class="ent" id="cidade" maxlength="60" enterkeyhint="done" name="address-level2" autocomplete="address-level2" aria-describedby="e-cidade" placeholder="Ex.: Maringá…"><p class="erro" id="e-cidade" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva a cidade.</p></div>
       </div>
-      <button type="button" class="apaga" id="apaga" hidden>Apagar nome e endereço deste celular</button>
+      <button type="button" class="apaga" id="apaga" hidden>Apagar meus dados deste celular</button>
       <div class="campo"><label for="obs">Alergia ou observação <span class="ajuda">(opcional)</span></label><textarea class="ent" id="obs" maxlength="300" name="obs" placeholder="Ex.: alergia a camarão, interfone 12…"></textarea></div>
     </form>
 
@@ -929,7 +932,7 @@ html{scroll-padding-top:76px}
     <li><b>Ficam no seu celular.</b> Nome, endereço, sacola, favoritos e últimos pedidos ficam guardados só neste navegador, para você não digitar tudo de novo. O site não tem cadastro e não guarda nada num servidor.</li>
     <li><b>O pedido vai pelo WhatsApp.</b> Ao enviar, a mensagem com nome, endereço e pedido abre no seu WhatsApp e só chega até nós se você mandar. Usamos esses dados para preparar, entregar e cobrar o pedido e para falar com você sobre ele.</li>
     <li><b>O CEP é consultado no ViaCEP.</b> Para preencher o endereço, só o CEP vai para o ViaCEP, um serviço público de consulta de endereços. As fontes do site vêm do Google Fonts.</li>
-    <li><b>Você pode apagar.</b> Na sacola, toque em "Apagar nome e endereço deste celular", ou limpe os dados do site no navegador. Para pedir que a gente apague a conversa e os dados de um pedido, fale com a gente no WhatsApp.</li>
+    <li><b>Você pode apagar.</b> Na sacola, toque em "Apagar meus dados deste celular" (nome, endereço, observação, favoritas e últimos pedidos), ou limpe os dados do site no navegador. Para pedir que a gente apague a conversa e os dados de um pedido, fale com a gente no WhatsApp.</li>
   </ul>
   <p class="ajuda" id="privEmpresa" hidden></p>
   <button class="bt leve cheio" id="privFecha" style="margin-top:8px">Fechar</button>
@@ -945,6 +948,8 @@ const PAGAMENTOS = ["Pix","Crédito","Débito","VR","Alelo","Coop Certo","Ticket
 const HORARIOS = ["12h às 14h","18h30 às 20h"];
 const MAX_DIAS = 4;                                    // máximo de dias de entrega num pedido dividido
 const QMAX = 99;                                       // máximo de iguais por item
+const MAX_PEDIDO = 150;                                // teto de marmitas num pedido pelo site; acima disso, combinar no WhatsApp (valor a confirmar)
+const PEDIDO_MINIMO = 0;                               // valor mínimo do pedido em R$, antes dos descontos; 0 = sem mínimo (a definir)
 const TAM = ["P","M","G"], GRAMAS = {P:100,M:150,G:200};
 const COMBOS = [
   {n:"Low Carb Lovers",img:"cliente/combo-low-carb",kcal:"250 a 350 kcal",preco:{P:95,M:105,G:115},itens:["Purê de cabotiá com carne moída","Purê de cabotiá com ragu","Purê de batata com frango grelhado","Purê de batata-doce com frango desfiado","Arroz com strogonoff de frango"]},
@@ -1127,14 +1132,20 @@ function contas(){
   const dp=pag==="Pix"?centavos((sub-dq)*PIX):0;
   return {sub,n,faixa,dq,dp,total:centavos(sub-dq-dp)};
 }
-function poe(it,calado){
+const MSG_TETO=`Para mais de ${MAX_PEDIDO} marmitas, combine com a gente no WhatsApp`;
+const cabeMarm=m=>m?Math.max(0,Math.floor((MAX_PEDIDO-nMarm())/m)):Infinity;   // quantos itens de m marmitas ainda cabem no pedido
+function poe(it,calado){   // devolve quantos entraram (pode ser menos que it.q, ou 0, por causa dos tetos)
+  const ig=sacola.find(x=>x.chave===it.chave),cabeItem=QMAX-(ig?ig.q:0),cabePed=cabeMarm(it.marmitas);
+  const q=Math.min(it.q,cabeItem,cabePed);
+  if(q<=0){aviso(cabeItem<=0?`Esse item já está no máximo de ${QMAX} na sacola`:MSG_TETO,null,"alerta");return 0}
   const antes=nivel();
-  const ig=sacola.find(x=>x.chave===it.chave);
-  ig?ig.q=Math.min(QMAX,ig.q+it.q):sacola.push(it);
+  ig?ig.q+=q:sacola.push({...it,q});
   salvaSacola();barra();
   const b=$("nSacola");b.classList.remove("pula");void b.offsetWidth;b.classList.add("pula");setTimeout(()=>b.classList.remove("pula"),200);
-  const t=it.q>1?`${it.q} marmitas adicionadas`:"Adicionado à sacola";
+  if(q<it.q){aviso(`Entraram só ${q}: ${cabeItem<=cabePed?`o máximo deste item é ${QMAX}`:`o pedido vai até ${MAX_PEDIDO} marmitas`}`,null,"alerta");return q}
+  const t=q>1?`${q} marmitas adicionadas`:"Adicionado à sacola";
   if(nivel()>antes)festa(nivel());else if(calado){$("fala").textContent="";setTimeout(()=>$("fala").textContent=t,60)}else aviso(t);
+  return q;
 }
 let avisoT;
 function aviso(txt,desfaz,icone="ok"){
@@ -1160,7 +1171,7 @@ function cartao(p,tipo,marmitas){
   const av=c.querySelector(".aviso-preco");
   const rot=()=>{bt.innerHTML=`Adicionar <span class="num">${brl(p.preco[t])}</span>`;av.hidden=!aConfirmar(tipo,t);av.textContent=tipo==="prato"&&PROVISORIO.pratos?"Preços a confirmar":"Preço do tamanho G a confirmar"};
   c.appendChild(seletorTam(p.preco,"M",x=>{t=x;bt.classList.remove("feito");rot()}));rot();
-  let volta;bt.onclick=()=>{bt.classList.add("feito");bt.innerHTML=ic("ok")+"Adicionado";clearTimeout(volta);volta=setTimeout(()=>{bt.classList.remove("feito");rot()},1400);poe({chave:`${tipo}|${p.n}|${t}`,tipo,nome:`${tipo==="combo"?"Combo ":""}${p.n}`,det:tipo==="combo"?`Tamanho ${t}, 5 marmitas`:`Tamanho ${t}`,un:p.preco[t],q:1,marmitas,img:p.img||null},true)};
+  let volta;bt.onclick=()=>{if(!poe({chave:`${tipo}|${p.n}|${t}`,tipo,nome:`${tipo==="combo"?"Combo ":""}${p.n}`,det:tipo==="combo"?`Tamanho ${t}, 5 marmitas`:`Tamanho ${t}`,un:p.preco[t],q:1,marmitas,img:p.img||null},true))return;bt.classList.add("feito");bt.innerHTML=ic("ok")+"Adicionado";clearTimeout(volta);volta=setTimeout(()=>{bt.classList.remove("feito");rot()},1400)};
   const pe=document.createElement("div");pe.className="duplo";pe.appendChild(bt);
   if(tipo==="combo"){const pz=document.createElement("button");pz.className="bt leve cheio";pz.innerHTML=ic("troca")+"Personalizar";pz.setAttribute("aria-label","Personalizar "+p.n);pz.onclick=()=>abreAjuste(p,t);pe.appendChild(pz)}
   c.appendChild(pe);return c;
@@ -1303,7 +1314,7 @@ function repete(chave){const [,tam,carbo,prot,e]=chave.split("|");ir("padroes");
 $("mAdd").onclick=()=>{
   const u=unit();if(!u){vaiPasso(3);return}
   const ext=[...m.ext].map(e=>e[0]);ultimaM=copiaM();
-  poe({chave:`monte|${m.tam}|${m.carbo[0]}|${m.prot[0]}|${ext.join(",")}`,tipo:"monte",nome:`${m.carbo[0]} com ${m.prot[0].toLowerCase()}`,det:[`Tamanho ${m.tam}`,"legumes",...ext.map(x=>x.toLowerCase())].join(", "),un:u,q:m.q,marmitas:1,img:m.prot[1]},true);
+  if(!poe({chave:`monte|${m.tam}|${m.carbo[0]}|${m.prot[0]}|${ext.join(",")}`,tipo:"monte",nome:`${m.carbo[0]} com ${m.prot[0].toLowerCase()}`,det:[`Tamanho ${m.tam}`,"legumes",...ext.map(x=>x.toLowerCase())].join(", "),un:u,q:m.q,marmitas:1,img:m.prot[1]},true))return;
   $("mPassos").hidden=true;$("mFeito").hidden=false;pose($("mFeito").querySelector("img"),"comemorando");window.scrollTo({top:0});$("mFeito").querySelector("h2").focus({preventScroll:true});
 };
 $("mRepete").onclick=()=>carrega(ultimaM);$("mOutra").onclick=zera;
@@ -1514,7 +1525,8 @@ function desenhaSacola(){
     const rep=d.querySelector(".rep");if(rep)rep.onclick=()=>{if(it.tipo==="monte")return repete(it.chave);const [,n,t]=it.chave.split("|");abreAjuste(COMBOS.find(c=>c.n===n),t,it.chave)};
     const [menos,mais]=d.querySelectorAll(".qtd button");
     menos.onclick=()=>{if(it.q>1){it.q--;salvaSacola();desenhaSacola();barra();foca(idx,0);giraItem(idx,-1)}};
-    mais.disabled=it.q>=QMAX;mais.onclick=()=>{if(it.q>=QMAX)return;const nv=nivel();it.q++;if(nivel()>nv)festa(nivel());salvaSacola();desenhaSacola();barra();foca(idx,1);giraItem(idx,1)};
+    const noTeto=it.q>=QMAX||cabeMarm(it.marmitas)<1;mais.setAttribute("aria-disabled",noTeto);mais.classList.toggle("teto",noTeto);
+    mais.onclick=()=>{if(it.q>=QMAX){aviso(`O máximo deste item é ${QMAX}`,null,"alerta");return}if(cabeMarm(it.marmitas)<1){aviso(MSG_TETO,null,"alerta");return}const nv=nivel();it.q++;if(nivel()>nv)festa(nivel());salvaSacola();desenhaSacola();barra();foca(idx,1);giraItem(idx,1)};
     d.querySelector(".tirar").onclick=()=>{const tirado=sacola.splice(idx,1)[0];salvaSacola();desenhaSacola();barra();aviso("Item removido",()=>{sacola.splice(idx,0,tirado);salvaSacola();desenhaSacola();barra()})};
     I.appendChild(d);
   });
@@ -1530,13 +1542,34 @@ function desenhaSacola(){
 function contasSacola(){
   const c=contas();
   $("contas").innerHTML=`<div><span>Subtotal</span><span>${brl(c.sub)}</span></div>${c.dq?`<div class="dsc"><span>Desconto de ${Math.round(c.faixa[1]*100)}% (${c.n} marmitas)</span><span>−&nbsp;${brl(c.dq)}</span></div>`:""}${c.dp?`<div class="dsc"><span>Pix, 3% a menos</span><span>−&nbsp;${brl(c.dp)}</span></div>`:""}<div class="ent-taxa"><span>Taxa de entrega</span><span>combinada no WhatsApp</span></div><div class="tot"><span>Total</span><span><span class="sr">${brl(c.total)}</span><span aria-hidden="true" id="totV" style="display:inline-block"></span></span></div>`;
-  const tv=$("totV");tv._v=contasSacola.v;contar(tv,c.total);contasSacola.v=c.total;$("apaga").hidden=!DADOS.some(i=>guarda.get(i));
+  const tv=$("totV");tv._v=contasSacola.v;contar(tv,c.total);contasSacola.v=c.total;$("apaga").hidden=!temDados();
+  const falta=PEDIDO_MINIMO?centavos(PEDIDO_MINIMO-c.sub):0;$("avMin").hidden=!(falta>0&&c.sub>0);
+  if(falta>0)$("avMin").textContent=`O pedido mínimo é de ${brl(PEDIDO_MINIMO)}. Faltam ${brl(falta)}.`;
 }
 
-$("apaga").onclick=()=>{DADOS.forEach(i=>{$(i).value="";guarda.set(i,"")});cepBusca++;cepMsg("Digite o CEP e a gente preenche o endereço.");$("pNome").value="";guarda.set("enviado",null);$("apaga").hidden=true;aviso("Dados apagados")};
+/* apagar dados pessoais deste celular (a sacola fica), com desfazer */
+const PESSOAIS=[...DADOS,"obs"];
+const temDados=()=>PESSOAIS.some(i=>guarda.get(i))||ultimo.length>0||favs.length>0||!!guarda.get("enviado");
+$("apaga").onclick=()=>{
+  const antes={campos:Object.fromEntries(PESSOAIS.map(i=>[i,guarda.get(i)||""])),ultimo,favs,enviado:guarda.get("enviado"),pNome:$("pNome").value};
+  PESSOAIS.forEach(i=>{$(i).value="";guarda.set(i,"")});cepBusca++;cepMsg("Digite o CEP e a gente preenche o endereço.");$("pNome").value="";
+  ultimo=[];guarda.set("ultimo",[]);favs=[];salvaFavs();guarda.set("enviado",null);pintaDeNovo();$("apaga").hidden=true;
+  aviso("Dados apagados",()=>{
+    PESSOAIS.forEach(i=>{$(i).value=antes.campos[i];guarda.set(i,antes.campos[i])});$("pNome").value=antes.pNome;
+    ultimo=antes.ultimo;guarda.set("ultimo",ultimo);favs=antes.favs;salvaFavs();guarda.set("enviado",antes.enviado);pintaDeNovo();$("apaga").hidden=false;
+  });
+};
+/* conferência: diz do que são feitas as marmitas, sem misturar itens e marmitas */
+function composicao(){
+  const soma=f=>sacola.filter(f).reduce((a,i)=>a+i.q,0),cb=soma(i=>i.marmitas>1),av=soma(i=>i.marmitas===1),dc=soma(i=>i.marmitas===0),n=nMarm();
+  const pl=(q,s,p)=>`${q} ${q===1?s:p}`;
+  const partes=[cb&&pl(cb,"combo","combos"),av&&pl(av,cb?"marmita avulsa":"marmita",cb?"marmitas avulsas":"marmitas"),dc&&pl(dc,"doce","doces")].filter(Boolean);
+  const txt=partes.length>1?partes.slice(0,-1).join(", ")+" e "+partes.at(-1):partes[0]||"";
+  return cb?`${txt} (${pl(n,"marmita","marmitas")} no total)`:txt;
+}
 /* validação e envio */
 const VALIDA=["nome","cep","rua","num","bairro","cidade"];  // complemento é opcional; CEP pode ficar vazio, mas se tiver, precisa dos 8 números
-const vale=id=>{const v=$(id).value.trim();return id==="cep"?(!v||soNum(v).length===8):id==="num"?v.length>0:v.length>1};
+const vale=id=>{const v=$(id).value.trim();return id==="cep"?(!v||soNum(v).length===8):id==="num"?(/\d/.test(v)||/^s\/?n\.?$/i.test(v)):v.length>1};   // número precisa ter algum dígito, ou ser s/n
 function valida(){
   let primeiro=null;
   VALIDA.forEach(id=>{const v=vale(id);$(id).setAttribute("aria-invalid",!v);$("e-"+id).hidden=v;if(!v&&!primeiro)primeiro=$(id)});
@@ -1554,11 +1587,13 @@ function mensagem(){
 let conferido=[];
 function abreConf(){
   if(renovaDatas()&&!soPronta()){desenhaSacola();aviso("A data mudou. Confira a entrega",null,"alerta");return}
+  if(nMarm()>MAX_PEDIDO){aviso(MSG_TETO,null,"alerta");return}
+  if(PEDIDO_MINIMO&&contas().sub<PEDIDO_MINIMO){aviso(`O pedido mínimo é de ${brl(PEDIDO_MINIMO)}`,null,"alerta");$("avMin").scrollIntoView({block:"center",behavior:"smooth"});return}
   if(!entregaOk()||!valida())return;
   const c=contas(),sp=soPronta(),ds=diasEntrega();
   $("t-conf").textContent="Confira seu pedido";$("confLead").textContent="O pedido abre pronto no WhatsApp. É só enviar.";$("confVolta").textContent="Voltar e ajustar";$("confVolta").onclick=()=>$("conf").close();
   $("confChega").textContent=sp?"Seu pedido chega hoje. Combinamos o horário pelo WhatsApp.":ds.length>1?"Cada entrega chega no dia marcado, no horário escolhido.":"As marmitas chegam no dia e horário marcados.";
-  const linhas=[["Itens",c.n&&c.n!==nItens()?`${nItens()} (${resumoQtd()})`:resumoQtd()],["Total",brl(c.total)],["Pagamento",pag],["Entrega",sp?"Hoje":ds.length===1?`${fmtCurto.format(ds[0])}, ${hora}`:`${ds.length} dias (${ds.map(d=>fmtCurto.format(d)).join(", ")}), ${hora}`],["Endereço",endereco()]];
+  const linhas=[["Itens",composicao()],["Total",brl(c.total)],["Pagamento",pag],["Entrega",sp?"Hoje":ds.length===1?`${fmtCurto.format(ds[0])}, ${hora}`:`${ds.length} dias (${ds.map(d=>fmtCurto.format(d)).join(", ")}), ${hora}`],["Endereço",endereco()]];
   const dl=$("confDl");dl.innerHTML="";linhas.forEach(([a,b])=>{const t=document.createElement("dt");t.textContent=a;const d=document.createElement("dd");d.textContent=b;d.className="num";if(a==="Total"){t.className="tt";d.className="num tt"}dl.append(t,d)});conferido=linhas;
   $("confHoje").hidden=false;$("confHoje").textContent=fmtCurto.format(new Date());$("confZap").href=zap(mensagem());$("conf").showModal();
 }
