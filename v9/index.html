@@ -185,6 +185,16 @@ textarea.ent{min-height:96px;resize:vertical}
 .erro{display:flex;gap:8px;align-items:center;color:var(--erro);font-size:14px;font-weight:500}
 .erro[hidden]{display:none}
 .erro .icone{width:16px;height:16px}
+.cep-box{padding:16px;border-radius:var(--r-card);background:var(--mostarda-fundo);box-shadow:inset 0 0 0 1px rgba(30,23,18,.08)}
+.cep-linha{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.cep-linha .ent{flex:0 1 180px;font-size:18px;font-weight:600;letter-spacing:.02em}
+.cep-sei{font-size:14px;color:var(--apoio);text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
+.cep-box .ajuda{margin-top:0;color:var(--tinta)}
+.cep-box.busca .ajuda::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;border-radius:50%;border:2px solid var(--verde);border-right-color:transparent;vertical-align:-1px;animation:gira .7s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.end-duas{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px}
+.end-duas+.end-duas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:359px){.end-duas,.end-duas+.end-duas{grid-template-columns:1fr;gap:0}}
 .fichas{display:flex;flex-wrap:wrap;gap:8px}
 .ficha{position:relative}
 .ficha input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
@@ -828,7 +838,17 @@ html{scroll-padding-top:76px}
 
       <h2 class="sec">Seus dados</h2>
       <div class="campo"><label for="nome">Nome</label><input class="ent" id="nome" maxlength="80" enterkeyhint="next" name="name" autocomplete="name" aria-describedby="e-nome" placeholder="Ex.: Ana Souza…"><p class="erro" id="e-nome" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva seu nome para a entrega.</p></div>
-      <div class="campo"><label for="end">Endereço</label><input class="ent" id="end" maxlength="160" enterkeyhint="done" name="street-address" autocomplete="street-address" aria-describedby="e-end" placeholder="Rua, número e bairro…"><p class="erro" id="e-end" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva rua, número e bairro.</p><button type="button" class="apaga" id="apaga" hidden>Apagar nome e endereço deste celular</button></div>
+      <div class="campo cep-box"><label for="cep">CEP</label><div class="cep-linha"><input class="ent num" id="cep" maxlength="9" inputmode="numeric" enterkeyhint="next" name="postal-code" autocomplete="postal-code" aria-describedby="cepMsg e-cep" placeholder="00000-000"><a class="cep-sei" href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener">Não sei meu CEP</a></div><p class="ajuda" id="cepMsg" aria-live="polite">Digite o CEP e a gente preenche o endereço.</p><p class="erro" id="e-cep" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>O CEP tem 8 números.</p></div>
+      <div class="campo"><label for="rua">Rua</label><input class="ent" id="rua" maxlength="120" enterkeyhint="next" name="address-line1" autocomplete="address-line1" aria-describedby="e-rua" placeholder="Ex.: Av. Brasil…"><p class="erro" id="e-rua" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva a rua.</p></div>
+      <div class="end-duas">
+        <div class="campo"><label for="num">Número</label><input class="ent num" id="num" maxlength="10" inputmode="text" enterkeyhint="next" name="address-number" autocomplete="off" aria-describedby="e-num" placeholder="Ex.: 123…"><p class="erro" id="e-num" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva o número (ou s/n).</p></div>
+        <div class="campo"><label for="comp">Complemento <span class="ajuda">(opcional)</span></label><input class="ent" id="comp" maxlength="60" enterkeyhint="next" name="address-line2" autocomplete="address-line2" placeholder="Ex.: apto 12…"></div>
+      </div>
+      <div class="end-duas">
+        <div class="campo"><label for="bairro">Bairro</label><input class="ent" id="bairro" maxlength="80" enterkeyhint="next" name="address-level3" autocomplete="address-level3" aria-describedby="e-bairro" placeholder="Ex.: Zona 7…"><p class="erro" id="e-bairro" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva o bairro.</p></div>
+        <div class="campo"><label for="cidade">Cidade</label><input class="ent" id="cidade" maxlength="60" enterkeyhint="done" name="address-level2" autocomplete="address-level2" aria-describedby="e-cidade" placeholder="Ex.: Maringá…"><p class="erro" id="e-cidade" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva a cidade.</p></div>
+      </div>
+      <button type="button" class="apaga" id="apaga" hidden>Apagar nome e endereço deste celular</button>
       <div class="campo"><label for="obs">Alergia ou observação <span class="ajuda">(opcional)</span></label><textarea class="ent" id="obs" maxlength="300" name="obs" placeholder="Ex.: alergia a camarão, interfone 12…"></textarea></div>
     </form>
 
@@ -1276,7 +1296,32 @@ fichas($("hora"),"hora",HORARIOS,hora,v=>{hora=v;salvaEnt()});
 const FREQ=["Tudo de uma vez","Em 2 semanas","Em 3 semanas","Em 4 semanas"];let nEnt=FREQ[ent0.n-1]?ent0.n:1;
 ["cupom","obs"].forEach(id=>{$(id).value=guarda.get(id)||"";$(id).addEventListener("input",()=>guarda.set(id,$(id).value))});
 fichas($("freq"),"freq",FREQ,FREQ[nEnt-1],v=>{nEnt=FREQ.indexOf(v)+1;salvaEnt();desenhaCal();mostraDatas()});
-$("nome").value=guarda.get("nome")||"";$("end").value=guarda.get("end")||"";
+/* nome e endereço: CEP em destaque, o resto vem do ViaCEP */
+const CAMPOS_END=["cep","rua","num","comp","bairro","cidade"];
+const DADOS=["nome",...CAMPOS_END];
+DADOS.forEach(id=>$(id).value=guarda.get(id)||"");
+{const antigo=guarda.get("end");if(antigo){if(!$("rua").value){$("rua").value=antigo;guarda.set("rua",antigo)}guarda.set("end",null)}}  // endereço salvo pela versão de campo único
+const soNum=s=>s.replace(/\D/g,"");
+const fmtCep=s=>{const d=soNum(s).slice(0,8);return d.length>5?d.slice(0,5)+"-"+d.slice(5):d};
+const endereco=()=>{const v=id=>$(id).value.trim();return `${v("rua")}, ${v("num")}${v("comp")?" - "+v("comp"):""} - ${v("bairro")}, ${v("cidade")}${v("cep")?" - CEP "+v("cep"):""}`};
+let cepBusca=0;
+const cepMsg=(t,busca)=>{$("cepMsg").textContent=t;$("cepMsg").closest(".cep-box").classList.toggle("busca",!!busca)};
+async function buscaCep(cep){
+  const id=++cepBusca;cepMsg("Buscando o endereço…",true);
+  try{
+    const r=await fetch(`https://viacep.com.br/ws/${cep}/json/`,{signal:AbortSignal.timeout(8000)});
+    const d=await r.json();if(id!==cepBusca)return;
+    if(!r.ok||d.erro){cepMsg("Não achamos esse CEP. Confira ou preencha o endereço abaixo.");return}
+    [["rua",d.logradouro],["bairro",d.bairro],["cidade",d.localidade]].forEach(([k,v])=>{if(v){$(k).value=v;guarda.set(k,v);$(k).removeAttribute("aria-invalid");$("e-"+k).hidden=true}});
+    cepMsg(d.logradouro?"Endereço encontrado. Confira e coloque o número.":"Achamos a cidade. Escreva a rua e o bairro.");
+    const proximo=!d.logradouro?$("rua"):!$("num").value.trim()?$("num"):null;if(proximo)proximo.focus();
+  }catch(e){if(id===cepBusca)cepMsg("Não deu para buscar o CEP agora. Preencha o endereço abaixo.")}
+}
+$("cep").addEventListener("input",()=>{
+  const f=fmtCep($("cep").value);if(f!==$("cep").value)$("cep").value=f;
+  const d=soNum(f);
+  if(d.length===8)buscaCep(d);else{cepBusca++;cepMsg("Digite o CEP e a gente preenche o endereço.")}
+});
 
 /* calendário */
 let hoje=new Date();hoje.setHours(0,0,0,0);
@@ -1345,24 +1390,26 @@ function desenhaSacola(){
 function contasSacola(){
   const c=contas();
   $("contas").innerHTML=`<div><span>Subtotal</span><span>${brl(c.sub)}</span></div>${c.dq?`<div class="dsc"><span>Desconto de ${c.faixa[1]*100}% (${c.n} marmitas)</span><span>−&nbsp;${brl(c.dq)}</span></div>`:""}${c.dp?`<div class="dsc"><span>Pix, 3% a menos</span><span>−&nbsp;${brl(c.dp)}</span></div>`:""}<div class="ent-taxa"><span>Taxa de entrega</span><span>combinada no WhatsApp</span></div><div class="tot"><span>Total</span><span><span class="sr">${brl(c.total)}</span><span aria-hidden="true" id="totV" style="display:inline-block"></span></span></div>`;
-  const tv=$("totV");tv._v=contasSacola.v;contar(tv,c.total);contasSacola.v=c.total;$("apaga").hidden=!(guarda.get("nome")||guarda.get("end"));
+  const tv=$("totV");tv._v=contasSacola.v;contar(tv,c.total);contasSacola.v=c.total;$("apaga").hidden=!DADOS.some(i=>guarda.get(i));
 }
 
-$("apaga").onclick=()=>{["nome","end"].forEach(i=>{$(i).value="";guarda.set(i,"")});$("pNome").value="";guarda.set("enviado",null);$("apaga").hidden=true;aviso("Dados apagados")};
+$("apaga").onclick=()=>{DADOS.forEach(i=>{$(i).value="";guarda.set(i,"")});cepBusca++;cepMsg("Digite o CEP e a gente preenche o endereço.");$("pNome").value="";guarda.set("enviado",null);$("apaga").hidden=true;aviso("Dados apagados")};
 /* validação e envio */
-const vale=id=>id==="end"?$(id).value.trim().length>7:$(id).value.trim().length>1;
+const VALIDA=["nome","cep","rua","num","bairro","cidade"];  // complemento é opcional; CEP pode ficar vazio, mas se tiver, precisa dos 8 números
+const vale=id=>{const v=$(id).value.trim();return id==="cep"?(!v||soNum(v).length===8):id==="num"?v.length>0:v.length>1};
 function valida(){
   let primeiro=null;
-  [["nome","e-nome"],["end","e-end"]].forEach(([id,er])=>{const v=vale(id);$(id).setAttribute("aria-invalid",!v);$(er).hidden=v;if(!v&&!primeiro)primeiro=$(id)});
+  VALIDA.forEach(id=>{const v=vale(id);$(id).setAttribute("aria-invalid",!v);$("e-"+id).hidden=v;if(!v&&!primeiro)primeiro=$(id)});
   if(primeiro){primeiro.focus();primeiro.scrollIntoView({block:"center",behavior:"smooth"})}
   return !primeiro;
 }
-["nome","end"].forEach(id=>{$(id).addEventListener("blur",()=>{if($(id).getAttribute("aria-invalid")==="true"){const v=vale(id);$(id).setAttribute("aria-invalid",!v);$("e-"+id).hidden=v}});$(id).addEventListener("input",()=>{guarda.set(id,$(id).value.trim());if(vale(id)){$(id).removeAttribute("aria-invalid");$("e-"+id).hidden=true}})});
+VALIDA.forEach(id=>$(id).addEventListener("blur",()=>{if($(id).getAttribute("aria-invalid")==="true"){const v=vale(id);$(id).setAttribute("aria-invalid",!v);$("e-"+id).hidden=v}}));
+DADOS.forEach(id=>$(id).addEventListener("input",()=>{guarda.set(id,$(id).value.trim());if(VALIDA.includes(id)&&vale(id)){$(id).removeAttribute("aria-invalid");$("e-"+id).hidden=true}}));
 function mensagem(){
   const c=contas(),sp=soPronta();
   return ["Olá! Quero fazer um pedido:",...sacola.flatMap(i=>[`• ${i.q}× ${i.nome} (${i.det}): ${brl(i.un*i.q)}`,...mudancas(i.chave).map(x=>"   - "+x)]),"",`Subtotal: ${brl(c.sub)}`,c.dq&&`Desconto de ${c.faixa[1]*100}%: −${brl(c.dq)}`,c.dp&&`Pix, 3% a menos: −${brl(c.dp)}`,`Total: ${brl(c.total)} + taxa de entrega`,`Pagamento: ${pag}`,$("cupom").value.trim()&&`Cupom: ${$("cupom").value.trim()}`,
     sp?"Entrega: hoje (pronta entrega)":nEnt===1?`Entrega: ${fmtLongo.format(dataSel)}, ${hora}`:`Entregas semanais, ${hora}, data (marmitas): ${plano()}`,
-    `Nome: ${$("nome").value.trim()}`,`Endereço: ${$("end").value.trim()}`,$("obs").value.trim()&&`Alergia ou observação: ${$("obs").value.trim()}`].filter(Boolean).join("\n");
+    `Nome: ${$("nome").value.trim()}`,`Endereço: ${endereco()}`,$("obs").value.trim()&&`Alergia ou observação: ${$("obs").value.trim()}`].filter(Boolean).join("\n");
 }
 let conferido=[];
 function abreConf(){
@@ -1371,7 +1418,7 @@ function abreConf(){
   const c=contas(),sp=soPronta();
   $("t-conf").textContent="Confira seu pedido";$("confLead").textContent="O pedido abre pronto no WhatsApp. É só enviar.";$("confVolta").textContent="Voltar e ajustar";$("confVolta").onclick=()=>$("conf").close();
   $("confChega").textContent=sp?"Seu pedido chega hoje. Combinamos o horário pelo WhatsApp.":"As marmitas chegam no dia e horário marcados.";
-  const linhas=[["Itens",c.n&&c.n!==nItens()?`${nItens()} (${resumoQtd()})`:resumoQtd()],["Total",brl(c.total)],["Pagamento",pag],["Entrega",sp?"Hoje":nEnt===1?`${fmtCurto.format(dataSel)}, ${hora}`:`${nEnt} semanas, ${hora}`],["Endereço",$("end").value.trim()]];
+  const linhas=[["Itens",c.n&&c.n!==nItens()?`${nItens()} (${resumoQtd()})`:resumoQtd()],["Total",brl(c.total)],["Pagamento",pag],["Entrega",sp?"Hoje":nEnt===1?`${fmtCurto.format(dataSel)}, ${hora}`:`${nEnt} semanas, ${hora}`],["Endereço",endereco()]];
   const dl=$("confDl");dl.innerHTML="";linhas.forEach(([a,b])=>{const t=document.createElement("dt");t.textContent=a;const d=document.createElement("dd");d.textContent=b;d.className="num";if(a==="Total"){t.className="tt";d.className="num tt"}dl.append(t,d)});conferido=linhas;
   $("confHoje").hidden=false;$("confHoje").textContent=fmtCurto.format(new Date());$("confZap").href=zap(mensagem());$("conf").showModal();
 }

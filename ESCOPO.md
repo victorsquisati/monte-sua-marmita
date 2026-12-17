@@ -47,7 +47,8 @@ npx serve
 
 - No começo do `<script>` há um bloco **CONFIGURAÇÃO** com WhatsApp, descontos, horários, cardápio, preços e extras. `PROVISORIO = true` marca os preços ainda não confirmados.
 - `contas()` calcula o total. `mensagem()` monta o texto do WhatsApp.
-- Os dados ficam só no aparelho da pessoa, em `localStorage`, com o prefixo `ddm.` (sacola, último pedido, nome, entrega, pagamento). Não há servidor nem banco.
+- Os dados ficam só no aparelho da pessoa, em `localStorage`, com o prefixo `ddm.` (sacola, último pedido, nome, endereço, entrega, pagamento). Não há servidor nem banco.
+- Endereço na sacola: CEP em destaque, depois rua, número, complemento (opcional), bairro e cidade. Ao digitar os 8 números do CEP, `buscaCep()` consulta o ViaCEP (viacep.com.br, gratuito e sem chave) e preenche rua, bairro e cidade. Se o CEP não existir ou a consulta falhar, a pessoa preenche à mão. `endereco()` junta tudo numa linha para a conferência e o WhatsApp.
 - Fotos: `img/cliente/` são as reais; `img/comida/` são ilustrativas, a trocar quando chegarem as reais.
 
 - `FICHA` guarda restrições, proteína e "Mais pedido". Está vazia até o cliente confirmar, e sem ela essas partes não aparecem. Não preencher por suposição: erro sobre glúten ou lactose pode fazer mal.
