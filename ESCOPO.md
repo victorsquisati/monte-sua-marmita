@@ -1,10 +1,11 @@
 # Dias de Marmita · Site de pedidos
 
-Escopo para quem vai ajudar a construir. Situação em 16/12/2026.
+Escopo para quem vai ajudar a construir. Situação em 17/12/2026.
 
-- **Ver no ar:** https://victorsquisati.github.io/monte-sua-marmita/v8/
-- **Código:** `v8/index.html` (HTML, CSS e JavaScript num arquivo só, sem framework e sem build)
-- As outras páginas do repositório (`index.html`, `v2/`, `versao-anterior.html`) são rascunhos antigos. A base é a V8.
+- **Ver no ar (atual):** https://victorsquisati.github.io/monte-sua-marmita/v9/
+- **Ver com dados de exemplo:** https://victorsquisati.github.io/monte-sua-marmita/v9/?exemplo (filtros, proteína e "Mais pedido" com dados inventados)
+- **Código:** `v9/index.html` (HTML, CSS e JavaScript num arquivo só, sem framework e sem build)
+- As outras páginas do repositório (`index.html`, `v2/`, `versao-anterior.html`) são rascunhos antigos. A base é a V9; a V8 fica em `v8/` para comparar.
 
 ## O que é
 
@@ -14,7 +15,7 @@ Site de pedidos de uma marmitaria saudável de Maringá (PR). A pessoa escolhe a
 
 ```
 git clone https://github.com/victorsquisati/monte-sua-marmita
-cd monte-sua-marmita/v8
+cd monte-sua-marmita/v9
 npx serve
 ```
 
@@ -24,15 +25,18 @@ npx serve
 2. **Cardápio:**
    - Combos: 4, com 5 marmitas cada, em P, M e G.
    - Pratos fechados: omelete, fricassê e 2 escondidinhos.
-   - Monte o seu: tamanho, carboidrato, proteína e extras.
+   - Personalizar combo: tirar ou trocar itens, em uma marmita ou nas cinco.
+   - Monte o seu: um passo por vez (tamanho, carboidrato, proteína e extras), com repetir e favoritas.
 3. **Personalizadas:** para quem já tem dieta do nutri ou personal. Poucas perguntas e mensagem pronta. Não mostra preço: o orçamento é feito no WhatsApp, onde a pessoa anexa a dieta.
 4. **Pronta entrega:** marmitas congeladas e brownie, com entrega no mesmo dia.
-5. **Sacola:** itens, entrega, pagamento, cupom, conferência e envio.
+5. **Sacola:** itens, entrega, pagamento, cupom, alergias, conferência e envio.
+6. **Depois do envio:** resumo do pedido e botão para abrir o WhatsApp de novo.
 
 ## Regras do pedido
 
 - **Desconto por quantidade de marmitas:** 10 = 2%, 15 = 4%, 20 = 6%.
 - **Pix:** mais 3%, calculado depois do desconto por quantidade.
+- **Troca no combo:** tirar não muda o preço; trocar soma a diferença. Regra provisória, falta o cliente aprovar.
 - **Cupom:** só vai escrito na mensagem. O site não valida.
 - **Pagamento:** Pix, crédito, débito, VR, Alelo, Coop Certo e Ticket. É só informado, ninguém paga pelo site.
 - **Encomenda:** entrega a partir do dia seguinte, das 12h às 14h ou das 18h30 às 20h.
@@ -46,9 +50,13 @@ npx serve
 - Os dados ficam só no aparelho da pessoa, em `localStorage`, com o prefixo `ddm.` (sacola, último pedido, nome, entrega, pagamento). Não há servidor nem banco.
 - Fotos: `img/cliente/` são as reais; `img/comida/` são ilustrativas, a trocar quando chegarem as reais.
 
+- `FICHA` guarda restrições, proteína e "Mais pedido". Está vazia até o cliente confirmar, e sem ela essas partes não aparecem. Não preencher por suposição: erro sobre glúten ou lactose pode fazer mal.
+- Combo personalizado: as mudanças viajam na chave do item (`leMods`, `escreveMods`, `precoCombo`).
+- Poses do mascote: `img/bolota/v9/`, trocadas por `pose()`.
+
 ## Pronto
 
-Fluxo completo até a mensagem do WhatsApp, descontos, calendário, divisão de entregas, conferência, "Pedir de novo" e layout de 320 a 768 px. Testado em navegador automatizado.
+Fluxo completo até a mensagem do WhatsApp, descontos, calendário, divisão de entregas, conferência, "Pedir de novo", personalizar combo, favoritas e layout de 320 a 1280 px. Testado em navegador automatizado.
 
 ## Falta
 
@@ -59,6 +67,9 @@ Fluxo completo até a mensagem do WhatsApp, descontos, calendário, divisão de 
 - Fotos de omelete, escondidinhos, brownie e parte dos ingredientes. Confirmar se as fotos do combo Bem-Estar e do fricassê são dos pratos certos.
 - Fontes da marca e cerca de 10 dietas de exemplo em PDF.
 - Confirmar: sacola com pronta entrega e encomenda chega toda na data escolhida?
+
+- Aprovar: pronta entrega no mesmo dia, troca de itens no combo e retirada no local.
+- Quais pratos são sem lactose, sem glúten, vegetarianos ou low carb; proteína de cada um; o mais pedido.
 
 **Para construir**
 - Testar em iPhone e Android reais.
@@ -72,7 +83,7 @@ Fluxo completo até a mensagem do WhatsApp, descontos, calendário, divisão de 
 
 ## Visual
 
-- Premium, limpo e com pouco texto. O cliente pediu menos texto e mais fotos dentro do cardápio.
+- Premium com humor, limpo e com pouco texto. O cliente pediu menos texto e mais fotos dentro do cardápio.
 - Creme no fundo, verde-escuro nos botões, mostarda nos detalhes. Lilita One só nos títulos.
-- O mascote é um kettlebell e aparece pouco.
+- O mascote é um kettlebell. Reage ao pedido só com poses, sem falas.
 - Já descartado: combos que abrem ao toque, montar a semana dia a dia, escolher por objetivo e foto dentro do botão Cardápio.
