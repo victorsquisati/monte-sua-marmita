@@ -14,9 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Dias de Marmita">
 <link rel="apple-touch-icon" href="img/bolota/logo.png">
 <link rel="icon" href="img/bolota/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">
+<link rel="preload" as="font" type="font/woff2" href="fontes/lilita-one.woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -79,7 +77,7 @@
   <ol class="tres" id="tres"><li><svg class="des" aria-hidden="true"><use href="#d-marmita"/></svg><span><b>Escolha suas marmitas</b>Combo, prato ou monte a sua.</span></li><li><svg class="des" aria-hidden="true"><use href="#d-cal"/></svg><span><b>Agende a entrega</b><span id="aPartirDia">Dia e horário, a partir de amanhã.</span></span></li><li><svg class="des" aria-hidden="true"><use href="#d-zap"/></svg><span><b>Envie pelo WhatsApp</b>O pedido já vai escrito para a gente.</span></li></ol>
   <ul class="ganhos" id="ganhos"><li><b>6%</b><span>de desconto, levando 20 marmitas</span></li><li><b>3%</b><span>de desconto extra, pagando no Pix</span></li></ul>
   </div>
-  <p class="rodape"><a href="https://www.instagram.com/diasdemarmita_/" rel="noopener">@diasdemarmita_</a> no Instagram · <button type="button" class="link-bt" data-priv>Privacidade</button></p>
+  <p class="rodape"><a href="https://www.instagram.com/diasdemarmita_/" rel="noopener">@diasdemarmita_</a> no Instagram · <button type="button" class="link-bt" data-priv>Privacidade</button> · <button type="button" class="link-bt" data-termos>Termos</button></p>
 </section>
 
 <!-- ============ CARDÁPIO ============ -->
@@ -140,7 +138,7 @@
     <div class="campo"><label for="pNome">Seu nome</label><input class="ent" id="pNome" maxlength="80" enterkeyhint="done" name="name" autocomplete="name" placeholder="Ex.: Ana…" aria-describedby="e-pNome"><p class="erro" id="e-pNome" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva seu nome para o orçamento.</p></div>
     <div class="lembrete"><svg class="des" aria-hidden="true"><use href="#d-prancheta"/></svg><p><b>Sua dieta vai pela conversa</b>Envie a mensagem e depois anexe o PDF ou a foto no WhatsApp.</p></div>
     <button class="bt prim cheio" style="margin-top:24px" type="submit"><svg class="icone" aria-hidden="true"><use href="#i-zap"/></svg>Pedir orçamento no WhatsApp</button>
-    <p class="ajuda priv-nota" style="text-align:center">Seu nome fica guardado neste celular. <button type="button" class="link-bt" data-priv>Privacidade</button></p>
+    <p class="ajuda priv-nota" style="text-align:center">Ao pedir o orçamento, você concorda com os <button type="button" class="link-bt" data-termos>termos</button> e com o <button type="button" class="link-bt" data-priv>uso dos seus dados</button>. Seu nome fica guardado neste celular.</p>
   </form>
 </section>
 
@@ -234,6 +232,7 @@
     <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg><span id="confChega"></span></li>
   </ul>
   <div class="botoes"><a class="bt prim cheio" id="confZap" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-zap"/></svg>Enviar pedido no WhatsApp</a><button class="bt leve cheio" id="confVolta">Voltar e ajustar</button></div>
+  <p class="ajuda priv-nota concorda">Ao enviar, você concorda com os <button type="button" class="link-bt" data-termos>termos do pedido</button> e com o <button type="button" class="link-bt" data-priv>uso dos seus dados</button>.</p>
 </div></dialog>
 
 <!-- texto de privacidade (LGPD): rascunho para o proprietário revisar -->
@@ -244,11 +243,27 @@
   <ul class="priv">
     <li><b>Ficam no seu celular.</b> Nome, endereço, sacola, favoritos e últimos pedidos ficam guardados só neste navegador, para você não digitar tudo de novo. O site não tem cadastro e não guarda nada num servidor.</li>
     <li><b>O pedido vai pelo WhatsApp.</b> Ao enviar, a mensagem com nome, endereço e pedido abre no seu WhatsApp e só chega até nós se você mandar. Usamos esses dados para preparar, entregar e cobrar o pedido e para falar com você sobre ele.</li>
-    <li><b>O CEP é consultado no ViaCEP.</b> Para preencher o endereço, só o CEP vai para o ViaCEP, um serviço público de consulta de endereços. As fontes do site vêm do Google Fonts.</li>
+    <li><b>O CEP é consultado no ViaCEP.</b> Para preencher o endereço, só o CEP vai para o ViaCEP, um serviço público de consulta de endereços. Fora isso, o site não usa cookies nem ferramentas de rastreio ou de anúncios.</li>
     <li><b>Você pode apagar.</b> Na sacola, toque em "Apagar meus dados deste celular" (nome, endereço, observação, favoritas e últimos pedidos), ou limpe os dados do site no navegador. Para pedir que a gente apague a conversa e os dados de um pedido, fale com a gente no WhatsApp.</li>
   </ul>
   <p class="ajuda" id="privEmpresa" hidden></p>
   <button class="bt leve cheio" id="privFecha" style="margin-top:8px">Fechar</button>
+</div></dialog>
+
+<!-- termos do pedido: RASCUNHO. As regras (cancelamento, troca, prazos) são dos sócios e precisam da aprovação deles -->
+<dialog class="folha" id="termos" aria-labelledby="t-termos"><div class="dentro">
+  <div class="pega" aria-hidden="true"></div>
+  <h2 id="t-termos">Termos do pedido</h2>
+  <p class="lead">Como funciona pedir por aqui.</p>
+  <ul class="priv">
+    <li><b>O pedido fecha no WhatsApp.</b> O site monta o pedido e abre a conversa. Ele só vale depois que a gente confirmar por lá, com o valor final e a taxa de entrega.</li>
+    <li><b>Preços e fotos.</b> Os valores do site podem mudar e alguns aparecem como "a confirmar". Vale o que for confirmado na conversa. As fotos são ilustrativas e a montagem pode variar um pouco.</li>
+    <li><b>Alergias e restrições.</b> Avise sempre no campo de observação e na conversa. Nossa cozinha trabalha com leite, ovos, glúten, peixe e castanhas, então não garantimos ausência total de traços.</li>
+    <li><b>Mudar ou cancelar.</b> Fale com a gente pelo WhatsApp o quanto antes. Depois que o preparo começa, pode não dar mais para alterar.</li>
+    <li><b>Chegou errado ou com problema?</b> Avise pelo WhatsApp no mesmo dia, com uma foto. A gente refaz o item ou devolve o valor dele.</li>
+  </ul>
+  <p class="ajuda" id="termosEmpresa" hidden></p>
+  <button class="bt leve cheio" id="termosFecha" style="margin-top:8px">Fechar</button>
 </div></dialog>
 
 <script src="dados.js"></script>

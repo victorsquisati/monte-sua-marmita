@@ -1,3 +1,4 @@
+@font-face{font-family:"Lilita One";font-style:normal;font-weight:400;font-display:swap;src:url(fontes/lilita-one.woff2) format("woff2")}
 /* Dias de Marmita · estilos da V9 (antes ficavam num <style> dentro do index.html) */
 /* ================= TOKENS ================= */
 :root{
@@ -287,6 +288,7 @@ dialog.folha[open]::backdrop{opacity:1;pointer-events:auto}
 .rodape .link-bt{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:inherit}
 .priv-nota{margin:-4px 0 12px;font-size:13px;line-height:1.4}
 .priv-nota .link-bt{display:inline-block;min-height:32px;line-height:32px}
+.concorda{margin:12px 0 0;text-align:center}
 .folha .prox .icone{color:var(--verde);margin-top:2px}
 .folha .botoes{display:grid;gap:8px;margin-top:16px}
 .folha .bt.leve{background:transparent;box-shadow:none;color:var(--apoio)}

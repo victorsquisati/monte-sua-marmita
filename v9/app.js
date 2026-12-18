@@ -62,15 +62,21 @@ function ir(t, empilha=true){
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ir]");if(b){e.preventDefault();ir(b.dataset.ir)}});
 /* aviso de privacidade */
-{const em=[EMPRESA.cnpj&&`CNPJ ${EMPRESA.cnpj}`,EMPRESA.contato].filter(Boolean);if(em.length){$("privEmpresa").textContent=`Responsável pelos dados: ${[EMPRESA.nome,...em].join(" · ")}.`;$("privEmpresa").hidden=false}}
+{const em=[EMPRESA.cnpj&&`CNPJ ${EMPRESA.cnpj}`,EMPRESA.contato].filter(Boolean);if(em.length){$("privEmpresa").textContent=`Responsável pelos dados: ${[EMPRESA.nome,...em].join(" · ")}.`;$("privEmpresa").hidden=false;$("termosEmpresa").textContent=[EMPRESA.nome,...em].join(" · ")+".";$("termosEmpresa").hidden=false}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-priv]");if(!b)return;e.preventDefault();const d=$("priv");d._volta=b;d.showModal();d.querySelector(".dentro").scrollTop=0});
 $("privFecha").onclick=()=>$("priv").close();
+/* termos do pedido: abre por cima de outra folha (a conferência) e devolve o foco a quem abriu */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-termos]");if(!b)return;e.preventDefault();const d=$("termos");d._volta=b;d.showModal();d.querySelector(".dentro").scrollTop=0});
+$("termosFecha").onclick=()=>$("termos").close();
+$("termos").addEventListener("close",()=>$("termos")._volta?.focus({preventScroll:true}));
+$("termos").addEventListener("click",e=>{if(e.target===$("termos"))$("termos").close()});
 $("priv").addEventListener("close",()=>$("priv")._volta?.focus({preventScroll:true}));
 $("priv").addEventListener("click",e=>{if(e.target===$("priv"))$("priv").close()});
 $("voltar").onclick=()=>history.state?.i?history.back():ir("inicio");
 $("abreSacola").onclick=()=>ir("sacola");
 addEventListener("popstate",()=>{
   if(location.hash==="#conteudo")return;
+  if($("termos").open){$("termos").close();history.pushState({i:1},"","#"+tela);return}
   if($("troca").open){$("troca").close();history.pushState({i:1},"","#ajustar");return}
   if($("conf").open){$("conf").close();history.pushState({i:1},"","#sacola");return}
   if($("priv").open){$("priv").close();history.pushState({i:1},"","#"+tela);return}
