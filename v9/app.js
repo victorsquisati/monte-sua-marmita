@@ -10,12 +10,15 @@ const MAX_DIAS = 4;                                    // máximo de dias de ent
 const QMAX = 99;                                       // máximo de iguais por item
 const MAX_PEDIDO = 150;                                // teto de marmitas num pedido pelo site; acima disso, combinar no WhatsApp (valor a confirmar)
 const PEDIDO_MINIMO = 0;                               // valor mínimo do pedido em R$, antes dos descontos; 0 = sem mínimo (a definir)
-const TAM = ["P","M","G"], GRAMAS = {P:100,M:150,G:200};
+const TAM = ["P","M","G"], GRAMAS = {P:100,M:150,G:200};   // gramas de carbo e também de proteína em cada tamanho
+const LEGUMES = 80;                                    // gramas de legumes, iguais em todo tamanho
+/* kcal: faixa de calorias por tamanho ({P,M,G}). O tamanho sem faixa mostra "calorias a confirmar".
+   As faixas de hoje vieram sem tamanho e foram postas no M (o tamanho que abre marcado) até os sócios mandarem as três. */
 const COMBOS = [
-  {n:"Low Carb Lovers",img:"cliente/combo-low-carb",kcal:"250 a 350 kcal",preco:{P:95,M:105,G:115},itens:["Purê de cabotiá com carne moída","Purê de cabotiá com ragu","Purê de batata com frango grelhado","Purê de batata-doce com frango desfiado","Arroz com strogonoff de frango"]},
-  {n:"Energize-se",img:"cliente/combo-energize",kcal:"350 a 450 kcal",preco:{P:100,M:110,G:120},itens:["Macarrão com patinho moído","Arroz com feijão e ragu","Arroz com strogonoff de frango","Purê de batata-doce com frango grelhado","Mandioca com patinho ao molho"]},
-  {n:"Queridinhos do Chef",img:"cliente/combo-queridinhos",kcal:"350 a 450 kcal",preco:{P:105,M:115,G:125},itens:["Arroz com strogonoff de carne","Purê de mandioquinha com ragu","Mandioca com porquinho no barbecue","Purê de batata com frango grelhado","Macarrão com frango desfiado"]},
-  {n:"Bem-Estar",img:"cliente/combo-bem-estar",kcal:"280 a 350 kcal",preco:{P:100,M:110,G:120},itens:["Arroz integral com frango desfiado","Purê de batata-doce com patinho","Purê de batata com ragu","Purê de cabotiá com frango desfiado","Arroz integral com hambúrguer de patinho"]}];
+  {n:"Low Carb Lovers",img:"cliente/combo-low-carb",kcal:{M:"250 a 350 kcal"},preco:{P:95,M:105,G:115},itens:["Purê de cabotiá com carne moída","Purê de cabotiá com ragu","Purê de batata com frango grelhado","Purê de batata-doce com frango desfiado","Arroz com strogonoff de frango"]},
+  {n:"Energize-se",img:"cliente/combo-energize",kcal:{M:"350 a 450 kcal"},preco:{P:100,M:110,G:120},itens:["Macarrão com patinho moído","Arroz com feijão e ragu","Arroz com strogonoff de frango","Purê de batata-doce com frango grelhado","Mandioca com patinho ao molho"]},
+  {n:"Queridinhos do Chef",img:"cliente/combo-queridinhos",kcal:{M:"350 a 450 kcal"},preco:{P:105,M:115,G:125},itens:["Arroz com strogonoff de carne","Purê de mandioquinha com ragu","Mandioca com porquinho no barbecue","Purê de batata com frango grelhado","Macarrão com frango desfiado"]},
+  {n:"Bem-Estar",img:"cliente/combo-bem-estar",kcal:{M:"280 a 350 kcal"},preco:{P:100,M:110,G:120},itens:["Arroz integral com frango desfiado","Purê de batata-doce com patinho","Purê de batata com ragu","Purê de cabotiá com frango desfiado","Arroz integral com hambúrguer de patinho"]}];
 const PRATOS = [
   {n:"Omelete",d:"Ovos, legumes e ervas.",preco:{P:18,M:20,G:22}},
   {n:"Fricassê de frango",img:"cliente/prato-fricasse",d:"Frango cremoso com milho, gratinado.",preco:{P:20,M:22,G:24}},
@@ -225,11 +228,14 @@ function seletorTam(precos,padrao="M",aoMudar){
 /* ---------- combos e pratos ---------- */
 function cartao(p,tipo,marmitas){
   const c=document.createElement("article");c.className="prod";
-  const fx=FICHA[p.n]||{},nut=[p.kcal,fx.prot&&fx.prot+" de proteína"].filter(Boolean).join(" · ");c._restr=fx.restr||[];
-  c.innerHTML=`${p.img?`<div class="foto"><img class="capa" src="${foto(p.img)}" width="840" height="504" loading="lazy" alt="">${fx.top?`<span class="selo">${des("estrela")}Mais pedido</span>`:""}</div>`:""}<header><h3>${p.n}</h3></header>${nut?`<p class="nutri">${nut}</p>`:""}${p.itens?`<ul>${p.itens.map(i=>`<li>${i}</li>`).join("")}</ul>`:`<p class="desc">${p.d}</p>`}<p class="aviso-preco" hidden></p>`;
+  const fx=FICHA[p.n]||{};c._restr=fx.restr||[];
+  c.innerHTML=`${p.img?`<div class="foto"><img class="capa" src="${foto(p.img)}" width="840" height="504" loading="lazy" alt="">${fx.top?`<span class="selo">${des("estrela")}Mais pedido</span>`:""}</div>`:""}<header><h3>${p.n}</h3></header><p class="nutri" hidden></p>${p.itens?`<ul>${p.itens.map(i=>`<li>${i}</li>`).join("")}</ul><p class="porcao num"></p>`:`<p class="desc">${p.d}</p>`}<p class="aviso-preco" hidden></p>`;
   let t="M";const bt=document.createElement("button");bt.className="bt prim cheio";
-  const av=c.querySelector(".aviso-preco");
-  const rot=()=>{bt.innerHTML=`Adicionar <span class="num">${brl(p.preco[t])}</span>`;av.hidden=!aConfirmar(tipo,t);av.textContent=tipo==="prato"&&PROVISORIO.pratos?"Preços a confirmar":"Preço do tamanho G a confirmar"};
+  const av=c.querySelector(".aviso-preco"),nu=c.querySelector(".nutri"),po=c.querySelector(".porcao");
+  const rot=()=>{bt.innerHTML=`Adicionar <span class="num">${brl(p.preco[t])}</span>`;av.hidden=!aConfirmar(tipo,t);av.textContent=tipo==="prato"&&PROVISORIO.pratos?"Preços a confirmar":"Preço do tamanho G a confirmar";
+    const kc=p.kcal&&(p.kcal[t]||`<small class="aviso-preco">calorias do ${t} a confirmar</small>`),nut=[kc,fx.prot&&fx.prot+" de proteína"].filter(Boolean).join(" · ");
+    nu.hidden=!nut;nu.innerHTML=nut;
+    if(po)po.textContent=`Cada marmita ${t}: ${GRAMAS[t]} g de carbo, ${GRAMAS[t]} g de proteína e ${LEGUMES} g de legumes`};
   c.appendChild(seletorTam(p.preco,"M",x=>{t=x;bt.classList.remove("feito");rot()}));rot();
   let volta;bt.onclick=()=>{if(!poe({chave:`${tipo}|${p.n}|${t}`,tipo,nome:`${tipo==="combo"?"Combo ":""}${p.n}`,det:tipo==="combo"?`Tamanho ${t}, 5 marmitas`:`Tamanho ${t}`,un:p.preco[t],q:1,marmitas,img:p.img||null},true))return;bt.classList.add("feito");bt.innerHTML=ic("ok")+"Adicionado";clearTimeout(volta);volta=setTimeout(()=>{bt.classList.remove("feito");rot()},1400)};
   const pe=document.createElement("div");pe.className="duplo";pe.appendChild(bt);
@@ -260,7 +266,7 @@ function pintaPartes(){
     const s=document.createElement("section");s.className="marm";s.innerHTML=`<h2>Marmita ${a+1}</h2>`;
     ps.forEach((p,b)=>{const k=a+"."+b,mudou=aj.mods.has(k),v=aj.mods.get(k),x=document.createElement("button"),soma=v?difere(p,aj.t,v):0;
       x.className="parte"+(mudou?(v?" trocada":" fora"):"");x.dataset.k=k;
-      x.innerHTML=`<span class="tx"><span class="nm">${v||p.n}</span>${mudou?`<small>${v?"no lugar de "+p.n.toLowerCase()+(soma?", + "+brl(soma):""):"retirado"}</small>`:""}</span><span class="acao">${ic("troca")}Mudar</span>`;
+      x.innerHTML=`<span class="tx"><span class="nm">${v||p.n}</span>${p.tipo!=="acomp"&&v!==null?`<span class="g num"> · ${GRAMAS[aj.t]} g</span>`:""}${mudou?`<small>${v?"no lugar de "+p.n.toLowerCase()+(soma?", + "+brl(soma):""):"retirado"}</small>`:""}</span><span class="acao">${ic("troca")}Mudar</span>`;
       x.onclick=()=>abreTroca(a,b);s.appendChild(x)});
     L.appendChild(s)});
 }
@@ -297,7 +303,7 @@ function salvaAjuste(){
 
 PRONTA.forEach(p=>{
   const c=document.createElement("div");c.className="linha-prod";
-  if(p.img)c.classList.add("com");c.innerHTML=`${p.img?`<img src="${foto(p.img)}" width="72" height="72" loading="lazy" alt="">`:""}<h2>${p.n}</h2><p>${p.d}</p><span class="num">${brl(p.preco)}${aConfirmar("pronta")?` <small class="aviso-preco">a confirmar</small>`:""}</span>`;
+  c.classList.add("com");c.innerHTML=`${p.img?`<img src="${foto(p.img)}" width="72" height="72" loading="lazy" alt="">`:`<span class="sem-foto" aria-hidden="true">${ic(p.doce?"doce":"raio")}</span>`}<h2>${p.n}</h2><p>${p.d}</p><span class="num">${brl(p.preco)}${aConfirmar("pronta")?` <small class="aviso-preco">a confirmar</small>`:""}</span>`;
   const bt=document.createElement("button");bt.setAttribute("aria-label","Adicionar "+p.n);bt.innerHTML=ic("mais");
   bt.onclick=()=>poe({chave:"pronta|"+p.n,tipo:"pronta",nome:p.n,det:p.doce?"Doce":"Pronta entrega",un:p.preco,q:1,marmitas:p.doce?0:1,img:p.img||null});
   c.appendChild(bt);$("lPronta").appendChild(c);
@@ -581,7 +587,7 @@ function desenhaSacola(){
   const I=$("itens");I.innerHTML="";
   sacola.forEach((it,idx)=>{
     const d=document.createElement("div");d.className="it";
-    d.innerHTML=`${it.img?`<img class="mini" src="${foto(it.img)}" width="56" height="56" alt="">`:`<span class="mini sem" aria-hidden="true">${it.tipo==="pronta"?ic("raio"):`<b>${it.chave.split("|")[2]}</b>`}</span>`}<span class="nm">${it.nome}</span><span class="vl num">${brl(it.un*it.q)}</span><span class="dt">${it.det}${aConfirmar(it.tipo,tamanhoDe(it))?` <small class="aviso-preco">preço a confirmar</small>`:""}</span>${mudancas(it.chave).length?`<ul class="muda">${mudancas(it.chave).map(x=>`<li>${x}</li>`).join("")}</ul>`:""}<div class="acoes"><div class="qtd"><button aria-label="Diminuir ${it.nome}" ${it.q<=1?"disabled":""}>${ic("menos")}</button><output class="num">${it.q}</output><button aria-label="Aumentar ${it.nome}">${ic("mais")}</button></div>${it.tipo==="monte"?`<button class="remover rep">Repetir</button>`:it.tipo==="combo"?`<button class="remover rep">Mudar</button>`:""}<button class="remover tirar">Remover</button></div>`;
+    d.innerHTML=`${it.img?`<img class="mini" src="${foto(it.img)}" width="56" height="56" alt="">`:`<span class="mini sem" aria-hidden="true">${it.tipo==="pronta"?ic(it.det==="Doce"?"doce":"raio"):`<b>${it.chave.split("|")[2]}</b>`}</span>`}<span class="nm">${it.nome}</span><span class="vl num">${brl(it.un*it.q)}</span><span class="dt">${it.det}${aConfirmar(it.tipo,tamanhoDe(it))?` <small class="aviso-preco">preço a confirmar</small>`:""}</span>${mudancas(it.chave).length?`<ul class="muda">${mudancas(it.chave).map(x=>`<li>${x}</li>`).join("")}</ul>`:""}<div class="acoes"><div class="qtd"><button aria-label="Diminuir ${it.nome}" ${it.q<=1?"disabled":""}>${ic("menos")}</button><output class="num">${it.q}</output><button aria-label="Aumentar ${it.nome}">${ic("mais")}</button></div>${it.tipo==="monte"?`<button class="remover rep">Repetir</button>`:it.tipo==="combo"?`<button class="remover rep">Mudar</button>`:""}<button class="remover tirar">Remover</button></div>`;
     const rep=d.querySelector(".rep");if(rep)rep.onclick=()=>{if(it.tipo==="monte")return repete(it.chave);const [,n,t]=it.chave.split("|");abreAjuste(COMBOS.find(c=>c.n===n),t,it.chave)};
     const [menos,mais]=d.querySelectorAll(".qtd button");
     menos.onclick=()=>{if(it.q>1){it.q--;salvaSacola();desenhaSacola();barra();foca(idx,0);giraItem(idx,-1)}};

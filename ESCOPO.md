@@ -24,7 +24,7 @@ npx serve
 
 1. **Início:** Cardápio, Personalizadas, Pronta entrega e "Pedir de novo" (só depois do primeiro pedido naquele celular).
 2. **Cardápio:**
-   - Combos: 4, com 5 marmitas cada, em P, M e G.
+   - Combos: 4, com 5 marmitas cada, em P, M e G. Cada tamanho leva o mesmo peso de carbo e de proteína (P 100 g, M 150 g, G 200 g) e sempre 80 g de legumes; o card e a tela Personalizar mostram esses gramas.
    - Pratos fechados: omelete, fricassê e 2 escondidinhos.
    - Personalizar combo: tirar ou trocar itens, em uma marmita ou nas cinco.
    - Monte o seu: um passo por vez (tamanho, carboidrato, proteína e extras), com repetir e favoritas.
@@ -65,6 +65,8 @@ Fluxo completo até a mensagem do WhatsApp, descontos, calendário, divisão de 
 **Depende do cliente**
 - Número do WhatsApp. Hoje está vazio, então o envio abre sem destinatário.
 - Preços finais. Os do tamanho G, dos pratos fechados e da pronta entrega são provisórios.
+- Calorias de cada combo em P, M e G. Hoje só existe uma faixa por combo, posta no M; P e G mostram "calorias a confirmar".
+- Foto do brownie (hoje aparece um ícone no lugar).
 - Calorias das marmitas montadas.
 - Fotos de omelete, escondidinhos, brownie e parte dos ingredientes. Confirmar se as fotos do combo Bem-Estar e do fricassê são dos pratos certos.
 - Fontes da marca e cerca de 10 dietas de exemplo em PDF.
