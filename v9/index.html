@@ -65,18 +65,19 @@
     <div><h1 id="t-inicio">Seus dias, resolvidos.</h1></div>
     <div class="cena" id="cena" aria-hidden="true"><img class="a"  src="img/bolota/v9/treino.webp" width="358" height="400" alt=""><img class="b"  src="img/bolota/v9/forte.webp" width="300" height="400" alt=""></div>
   </div>
+  <p class="estado" id="estado" role="status"></p>
   <button class="denovo" hidden></button>
   <div class="entradas">
     <button class="entrada grande" data-ir="padroes">
       <div><b>Cardápio</b><span>Combos, pratos ou monte o&nbsp;seu.</span></div>
-      <span class="preco">A partir de R$&nbsp;18<i aria-hidden="true"><svg class="icone"><use href="#i-avanca"/></svg></i></span>
+      <span class="preco"><span id="aPartir">A partir de R$&nbsp;18</span><i aria-hidden="true"><svg class="icone"><use href="#i-avanca"/></svg></i></span>
     </button>
     <button class="entrada menor cinza" data-ir="personal"><div><b>Personalizadas</b><span>Sob medida.</span></div><img class="fig"  src="img/bolota/v9/pensando.webp" width="246" height="400" alt=""><span class="pe">Orçamento<i aria-hidden="true"><svg class="icone"><use href="#i-avanca"/></svg></i></span></button>
     <button class="entrada menor cor" data-ir="pronta"><div><b>Pronta entrega</b><span>É só aquecer.</span></div><img class="fig"  src="img/bolota/v9/correndo.webp" width="490" height="400" alt=""><span class="pe">Chega hoje<i aria-hidden="true"><svg class="icone"><use href="#i-avanca"/></svg></i></span></button>
   </div>
   <div class="vitrine">
-  <ol class="tres" id="tres"><li><svg class="des" aria-hidden="true"><use href="#d-marmita"/></svg><span><b>Escolha suas marmitas</b>Combo, prato ou monte a sua.</span></li><li><svg class="des" aria-hidden="true"><use href="#d-cal"/></svg><span><b>Agende a entrega</b>Dia e horário, a partir de amanhã.</span></li><li><svg class="des" aria-hidden="true"><use href="#d-zap"/></svg><span><b>Envie pelo WhatsApp</b>O pedido já vai escrito para a gente.</span></li></ol>
-  <ul class="ganhos"><li><b>6%</b><span>de desconto, levando 20 marmitas</span></li><li><b>3%</b><span>de desconto extra, pagando no Pix</span></li></ul>
+  <ol class="tres" id="tres"><li><svg class="des" aria-hidden="true"><use href="#d-marmita"/></svg><span><b>Escolha suas marmitas</b>Combo, prato ou monte a sua.</span></li><li><svg class="des" aria-hidden="true"><use href="#d-cal"/></svg><span><b>Agende a entrega</b><span id="aPartirDia">Dia e horário, a partir de amanhã.</span></span></li><li><svg class="des" aria-hidden="true"><use href="#d-zap"/></svg><span><b>Envie pelo WhatsApp</b>O pedido já vai escrito para a gente.</span></li></ol>
+  <ul class="ganhos" id="ganhos"><li><b>6%</b><span>de desconto, levando 20 marmitas</span></li><li><b>3%</b><span>de desconto extra, pagando no Pix</span></li></ul>
   </div>
   <p class="rodape"><a href="https://www.instagram.com/diasdemarmita_/" rel="noopener">@diasdemarmita_</a> no Instagram · <button type="button" class="link-bt" data-priv>Privacidade</button></p>
 </section>
@@ -146,6 +147,7 @@
 <!-- ============ PRONTA ENTREGA ============ -->
 <section class="tela" id="pronta" aria-labelledby="t-pronta">
   <div class="faixa verde"><div><h1 id="t-pronta">Chega hoje</h1><span class="selo frio"><svg class="des" aria-hidden="true"><use href="#d-gelo"/></svg>Congeladas</span></div><img class="bol" style="height:112px" src="img/bolota/v9/correndo.webp" width="490" height="400" alt=""></div>
+  <p class="sobra" id="prontaFechada" hidden></p>
   <div class="lista" id="lPronta"></div>
 </section>
 
@@ -157,6 +159,7 @@
     <div class="itens" id="itens"></div>
     <div class="progresso" id="prog" aria-live="polite"></div>
     <p class="sobra" id="avMin" hidden></p>
+    <p class="sobra" id="avFechado" hidden></p>
 
     <form id="fPedido" novalidate>
       <fieldset class="campo"><legend><h2 class="sec" style="margin:24px 0 0">Pagamento</h2></legend><div class="fichas" id="pag"></div><p class="ajuda" id="pagAjuda">3% de desconto no Pix.</p></fieldset>
@@ -248,6 +251,8 @@
   <button class="bt leve cheio" id="privFecha" style="margin-top:8px">Fechar</button>
 </div></dialog>
 
+<script src="dados.js"></script>
+<script src="loja.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
