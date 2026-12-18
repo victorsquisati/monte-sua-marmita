@@ -4,14 +4,52 @@
 const LOJA_CHAVE = "ddm.loja";
 const MODO_DEMO = true;   // false quando os dados vierem do banco
 
-/* o que foi salvo passa por cima do padrão; partes novas do padrão continuam valendo */
-function juntaLoja(padrao, salvo){
-  if(!salvo||typeof salvo!=="object")return structuredClone(padrao);
-  const r=structuredClone(padrao);
-  for(const k of Object.keys(salvo)){
-    const p=padrao[k],s=salvo[k];
-    r[k]=p&&typeof p==="object"&&!Array.isArray(p)&&s&&typeof s==="object"&&!Array.isArray(s)?{...p,...s}:s;
+/* o que foi salvo passa por cima do padrão; partes novas do padrão continuam valendo.
+   Cada parte salva é conferida: se vier com formato errado (cópia estragada, dado antigo), vale a do padrão,
+   para o site nunca deixar de abrir por causa de um dado ruim. */
+const tipoDe = v => Array.isArray(v)?"array":v===null?"null":typeof v;
+function confere(p, s){
+  const tp=tipoDe(p);
+  if(tp==="null")return s===undefined?null:s;                       // ex.: excecao (null ou {data, aberto})
+  if(tp==="object"){
+    if(tipoDe(s)!=="object")return structuredClone(p);
+    const r={};for(const k of Object.keys(p))r[k]=k in s?confere(p[k],s[k]):structuredClone(p[k]);return r;
   }
+  if(tp==="array"){
+    if(tipoDe(s)!=="array")return structuredClone(p);
+    const m=p[0];
+    if(m===undefined)return s.filter(x=>typeof x==="string"||typeof x==="number");   // lista vazia no padrão, ex.: semEntrega
+    return s.filter(x=>tipoDe(x)===tipoDe(m)&&(tipoDe(m)!=="array"||(x.length===m.length&&x.every((y,i)=>typeof y===typeof m[i]))));
+  }
+  return tipoDe(s)===tp&&(tp!=="number"||isFinite(s))?s:p;
+}
+const textos = o => tipoDe(o)==="object"?Object.fromEntries(Object.entries(o).filter(([,v])=>typeof v==="string")):{};
+const precoOk = (v, unico) => unico ? typeof v==="number"&&v>0 : tipoDe(v)==="object"&&["P","M","G"].every(t=>typeof v[t]==="number"&&v[t]>0);
+function confereProdutos(lista, cat){   // tira o produto sem nome ou sem preço válido; o resto dele é limpo campo a campo
+  if(tipoDe(lista)!=="array")return null;
+  return lista.filter(p=>tipoDe(p)==="object"&&typeof p.n==="string"&&p.n.trim()&&precoOk(p.preco,cat==="pronta")&&(cat!=="combos"||(tipoDe(p.itens)==="array"&&p.itens.length&&p.itens.every(i=>typeof i==="string"))))
+    .map(p=>{const r={n:p.n,preco:p.preco};
+      for(const k of ["img","d","prot"])if(typeof p[k]==="string")r[k]=p[k];
+      for(const k of ["top","oculto","doce"])if(p[k]===true)r[k]=true;
+      if(tipoDe(p.restr)==="array")r.restr=p.restr.filter(x=>typeof x==="string");
+      if(p.itens)r.itens=p.itens;if(p.kcal)r.kcal=textos(p.kcal);
+      return r});
+}
+function juntaLoja(padrao, salvo){
+  const r=structuredClone(padrao);
+  if(tipoDe(salvo)!=="object")return r;
+  for(const k of Object.keys(padrao)){
+    if(!(k in salvo))continue;
+    const s=salvo[k];
+    if(k==="combos"||k==="pratos"||k==="pronta"){const l=confereProdutos(s,k);if(l)r[k]=l}
+    else if(k==="monte"){if(tipoDe(s)==="object")for(const m of Object.keys(padrao.monte))if(tipoDe(s[m])===tipoDe(padrao.monte[m]))r.monte[m]=s[m]}
+    else r[k]=confere(padrao[k],s);
+  }
+  const ex=r.status.excecao;if(ex!==null&&!(tipoDe(ex)==="object"&&typeof ex.data==="string"&&typeof ex.aberto==="boolean"))r.status.excecao=null;
+  if(!["manual","horario"].includes(r.status.modo))r.status.modo="manual";
+  if(!["agendar","bloquear"].includes(r.status.quandoFechada))r.status.quandoFechada="agendar";
+  if(!r.entrega.horarios.length)r.entrega.horarios=[...padrao.entrega.horarios];
+  if(!r.pagamento.formas.length)r.pagamento.formas=[...padrao.pagamento.formas];
   return r;
 }
 function lojaSalva(){try{return JSON.parse(localStorage.getItem(LOJA_CHAVE))}catch(e){return null}}

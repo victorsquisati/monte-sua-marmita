@@ -70,8 +70,11 @@ function desenhaLoja(){
   $("horario").hidden=s.modo!=="horario";
   s.dias=Array.isArray(s.dias)?s.dias:[];chipsDias($("stDias"),s.dias,()=>{grava();pintaStatus()});
   $("stAbre").value=s.abre||"";$("stFecha").value=s.fecha||"";
-  $("stAbre").onchange=()=>{s.abre=$("stAbre").value;grava();pintaStatus()};
-  $("stFecha").onchange=()=>{s.fecha=$("stFecha").value;if(minutos(s.fecha)!=null&&minutos(s.abre)!=null&&minutos(s.fecha)<=minutos(s.abre))aviso("O horário de fechar precisa ser depois do de abrir",true);grava();pintaStatus()};
+  const salvaHora=()=>{const a=$("stAbre").value,f=$("stFecha").value;   // só salva se as duas horas existem e fechar vem depois de abrir
+    if(minutos(a)==null||minutos(f)==null){aviso("Preencha a hora de abrir e a de fechar",true);$("stAbre").value=s.abre||"";$("stFecha").value=s.fecha||"";return}
+    if(minutos(f)<=minutos(a)){aviso("A hora de fechar precisa ser depois da de abrir",true);$("stAbre").value=s.abre||"";$("stFecha").value=s.fecha||"";return}
+    s.abre=a;s.fecha=f;grava();pintaStatus()};
+  $("stAbre").onchange=salvaHora;$("stFecha").onchange=salvaHora;
   document.querySelectorAll("[name=fechada]").forEach(r=>{r.checked=r.value===(s.quandoFechada||"agendar");r.onchange=()=>{s.quandoFechada=r.value;grava()}});
   $("stMsg").value=s.mensagem||"";$("stMsg").onchange=()=>{s.mensagem=$("stMsg").value.trim();grava();pintaStatus()};
   pintaStatus();

@@ -151,7 +151,9 @@ function precoAtual(i){
   const ca=CARBOS.find(x=>x[0]===b),pr=PROTS.find(x=>x[0]===c),ex=(e?e.split(","):[]).map(n=>EXTRAS.find(x=>x[0]===n));
   return ca&&pr&&ex.every(Boolean)?PRECOS[pr[2]][TAM.indexOf(a)]+ca[2]+ex.reduce((t,x)=>t+x[1],0):undefined;
 }
+const naSacolaAntes=sacola.length;
 sacola=sacola.map(i=>({...i,un:precoAtual(i)})).filter(i=>i.un!=null);   // preço sempre o do cardápio de agora
+const saiuDaSacola=naSacolaAntes-sacola.length;   // itens que o dono tirou, escondeu ou renomeou desde a última visita
 const salvaSacola=()=>guarda.set("sacola",sacola);
 
 /* ---------- pedir de novo: guarda só os itens do último pedido, neste celular ---------- */
@@ -732,3 +734,4 @@ const cena=$("cena");if(calmo.matches)cena.classList.add("parado");else Promise.
 /* início */
 pintaEstado();
 const h0=location.hash.slice(1);if(TELAS.includes(h0)&&h0!=="inicio")ir(h0,false);else barra();
+if(saiuDaSacola){guarda.set("sacola",sacola);aviso(saiuDaSacola===1?"1 item da sacola saiu do cardápio":`${saiuDaSacola} itens da sacola saíram do cardápio`,null,"alerta")}
