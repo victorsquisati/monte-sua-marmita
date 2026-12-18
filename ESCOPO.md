@@ -4,7 +4,7 @@ Escopo para quem vai ajudar a construir. Situação em 17/12/2026.
 
 - **Ver no ar (atual):** https://victorsquisati.github.io/monte-sua-marmita/v9/
 - **Ver com dados de exemplo:** https://victorsquisati.github.io/monte-sua-marmita/v9/?exemplo (filtros, proteína e "Mais pedido" com dados inventados)
-- **Código:** `v9/index.html` (HTML, CSS e JavaScript num arquivo só, sem framework e sem build)
+- **Código:** em `v9/`, sem framework e sem build: `index.html` (as telas), `estilo.css` (a aparência) e `app.js` (a lógica e a configuração)
 - O `index.html` da raiz só redireciona para `v9/` (quem abre o endereço principal cai na versão atual).
 - As outras páginas do repositório (`rascunho-inicial.html`, que era a página da raiz, `v2/`, `versao-anterior.html`) são rascunhos antigos. A base é a V9; a V8 fica em `v8/` para comparar.
 
@@ -46,7 +46,7 @@ npx serve
 
 ## Onde mexer
 
-- No começo do `<script>` há um bloco **CONFIGURAÇÃO** com WhatsApp, descontos, horários, cardápio, preços e extras. `PROVISORIO` marca os preços ainda não confirmados (pratos, pronta entrega e tamanho G), que aparecem com "a confirmar". `EMPRESA` (CNPJ e contato) aparece no aviso de privacidade quando for preenchido. `MAX_PEDIDO` (150 marmitas, a confirmar) é o teto de um pedido pelo site; `PEDIDO_MINIMO` (R$, hoje 0 = sem mínimo) bloqueia pedidos abaixo do valor.
+- No começo do `app.js` há um bloco **CONFIGURAÇÃO** com WhatsApp, descontos, horários, cardápio, preços e extras. `PROVISORIO` marca os preços ainda não confirmados (pratos, pronta entrega e tamanho G), que aparecem com "a confirmar". `EMPRESA` (CNPJ e contato) aparece no aviso de privacidade quando for preenchido. `MAX_PEDIDO` (150 marmitas, a confirmar) é o teto de um pedido pelo site; `PEDIDO_MINIMO` (R$, hoje 0 = sem mínimo) bloqueia pedidos abaixo do valor.
 - `contas()` calcula o total. `mensagem()` monta o texto do WhatsApp.
 - Os dados ficam só no aparelho da pessoa, em `localStorage`, com o prefixo `ddm.` (sacola, último pedido, nome, endereço, entrega, pagamento). Não há servidor nem banco. O aviso "Privacidade" (rodapé, sacola e Personalizadas) explica isso para o cliente; o texto é rascunho e precisa da revisão dos sócios.
 - Endereço na sacola: CEP em destaque, depois rua, número, complemento (opcional), bairro e cidade. Ao digitar os 8 números do CEP, `buscaCep()` consulta o ViaCEP (viacep.com.br, gratuito e sem chave) e preenche rua, bairro e cidade. Se o CEP não existir ou a consulta falhar, a pessoa preenche à mão. `endereco()` junta tudo numa linha para a conferência e o WhatsApp.
