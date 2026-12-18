@@ -230,7 +230,7 @@
         <label class="campo"><span>M</span><input type="text" id="edPM" inputmode="decimal" placeholder="0,00"></label>
         <label class="campo"><span>G</span><input type="text" id="edPG" inputmode="decimal" placeholder="0,00"></label>
       </div>
-      <label class="campo" id="edPrecoUL"><span>Preço (R$)</span><input type="text" id="edPU" inputmode="decimal" placeholder="0,00"></label>
+      <label class="campo" id="edPrecoUL"><span>Em reais</span><input type="text" id="edPU" inputmode="decimal" placeholder="0,00"></label>
       <small class="erro" id="edPrecoErro" hidden>Coloque o preço.</small>
     </fieldset>
     <fieldset class="campo" id="edKcalF"><legend>Calorias de cada marmita <small>deixe vazio o que não souber</small></legend>
@@ -245,7 +245,12 @@
       <div class="restr" id="edRestr"></div>
       <label class="chave"><input type="checkbox" id="edTop"><span>Selo “Mais pedido”</span></label>
     </fieldset>
-    <label class="chave" id="edDoceL"><input type="checkbox" id="edDoce"><span>É doce <small>(não conta como marmita)</small></span></label>
+    <fieldset class="campo" id="edMarmitaF"><legend>Conta como marmita?</legend>
+      <div class="opcoes">
+        <label class="op"><input type="radio" name="edMarmita" value="sim"><span><b>Sim, é marmita</b><small>Soma na contagem de marmitas, que dá o desconto por quantidade e tem o máximo por pedido.</small></span></label>
+        <label class="op"><input type="radio" name="edMarmita" value="nao"><span><b>Não</b><small>Doce, bebida, salgado ou outro item. Não soma na contagem de marmitas.</small></span></label>
+      </div>
+    </fieldset>
     <label class="chave"><input type="checkbox" id="edMostra"><span>Mostrar no site</span></label>
     <div class="pe">
       <button class="bt prim cheio" type="button" id="edSalva">Salvar</button>

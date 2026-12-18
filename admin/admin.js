@@ -111,13 +111,13 @@ function abreEditor(i){
   edImg=p.img||null;pintaFoto();
   $("edNome").value=p.n||"";$("edDesc").value=p.d||"";
   const combo=cat==="combos",pronta=cat==="pronta";
-  mostra("edDescL",!combo);mostra("edItensF",combo);mostra("edKcalF",combo);mostra("edFichaF",!pronta);mostra("edDoceL",pronta);
+  mostra("edDescL",!combo);mostra("edItensF",combo);mostra("edKcalF",combo);mostra("edFichaF",!pronta);mostra("edMarmitaF",pronta);
   mostra("edPrecos3",!pronta);mostra("edPrecoUL",pronta);
   const itens=[...(p.itens||[])];while(itens.length<5)itens.push("");
   $("edItens").replaceChildren(...itens.slice(0,5).map((t,k)=>{const x=el("input",{type:"text",value:t,maxLength:70,placeholder:k?"":"Ex.: Arroz com frango grelhado"});x.setAttribute("aria-label",`Marmita ${k+1}`);return x}));
   ["P","M","G"].forEach(t=>{$("edP"+t).value=!pronta&&p.preco?.[t]?fmtNum(p.preco[t]):"";$("edK"+t).value=p.kcal?.[t]||""});
   $("edPU").value=pronta&&p.preco?fmtNum(p.preco):"";
-  $("edProt").value=p.prot||"";$("edTop").checked=!!p.top;$("edDoce").checked=!!p.doce;$("edMostra").checked=!p.oculto;
+  $("edProt").value=p.prot||"";$("edTop").checked=!!p.top;document.querySelector(`[name=edMarmita][value=${p.naoMarmita||p.doce?"nao":"sim"}]`).checked=true;$("edMostra").checked=!p.oculto;
   $("edRestr").replaceChildren(...RESTR.map(r=>{const c=el("input",{type:"checkbox",value:r,checked:(p.restr||[]).includes(r)});return el("label",{},c,r)}));
   $("edApaga").hidden=novo;
   ["edNome","edPP","edPM","edPG","edPU"].forEach(id=>$(id).removeAttribute("aria-invalid"));["edNomeErro","edItensErro","edPrecoErro"].forEach(id=>$(id).hidden=true);
@@ -158,7 +158,7 @@ function leEditor(){
   if(combo){p.itens=itens;const k={};["P","M","G"].forEach(t=>{const v=$("edK"+t).value.trim();if(v)k[t]=/kcal/i.test(v)?v:v+" kcal"});p.kcal=k}
   if(!pronta){const pr=$("edProt").value.trim(),rs=[...$("edRestr").querySelectorAll("input:checked")].map(x=>x.value);
     if(pr)p.prot=pr;else delete p.prot;if(rs.length)p.restr=rs;else delete p.restr;if($("edTop").checked)p.top=true;else delete p.top}
-  if(pronta){if($("edDoce").checked)p.doce=true;else delete p.doce}
+  delete p.doce;if(pronta&&document.querySelector("[name=edMarmita]:checked")?.value==="nao")p.naoMarmita=true;else delete p.naoMarmita;
   if($("edMostra").checked)delete p.oculto;else p.oculto=true;
   return p;
 }

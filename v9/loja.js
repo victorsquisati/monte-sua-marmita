@@ -30,7 +30,8 @@ function confereProdutos(lista, cat){   // tira o produto sem nome ou sem preço
   return lista.filter(p=>tipoDe(p)==="object"&&typeof p.n==="string"&&p.n.trim()&&precoOk(p.preco,cat==="pronta")&&(cat!=="combos"||(tipoDe(p.itens)==="array"&&p.itens.length&&p.itens.every(i=>typeof i==="string"))))
     .map(p=>{const r={n:p.n,preco:p.preco};
       for(const k of ["img","d","prot"])if(typeof p[k]==="string")r[k]=p[k];
-      for(const k of ["top","oculto","doce"])if(p[k]===true)r[k]=true;
+      for(const k of ["top","oculto","naoMarmita"])if(p[k]===true)r[k]=true;
+      if(p.doce===true)r.naoMarmita=true;   // nome antigo do mesmo campo
       if(tipoDe(p.restr)==="array")r.restr=p.restr.filter(x=>typeof x==="string");
       if(p.itens)r.itens=p.itens;if(p.kcal)r.kcal=textos(p.kcal);
       return r});
