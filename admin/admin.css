@@ -161,3 +161,7 @@ h2.sec small{font-weight:400;font-size:14px;color:var(--apoio);margin-left:4px}
 
 @media (max-width:360px){.dias button{font-size:12px}.tres{gap:6px}.status .st-tx b{font-size:28px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pergunta{max-width:440px}
+.pergunta .dentro{padding-top:24px}
+.pergunta p{font-size:17px;line-height:1.45}
+.bt.prim.perigo{background:var(--erro);color:var(--branco);box-shadow:none}

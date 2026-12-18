@@ -21,10 +21,18 @@ function grava(msg="Salvo"){
   aviso(msg);return true;
 }
 
+/* pergunta dentro do painel (o confirm() do navegador some em alguns lugares) */
+function pergunta(texto,sim="Confirmar",perigo=false){return new Promise(r=>{
+  const d=$("pergunta");$("pgTexto").textContent=texto;$("pgSim").textContent=sim;$("pgSim").className="bt prim cheio"+(perigo?" perigo":"");
+  let feito=false;const fim=v=>{if(feito)return;feito=true;if(d.open)d.close();r(v)};
+  $("pgSim").onclick=()=>fim(true);$("pgNao").onclick=()=>fim(false);d.onclose=()=>fim(false);
+  d.addEventListener("click",e=>{if(e.target===d)fim(false)},{once:true});d.showModal();$("pgNao").focus()})}
+
 /* ---------- entrar e sair ---------- */
+const sessao={tem:()=>{try{return !!sessionStorage.getItem("ddm.painel")}catch(e){return false}},poe:v=>{try{v?sessionStorage.setItem("ddm.painel","1"):sessionStorage.removeItem("ddm.painel")}catch(e){}}};
 function mostraPainel(){$("entrar").hidden=true;$("painel").hidden=false;$("demo").hidden=!MODO_DEMO;desenhaTudo();vaiAba(location.hash.slice(1)||"loja")}
-$("fEntrar").onsubmit=e=>{e.preventDefault();sessionStorage.setItem("ddm.painel","1");mostraPainel()};
-$("sair").onclick=()=>{sessionStorage.removeItem("ddm.painel");$("painel").hidden=true;$("entrar").hidden=false;history.replaceState(null,"",location.pathname)};
+$("fEntrar").onsubmit=e=>{e.preventDefault();sessao.poe(true);mostraPainel()};
+$("sair").onclick=()=>{sessao.poe(false);$("painel").hidden=true;$("entrar").hidden=false;history.replaceState(null,"",location.pathname)};
 
 /* ---------- abas ---------- */
 const ABAS=["loja","prod","ent","aj"];
@@ -158,8 +166,8 @@ $("edSalva").onclick=()=>{
   if(!grava(edIdx==null?`${p.n} criado`:"Salvo")){if(edIdx==null)D[cat].pop();else D[cat][edIdx]=antes;return}
   $("editor").close();desenhaProdutos();
 };
-$("edApaga").onclick=()=>{
-  const p=D[cat][edIdx];if(!confirm(`Excluir “${p.n}”? Se quiser só tirar do site por um tempo, desligue “Mostrar no site”.`))return;
+$("edApaga").onclick=async()=>{
+  const p=D[cat][edIdx];if(!await pergunta(`Excluir “${p.n}”? Se quiser só tirar do site por um tempo, desligue “Mostrar no site”.`,"Excluir",true))return;
   D[cat].splice(edIdx,1);grava(`${p.n} excluído`);$("editor").close();desenhaProdutos();
 };
 
@@ -219,12 +227,12 @@ $("ajExporta").onclick=()=>{
 $("ajImporta").onchange=async()=>{
   const f=$("ajImporta").files[0];$("ajImporta").value="";if(!f)return;
   try{const o=JSON.parse(await f.text());if(!o||!Array.isArray(o.combos)||!Array.isArray(o.pronta))throw 0;
-    if(!confirm("Trocar tudo o que está no painel por essa cópia?"))return;
+    if(!await pergunta("Trocar tudo o que está no painel por essa cópia?","Trocar"))return;
     D=juntaLoja(LOJA_PADRAO,o);if(grava("Cópia carregada"))desenhaTudo()}
   catch(e){aviso("Esse arquivo não é uma cópia do painel",true)}
 };
-$("ajPadrao").onclick=()=>{
-  if(!confirm("Voltar tudo ao padrão? Produtos, preços e ajustes feitos aqui serão perdidos. Baixe uma cópia antes, se quiser guardar."))return;
+$("ajPadrao").onclick=async()=>{
+  if(!await pergunta("Voltar tudo ao padrão? Produtos, preços e ajustes feitos aqui serão perdidos. Baixe uma cópia antes, se quiser guardar.","Voltar ao padrão",true))return;
   apagaLojaSalva();D=juntaLoja(LOJA_PADRAO,null);desenhaTudo();aviso("Tudo voltou ao padrão");
 };
 
@@ -233,4 +241,4 @@ function desenhaTudo(){desenhaLoja();desenhaProdutos();desenhaEntrega();desenhaA
 /* outro aparelho ou aba mudou os dados: recarrega */
 addEventListener("storage",e=>{if(e.key===LOJA_CHAVE&&!$("painel").hidden&&!$("editor").open){D=juntaLoja(LOJA_PADRAO,lojaSalva());desenhaTudo()}});
 
-if(sessionStorage.getItem("ddm.painel"))mostraPainel();else $("entrar").hidden=false;
+if(sessao.tem())mostraPainel();else $("entrar").hidden=false;
