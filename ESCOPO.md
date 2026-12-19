@@ -63,7 +63,7 @@ npx serve
 
 Fluxo completo até a mensagem do WhatsApp, descontos, calendário, divisão de entregas, conferência, "Pedir de novo", personalizar combo, favoritas e layout de 320 a 1280 px. Testado em navegador automatizado.
 
-Painel do dono (modo demonstração): abrir e fechar a loja, na mão ou pelo horário; criar, editar, ocultar, ordenar e excluir combos, pratos e itens de pronta entrega, com foto reduzida no próprio celular; dias de entrega, horário de corte, datas sem entrega e horários; WhatsApp, empresa, formas de pagamento, Pix, faixas de desconto, limites, gramas e avisos de "a confirmar"; baixar e carregar uma cópia de tudo.
+Painel do dono (modo demonstração): abrir e fechar a loja, na mão ou pelo horário; criar, editar, ocultar, ordenar e excluir combos, pratos e itens de pronta entrega, com foto reduzida no próprio celular (na pronta entrega, o dono marca se o item conta como marmita ou não, como um doce ou uma bebida); dias de entrega, horário de corte, datas sem entrega e horários; WhatsApp, empresa, formas de pagamento, Pix, faixas de desconto, limites, gramas e avisos de "a confirmar"; baixar e carregar uma cópia de tudo.
 
 ## Falta
 

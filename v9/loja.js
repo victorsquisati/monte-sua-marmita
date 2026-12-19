@@ -51,6 +51,8 @@ function juntaLoja(padrao, salvo){
   if(!["agendar","bloquear"].includes(r.status.quandoFechada))r.status.quandoFechada="agendar";
   if(!r.entrega.horarios.length)r.entrega.horarios=[...padrao.entrega.horarios];
   if(!r.pagamento.formas.length)r.pagamento.formas=[...padrao.pagamento.formas];
+  if(!r.entrega.dias.length)r.entrega.dias=[...padrao.entrega.dias];   // sem dia nenhum, o site ficaria sem data de entrega
+  if(!r.status.dias.length)r.status.dias=[...padrao.status.dias];
   return r;
 }
 function lojaSalva(){try{return JSON.parse(localStorage.getItem(LOJA_CHAVE))}catch(e){return null}}

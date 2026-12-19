@@ -143,6 +143,7 @@
     <h2 class="sec">WhatsApp e empresa</h2>
     <div class="cartao">
       <label class="campo"><span>WhatsApp que recebe os pedidos</span><input type="tel" id="ajZap" inputmode="numeric" placeholder="44 99999-9999" autocomplete="off"><small class="erro" id="ajZapErro" hidden>Coloque DDD e número, com 10 ou 11 dígitos.</small></label>
+      <p class="nota alerta" id="ajZapVazio" hidden>Sem o número, o pedido abre no WhatsApp do cliente sem destinatário. Coloque antes de divulgar o site.</p>
       <label class="campo"><span>Nome da empresa</span><input type="text" id="ajNome"></label>
       <div class="duas">
         <label class="campo"><span>CNPJ</span><input type="text" id="ajCnpj" inputmode="numeric"></label>
@@ -159,6 +160,7 @@
       <label class="campo"><span>Desconto no Pix (%)</span><input type="text" id="ajPix" inputmode="decimal"></label>
       <p class="rot">Desconto pela quantidade de marmitas</p>
       <ul class="faixas" id="ajFaixas"></ul>
+      <p class="nota alerta" id="ajFaixaNota" hidden></p>
       <button class="bt leve" type="button" id="ajFaixaAdd"><svg class="icone"><use href="#i-mais"/></svg>Nova faixa</button>
     </div>
 

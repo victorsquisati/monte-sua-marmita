@@ -151,7 +151,9 @@ h2.sec small{font-weight:400;font-size:14px;color:var(--apoio);margin-left:4px}
 .restr{display:flex;flex-wrap:wrap;gap:8px}
 .restr label{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--linha-forte);font-size:14px;font-weight:500;cursor:pointer}
 .restr label:has(input:checked){background:var(--verde);border-color:var(--verde);color:var(--branco)}
-.restr input{position:absolute;opacity:0;pointer-events:none}
+.restr label{position:relative}
+.restr input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;margin:0}
+.restr label:has(input:focus-visible){outline:2px solid var(--verde);outline-offset:2px}
 .folha .pe{display:grid;gap:8px;padding-top:4px}
 
 /* aviso */
@@ -165,3 +167,4 @@ h2.sec small{font-weight:400;font-size:14px;color:var(--apoio);margin-left:4px}
 .pergunta .dentro{padding-top:24px}
 .pergunta p{font-size:17px;line-height:1.45}
 .bt.prim.perigo{background:var(--erro);color:var(--branco);box-shadow:none}
+.nota.alerta{color:var(--erro);font-weight:500}
