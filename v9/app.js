@@ -5,10 +5,13 @@
 const L = LOJA, visivel = p => p && !p.oculto && p.n;
 const WHATSAPP = String(L.whatsapp||"").replace(/\D/g,"");
 const EMPRESA = L.empresa;
-const PIX = +L.pagamento.pix||0;
-const pctPix = String(Math.round(PIX*1000)/10).replace(".",",")+"%";   // ex.: "3%" ou "2,5%"
-const DESC_QTD = [...L.pagamento.descQtd].sort((a,b)=>b[0]-a[0]);   // do maior para o menor
+/* faixas de desconto: só as que dão mais que a faixa anterior (mais marmitas nunca dá menos desconto), da maior para a menor */
+const DESC_QTD = (()=>{let mx=0;return L.pagamento.descQtd.filter(f=>f[1]>0).sort((a,b)=>a[0]-b[0]||b[1]-a[1]).filter(f=>f[1]>mx&&(mx=f[1],true)).reverse()})();
+const pct = v => String(Math.round(v*1000)/10).replace(".",",")+"%";   // 0.075 vira "7,5%"
 const PAGAMENTOS = L.pagamento.formas.map(s=>String(s).replace(/[<>"]/g,""));
+const ehPix = s => /^pix\b/i.test(s);   // "Pix", "PIX", "Pix (chave CNPJ)"...
+const PIX = PAGAMENTOS.some(ehPix) ? +L.pagamento.pix||0 : 0;   // sem Pix entre as formas, sem desconto de Pix
+const pctPix = pct(PIX);   // ex.: "3%" ou "2,5%"
 const HORARIOS = L.entrega.horarios.map(s=>String(s).replace(/[<>"]/g,""));
 const MAX_DIAS = L.entrega.maxDias||4;
 const QMAX = L.limites.qmax||99;
@@ -19,7 +22,7 @@ const TAM = ["P","M","G"], GRAMAS = L.porcao.gramas, LEGUMES = L.porcao.legumes;
 const txt = s => String(s??"").replace(/[<>]/g,"").trim();
 const limpaProd = p => ({...p, n:txt(p.n), d:txt(p.d), prot:p.prot&&txt(p.prot), restr:(p.restr||[]).map(txt),
   itens:p.itens&&p.itens.map(txt), kcal:Object.fromEntries(Object.entries(p.kcal||{}).map(([k,v])=>[k,txt(v)]).filter(([,v])=>v)),
-  img:typeof p.img==="string"&&/^(data:image\/|https:\/\/|[\w\/-]+$)/.test(p.img)?p.img:null});
+  img:typeof p.img==="string"&&/^(data:image\/[\w+.-]+;base64,[\w+/=]+|https:\/\/[^\s"'<>()]+|[\w\/-]+)$/.test(p.img)?p.img:null});
 const COMBOS = L.combos.filter(visivel).map(limpaProd);
 const PRATOS = L.pratos.filter(visivel).map(limpaProd);
 const PRONTA = L.pronta.filter(visivel).map(limpaProd);
@@ -110,7 +113,7 @@ function contar(el,v){
 /* o Bolota reage trocando de pose */
 function pose(el,n,s){if(s)el.style.setProperty("--s",s);const u="img/bolota/v9/"+n+".webp";if(el.getAttribute("src")!==u)el.src=u;el.classList.remove("vai");void el.offsetWidth;el.classList.add("vai")}
 let festaT;
-function festa(p){const f=$("festa"),t=`${Math.round(p*100)}% de desconto`;f.querySelector("p").innerHTML=`${t}<small>pela quantidade</small>`;f.classList.remove("on");void f.offsetWidth;f.classList.add("on");$("aviso").classList.remove("on");clearTimeout(festaT);festaT=setTimeout(()=>f.classList.remove("on"),2600);setTimeout(()=>$("fala").textContent="Você ganhou "+t,120)}
+function festa(p){const f=$("festa"),t=`${pct(p)} de desconto`;f.querySelector("p").innerHTML=`${t}<small>pela quantidade</small>`;f.classList.remove("on");void f.offsetWidth;f.classList.add("on");$("aviso").classList.remove("on");clearTimeout(festaT);festaT=setTimeout(()=>f.classList.remove("on"),2600);setTimeout(()=>$("fala").textContent="Você ganhou "+t,120)}
 const nivel=()=>contas().faixa?.[1]||0;
 /* abas acessíveis */
 const abas=[...document.querySelectorAll('[role=tab]')];
@@ -157,7 +160,9 @@ function precoAtual(i){
   const ca=CARBOS.find(x=>x[0]===b),pr=PROTS.find(x=>x[0]===c),ex=(e?e.split(","):[]).map(n=>EXTRAS.find(x=>x[0]===n));
   return ca&&pr&&ex.every(Boolean)?PRECOS[pr[2]][TAM.indexOf(a)]+ca[2]+ex.reduce((t,x)=>t+x[1],0):undefined;
 }
+const naSacolaAntes=sacola.length;
 sacola=sacola.map(i=>({...i,un:precoAtual(i)})).filter(i=>i.un!=null);   // preço sempre o do cardápio de agora
+const saiuDaSacola=naSacolaAntes-sacola.length;   // itens que o dono tirou, escondeu ou renomeou desde a última visita
 const salvaSacola=()=>guarda.set("sacola",sacola);
 
 /* ---------- pedir de novo: guarda só os itens do último pedido, neste celular ---------- */
@@ -180,14 +185,14 @@ function pedeDeNovo(){
 }
 const nMarm=()=>sacola.reduce((a,i)=>a+i.q*i.marmitas,0);
 const nItens=()=>sacola.reduce((a,i)=>a+i.q,0);
-const resumoQtd=()=>{const a=nMarm(),n=nItens();return a?`${a} marmita${a===1?"":"s"}`:`${n} ${n===1?"item":"itens"}`};
+const resumoQtd=()=>{const a=nMarm(),n=nItens(),o=sacola.reduce((s,i)=>s+(i.marmitas?0:i.q),0),it=q=>`${q} ${q===1?"item":"itens"}`;return a?`${a} marmita${a===1?"":"s"}${o?" + "+it(o):""}`:it(n)};
 const soPronta=()=>sacola.length>0&&sacola.every(i=>i.tipo==="pronta");
-let pag = guarda.get("pag")||"Pix";
+let pag = PAGAMENTOS.includes(guarda.get("pag")) ? guarda.get("pag") : PAGAMENTOS.find(ehPix)||PAGAMENTOS[0];   // forma salva que o dono tirou não vale mais
 const centavos=v=>Math.round((v+Number.EPSILON)*100)/100;   // cada valor mostrado já arredondado, para a conta fechar
 function contas(){
   const sub=centavos(sacola.reduce((a,i)=>a+i.un*i.q,0)), n=nMarm();
   const faixa=DESC_QTD.find(([m])=>n>=m), dq=faixa?centavos(sub*faixa[1]):0;
-  const dp=pag==="Pix"?centavos((sub-dq)*PIX):0;
+  const dp=ehPix(pag)?centavos((sub-dq)*PIX):0;
   return {sub,n,faixa,dq,dp,total:centavos(sub-dq-dp)};
 }
 const MSG_TETO=`Para mais de ${MAX_PEDIDO} marmitas, combine com a gente no WhatsApp`;
@@ -298,9 +303,9 @@ function salvaAjuste(){
 
 PRONTA.forEach(p=>{
   const c=document.createElement("div");c.className="linha-prod";
-  c.classList.add("com");c.innerHTML=`${p.img?`<img src="${foto(p.img)}" width="72" height="72" loading="lazy" alt="">`:`<span class="sem-foto" aria-hidden="true">${ic(p.doce?"doce":"raio")}</span>`}<h2>${p.n}</h2><p>${p.d}</p><span class="num">${brl(p.preco)}${aConfirmar("pronta")?` <small class="aviso-preco">a confirmar</small>`:""}</span>`;
+  c.classList.add("com");c.innerHTML=`${p.img?`<img src="${foto(p.img)}" width="72" height="72" loading="lazy" alt="">`:`<span class="sem-foto" aria-hidden="true">${ic(p.naoMarmita?"doce":"raio")}</span>`}<h2>${p.n}</h2><p>${p.d}</p><span class="num">${brl(p.preco)}${aConfirmar("pronta")?` <small class="aviso-preco">a confirmar</small>`:""}</span>`;
   const bt=document.createElement("button");bt.setAttribute("aria-label","Adicionar "+p.n);bt.innerHTML=ic("mais");
-  bt.onclick=()=>{if(!estado.aberto){aviso("A pronta entrega volta quando a loja abrir",null,"alerta");return}poe({chave:"pronta|"+p.n,tipo:"pronta",nome:p.n,det:p.doce?"Doce":"Pronta entrega",un:p.preco,q:1,marmitas:p.doce?0:1,img:p.img||null})};
+  bt.onclick=()=>{if(!estado.aberto){aviso("A pronta entrega volta quando a loja abrir",null,"alerta");return}poe({chave:"pronta|"+p.n,tipo:"pronta",nome:p.n,det:"Pronta entrega",un:p.preco,q:1,marmitas:p.naoMarmita?0:1,img:p.img||null})};
   c.appendChild(bt);$("lPronta").appendChild(c);
 });
 
@@ -587,7 +592,7 @@ function desenhaSacola(){
   const I=$("itens");I.innerHTML="";
   sacola.forEach((it,idx)=>{
     const d=document.createElement("div");d.className="it";
-    d.innerHTML=`${it.img?`<img class="mini" src="${foto(it.img)}" width="56" height="56" alt="">`:`<span class="mini sem" aria-hidden="true">${it.tipo==="pronta"?ic(it.det==="Doce"?"doce":"raio"):`<b>${it.chave.split("|")[2]}</b>`}</span>`}<span class="nm">${it.nome}</span><span class="vl num">${brl(it.un*it.q)}</span><span class="dt">${it.det}${aConfirmar(it.tipo,tamanhoDe(it))?` <small class="aviso-preco">preço a confirmar</small>`:""}</span>${mudancas(it.chave).length?`<ul class="muda">${mudancas(it.chave).map(x=>`<li>${x}</li>`).join("")}</ul>`:""}<div class="acoes"><div class="qtd"><button aria-label="Diminuir ${it.nome}" ${it.q<=1?"disabled":""}>${ic("menos")}</button><output class="num">${it.q}</output><button aria-label="Aumentar ${it.nome}">${ic("mais")}</button></div>${it.tipo==="monte"?`<button class="remover rep">Repetir</button>`:it.tipo==="combo"?`<button class="remover rep">Mudar</button>`:""}<button class="remover tirar">Remover</button></div>`;
+    d.innerHTML=`${it.img?`<img class="mini" src="${foto(it.img)}" width="56" height="56" alt="">`:`<span class="mini sem" aria-hidden="true">${it.tipo==="pronta"?ic(it.marmitas===0?"doce":"raio"):`<b>${it.chave.split("|")[2]}</b>`}</span>`}<span class="nm">${it.nome}</span><span class="vl num">${brl(it.un*it.q)}</span><span class="dt">${it.det}${aConfirmar(it.tipo,tamanhoDe(it))?` <small class="aviso-preco">preço a confirmar</small>`:""}</span>${mudancas(it.chave).length?`<ul class="muda">${mudancas(it.chave).map(x=>`<li>${x}</li>`).join("")}</ul>`:""}<div class="acoes"><div class="qtd"><button aria-label="Diminuir ${it.nome}" ${it.q<=1?"disabled":""}>${ic("menos")}</button><output class="num">${it.q}</output><button aria-label="Aumentar ${it.nome}">${ic("mais")}</button></div>${it.tipo==="monte"?`<button class="remover rep">Repetir</button>`:it.tipo==="combo"?`<button class="remover rep">Mudar</button>`:""}<button class="remover tirar">Remover</button></div>`;
     const rep=d.querySelector(".rep");if(rep)rep.onclick=()=>{if(it.tipo==="monte")return repete(it.chave);const [,n,t]=it.chave.split("|");abreAjuste(COMBOS.find(c=>c.n===n),t,it.chave)};
     const [menos,mais]=d.querySelectorAll(".qtd button");
     menos.onclick=()=>{if(it.q>1){it.q--;salvaSacola();desenhaSacola();barra();foca(idx,0);giraItem(idx,-1)}};
@@ -597,9 +602,8 @@ function desenhaSacola(){
     I.appendChild(d);
   });
   const c=contas(),prox=[...DESC_QTD].reverse().find(([n])=>c.n<n),falta=prox&&prox[0]-c.n;
-  $("prog").hidden=!DESC_QTD.length;
-  $("prog").innerHTML=des("desc")+`<p>${prox?`Falta${falta>1?"m":""} <b class="num">${falta}</b> para ganhar ${Math.round(prox[1]*100)}%`:`Você tem o desconto máximo de ${Math.round((DESC_QTD[0]?.[1]||0)*100)}%`}</p>`;
-  $("prog").hidden=c.n===0;
+  $("prog").innerHTML=des("desc")+`<p>${prox?`Falta${falta>1?"m":""} <b class="num">${falta}</b> para ganhar ${pct(prox[1])}`:`Você tem o desconto máximo de ${pct(DESC_QTD[0]?.[1]||0)}`}</p>`;
+  $("prog").hidden=c.n===0||!DESC_QTD.length;
   const sp=soPronta();$("blocoEntrega").hidden=sp;$("blocoHoje").hidden=!sp;$("avisoMisto").hidden=sp||!sacola.some(i=>i.tipo==="pronta");
   if(nItens()<2)modo="um";
   if(dias.length>maxDias()){dias=dias.slice(0,maxDias());redistribui()}
@@ -608,7 +612,7 @@ function desenhaSacola(){
 }
 function contasSacola(){
   const c=contas();
-  $("contas").innerHTML=`<div><span>Subtotal</span><span>${brl(c.sub)}</span></div>${c.dq?`<div class="dsc"><span>Desconto de ${Math.round(c.faixa[1]*100)}% (${c.n} marmitas)</span><span>−&nbsp;${brl(c.dq)}</span></div>`:""}${c.dp?`<div class="dsc"><span>Pix, ${pctPix} a menos</span><span>−&nbsp;${brl(c.dp)}</span></div>`:""}<div class="ent-taxa"><span>Taxa de entrega</span><span>combinada no WhatsApp</span></div><div class="tot"><span>Total</span><span><span class="sr">${brl(c.total)}</span><span aria-hidden="true" id="totV" style="display:inline-block"></span></span></div>`;
+  $("contas").innerHTML=`<div><span>Subtotal</span><span>${brl(c.sub)}</span></div>${c.dq?`<div class="dsc"><span>Desconto de ${pct(c.faixa[1])} (${c.n} marmitas)</span><span>−&nbsp;${brl(c.dq)}</span></div>`:""}${c.dp?`<div class="dsc"><span>Pix, ${pctPix} a menos</span><span>−&nbsp;${brl(c.dp)}</span></div>`:""}<div class="ent-taxa"><span>Taxa de entrega</span><span>combinada no WhatsApp</span></div><div class="tot"><span>Total</span><span><span class="sr">${brl(c.total)}</span><span aria-hidden="true" id="totV" style="display:inline-block"></span></span></div>`;
   const tv=$("totV");tv._v=contasSacola.v;contar(tv,c.total);contasSacola.v=c.total;$("apaga").hidden=!temDados();
   const falta=PEDIDO_MINIMO?centavos(PEDIDO_MINIMO-c.sub):0;$("avMin").hidden=!(falta>0&&c.sub>0);
   if(falta>0)$("avMin").textContent=`O pedido mínimo é de ${brl(PEDIDO_MINIMO)}. Faltam ${brl(falta)}.`;
@@ -630,7 +634,7 @@ $("apaga").onclick=()=>{
 function composicao(){
   const soma=f=>sacola.filter(f).reduce((a,i)=>a+i.q,0),cb=soma(i=>i.marmitas>1),av=soma(i=>i.marmitas===1),dc=soma(i=>i.marmitas===0),n=nMarm();
   const pl=(q,s,p)=>`${q} ${q===1?s:p}`;
-  const partes=[cb&&pl(cb,"combo","combos"),av&&pl(av,cb?"marmita avulsa":"marmita",cb?"marmitas avulsas":"marmitas"),dc&&pl(dc,"doce","doces")].filter(Boolean);
+  const partes=[cb&&pl(cb,"combo","combos"),av&&pl(av,cb?"marmita avulsa":"marmita",cb?"marmitas avulsas":"marmitas"),dc&&(cb||av?pl(dc,"outro item","outros itens"):pl(dc,"item","itens"))].filter(Boolean);
   const txt=partes.length>1?partes.slice(0,-1).join(", ")+" e "+partes.at(-1):partes[0]||"";
   return cb?`${txt} (${pl(n,"marmita","marmitas")} no total)`:txt;
 }
@@ -647,7 +651,7 @@ VALIDA.forEach(id=>$(id).addEventListener("blur",()=>{if($(id).getAttribute("ari
 DADOS.forEach(id=>$(id).addEventListener("input",()=>{guarda.set(id,$(id).value.trim());if(VALIDA.includes(id)&&vale(id)){$(id).removeAttribute("aria-invalid");$("e-"+id).hidden=true}}));
 function mensagem(){
   const c=contas(),sp=soPronta();
-  return ["Olá! Quero fazer um pedido:",...sacola.flatMap(i=>[`• ${i.q}× ${i.nome} (${i.det}): ${brl(i.un*i.q)}`,...mudancas(i.chave).map(x=>"   - "+x)]),"",`Subtotal: ${brl(c.sub)}`,c.dq&&`Desconto de ${Math.round(c.faixa[1]*100)}%: −${brl(c.dq)}`,c.dp&&`Pix, ${pctPix} a menos: −${brl(c.dp)}`,`Total: ${brl(c.total)} + taxa de entrega`,`Pagamento: ${pag}`,$("cupom").value.trim()&&`Cupom: ${$("cupom").value.trim()}`,
+  return ["Olá! Quero fazer um pedido:",...sacola.flatMap(i=>[`• ${i.q}× ${i.nome} (${i.det}): ${brl(i.un*i.q)}`,...mudancas(i.chave).map(x=>"   - "+x)]),"",`Subtotal: ${brl(c.sub)}`,c.dq&&`Desconto de ${pct(c.faixa[1])}: −${brl(c.dq)}`,c.dp&&`Pix, ${pctPix} a menos: −${brl(c.dp)}`,`Total: ${brl(c.total)} + taxa de entrega`,`Pagamento: ${pag}`,$("cupom").value.trim()&&`Cupom: ${$("cupom").value.trim()}`,
     linhaEntrega(),
     `Nome: ${$("nome").value.trim()}`,`Endereço: ${endereco()}`,$("obs").value.trim()&&`Alergia ou observação: ${$("obs").value.trim()}`].filter(Boolean).join("\n");
 }
@@ -706,11 +710,11 @@ setInterval(pintaEstado,60000);
 /* textos da tela inicial que dependem do cardápio, dos descontos e da entrega */
 {
   const sem0=v=>brl(v).replace(",00","");
-  const porMarmita=[...PRATOS.map(p=>p.preco.P),...COMBOS.map(c=>c.preco.P/5),...Object.values(PRECOS).map(v=>v[0]+Math.min(...CARBOS.map(c=>c[2]))),...PRONTA.filter(p=>!p.doce).map(p=>p.preco)].filter(v=>v>0);
+  const porMarmita=[...PRATOS.map(p=>p.preco.P),...COMBOS.map(c=>c.preco.P/5),...Object.values(PRECOS).map(v=>v[0]+Math.min(...CARBOS.map(c=>c[2]))),...PRONTA.filter(p=>!p.naoMarmita).map(p=>p.preco)].filter(v=>v>0);
   if(porMarmita.length)$("aPartir").textContent=`A partir de ${sem0(Math.floor(Math.min(...porMarmita)))}`;
   const G=$("ganhos"),top=DESC_QTD[0];G.replaceChildren();
   const li=(n,t)=>{const l=document.createElement("li"),b=document.createElement("b"),s=document.createElement("span");b.textContent=n;s.textContent=t;l.append(b,s);G.append(l)};
-  if(top)li(`${Math.round(top[1]*100)}%`,`de desconto, levando ${top[0]} marmitas`);
+  if(top)li(`${pct(top[1])}`,`de desconto, levando ${top[0]} marmitas`);
   if(PIX)li(pctPix,`de desconto${top?" extra":""}, pagando no Pix`);
   G.hidden=!G.children.length;
   $("pagAjuda").textContent=PIX?`${pctPix} de desconto no Pix.`:"";$("pagAjuda").hidden=!PIX;
@@ -725,7 +729,7 @@ function barra(){
   const naAj=tela==="ajustar"&&!!aj;
   if(barra.em!==naAj)$("bTotal")._v=null;barra.em=naAj;contar($("bTotal"),naAj?precoCombo(aj.c,aj.t,aj.mods):c.total);
   $("tres").hidden=ultimo.length>0;
-  $("bInfo").textContent=n?`${resumoQtd()}${c.dq||c.dp?", com desconto":""}`:"Sua sacola está vazia";
+  const rq=resumoQtd();$("bInfo").textContent=n?`${rq}${(c.dq||c.dp)&&!rq.includes("+")?", com desconto":""}`:"Sua sacola está vazia";   // com marmitas e outros itens, o texto já é longo
   const naSacola=tela==="sacola";
   $("barra").classList.toggle("fora",tela==="enviado"||(!n&&!naAj));
   $("bAcao").textContent=naSacola?"Revisar e enviar":"Ver sacola";
@@ -738,3 +742,4 @@ const cena=$("cena");if(calmo.matches)cena.classList.add("parado");else Promise.
 /* início */
 pintaEstado();
 const h0=location.hash.slice(1);if(TELAS.includes(h0)&&h0!=="inicio")ir(h0,false);else barra();
+if(saiuDaSacola){guarda.set("sacola",sacola);aviso(saiuDaSacola===1?"1 item da sacola saiu do cardápio":`${saiuDaSacola} itens da sacola saíram do cardápio`,null,"alerta")}

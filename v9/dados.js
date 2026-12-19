@@ -38,11 +38,11 @@ const LOJA_PADRAO = {
     {n:"Fricassê de frango",img:"cliente/prato-fricasse",d:"Frango cremoso com milho, gratinado.",preco:{P:20,M:22,G:24}},
     {n:"Escondidinho de carne moída",d:"Purê de mandioca com patinho moído.",preco:{P:21,M:23,G:25}},
     {n:"Escondidinho de strogonoff",d:"Purê com strogonoff de carne.",preco:{P:21,M:23,G:25}}],
-  pronta: [   // doce: não conta como marmita
+  pronta: [   // naoMarmita: true = não soma na contagem de marmitas (doce, bebida, salgado)
     {n:"Arroz com strogonoff de frango",img:"cliente/pronta-strogonoff",d:"Tamanho M",preco:24},
     {n:"Purê de batata com frango grelhado",img:"cliente/pronta-pure-frango",d:"Tamanho M",preco:24},
     {n:"Macarrão com patinho moído",img:"cliente/pronta-macarrao",d:"Tamanho M",preco:26},
-    {n:"Brownie",d:"Para depois do almoço.",preco:9,doce:true}],
+    {n:"Brownie",d:"Para depois do almoço.",preco:9,naoMarmita:true}],
 
   /* monte a sua · precos: por tipo de proteína [P, M, G] · carbos: [nome, foto, acréscimo] · prots: [nome, foto, tipo] · extras: [nome, preço]
      kcal: calorias da marmita montada, quando vierem: kcal["M|Arroz integral|Frango grelhado"]=420 */
