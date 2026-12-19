@@ -64,6 +64,7 @@
     <div class="cena" id="cena" aria-hidden="true"><img class="a"  src="img/bolota/v9/treino.webp" width="358" height="400" alt=""><img class="b"  src="img/bolota/v9/forte.webp" width="300" height="400" alt=""></div>
   </div>
   <p class="estado" id="estado" role="status"></p>
+  <ul class="sem" aria-label="Todos os pratos"><li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Sem glúten</li><li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Sem lactose</li></ul>
   <button class="denovo" hidden></button>
   <div class="entradas">
     <button class="entrada grande" data-ir="padroes">
@@ -134,7 +135,7 @@
     <div class="campo"><label for="pQtd">Quantas marmitas? <span class="ajuda">(se já souber)</span></label><input class="ent num" id="pQtd" maxlength="4" enterkeyhint="next" name="quantidade" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Ex.: 20…" aria-describedby="e-pQtd"><p class="erro" id="e-pQtd" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Use só números, a partir de 1. Ou deixe em branco.</p></div>
     <fieldset class="campo"><legend>Para quais refeições?</legend><div class="fichas" id="pRef"></div></fieldset>
     <div class="campo"><label for="pNao">O que você não come?</label><input class="ent" id="pNao" maxlength="200" enterkeyhint="next" name="nao-come" placeholder="Ex.: cebola, peixe…"></div>
-    <div class="campo"><label for="pRest">Restrições ou alergias</label><input class="ent" id="pRest" maxlength="200" enterkeyhint="next" name="restricoes" placeholder="Ex.: sem lactose, sem glúten…"></div>
+    <div class="campo"><label for="pRest">Restrições ou alergias</label><input class="ent" id="pRest" maxlength="200" enterkeyhint="next" name="restricoes" placeholder="Ex.: não como porco, alergia a camarão…"></div>
     <div class="campo"><label for="pNome">Seu nome</label><input class="ent" id="pNome" maxlength="80" enterkeyhint="done" name="name" autocomplete="name" placeholder="Ex.: Ana…" aria-describedby="e-pNome"><p class="erro" id="e-pNome" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva seu nome para o orçamento.</p></div>
     <div class="lembrete"><svg class="des" aria-hidden="true"><use href="#d-prancheta"/></svg><p><b>Sua dieta vai pela conversa</b>Envie a mensagem e depois anexe o PDF ou a foto no WhatsApp.</p></div>
     <button class="bt prim cheio" style="margin-top:24px" type="submit"><svg class="icone" aria-hidden="true"><use href="#i-zap"/></svg>Pedir orçamento no WhatsApp</button>
@@ -160,23 +161,25 @@
     <p class="sobra" id="avFechado" hidden></p>
 
     <form id="fPedido" novalidate>
+      <fieldset class="campo" id="receberBox" hidden><legend><h2 class="sec" style="margin:24px 0 0">Entrega ou retirada</h2></legend><div class="fichas" id="receber"></div><p class="ajuda" id="receberAjuda"></p></fieldset>
       <fieldset class="campo"><legend><h2 class="sec" style="margin:24px 0 0">Pagamento</h2></legend><div class="fichas" id="pag"></div><p class="ajuda" id="pagAjuda">3% de desconto no Pix.</p></fieldset>
       <div class="campo"><label for="cupom">Cupom <span class="ajuda">(se tiver)</span></label><input class="ent" id="cupom" maxlength="30" enterkeyhint="done" name="cupom" autocapitalize="characters" placeholder="Ex.: BEMVINDO…"><p class="ajuda">O desconto entra na confirmação, pelo WhatsApp.</p></div>
 
       <div id="blocoEntrega">
-        <h2 class="sec">Entrega</h2>
+        <h2 class="sec" id="tEntrega">Entrega</h2>
         <p class="misto" id="avisoMisto" hidden>A pronta entrega vai junto com a encomenda. Para receber hoje, peça só pronta entrega.</p>
         <fieldset class="campo" id="modoBox" style="margin-top:0"><legend>Como receber</legend><div class="fichas" id="modo"></div></fieldset>
         <div class="cal" id="cal" style="margin-top:16px"></div>
         <p class="datas" id="datas" aria-live="polite"></p>
         <div class="reparte" id="reparte" hidden></div>
-        <fieldset class="campo"><legend>Horário</legend><div class="fichas" id="hora"></div></fieldset>
+        <fieldset class="campo" id="horaBox"><legend>Horário</legend><div class="fichas" id="hora"></div></fieldset>
       </div>
-      <div id="blocoHoje" class="progresso" hidden><p><strong>Entrega hoje.</strong> Combinamos o horário pelo WhatsApp.</p></div>
+      <div id="blocoHoje" class="progresso" hidden><p><strong id="hojeTit">Entrega hoje.</strong> Combinamos o horário pelo WhatsApp.</p></div>
 
       <h2 class="sec">Seus dados</h2>
       <p class="ajuda priv-nota">Ficam guardados só neste celular e vão no pedido pelo WhatsApp. <button type="button" class="link-bt" data-priv>Como usamos seus dados</button></p>
-      <div class="campo"><label for="nome">Nome</label><input class="ent" id="nome" maxlength="80" enterkeyhint="next" name="name" autocomplete="name" aria-describedby="e-nome" placeholder="Ex.: Ana Souza…"><p class="erro" id="e-nome" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva seu nome para a entrega.</p></div>
+      <div class="campo"><label for="nome">Nome</label><input class="ent" id="nome" maxlength="80" enterkeyhint="next" name="name" autocomplete="name" aria-describedby="e-nome" placeholder="Ex.: Ana Souza…"><p class="erro" id="e-nome" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva seu nome.</p></div>
+      <div id="blocoEndereco">
       <div class="campo cep-box"><label for="cep">CEP</label><div class="cep-linha"><input class="ent num" id="cep" maxlength="9" inputmode="numeric" enterkeyhint="next" name="postal-code" autocomplete="postal-code" aria-describedby="cepMsg e-cep" placeholder="00000-000"><a class="cep-sei" href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener">Não sei meu CEP</a></div><p class="ajuda" id="cepMsg" aria-live="polite">Digite o CEP e a gente preenche o endereço.</p><p class="erro" id="e-cep" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>O CEP tem 8 números.</p></div>
       <div class="campo"><label for="rua">Rua</label><input class="ent" id="rua" maxlength="120" enterkeyhint="next" name="address-line1" autocomplete="address-line1" aria-describedby="e-rua" placeholder="Ex.: Av. Brasil…"><p class="erro" id="e-rua" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva a rua.</p></div>
       <div class="end-duas">
@@ -186,6 +189,7 @@
       <div class="end-duas">
         <div class="campo"><label for="bairro">Bairro</label><input class="ent" id="bairro" maxlength="80" enterkeyhint="next" name="address-level3" autocomplete="address-level3" aria-describedby="e-bairro" placeholder="Ex.: Zona 7…"><p class="erro" id="e-bairro" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva o bairro.</p></div>
         <div class="campo"><label for="cidade">Cidade</label><input class="ent" id="cidade" maxlength="60" enterkeyhint="done" name="address-level2" autocomplete="address-level2" aria-describedby="e-cidade" placeholder="Ex.: Maringá…"><p class="erro" id="e-cidade" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva a cidade.</p></div>
+      </div>
       </div>
       <button type="button" class="apaga" id="apaga" hidden>Apagar meus dados deste celular</button>
       <div class="campo"><label for="obs">Alergia ou observação <span class="ajuda">(opcional)</span></label><textarea class="ent" id="obs" maxlength="300" name="obs" placeholder="Ex.: alergia a camarão, interfone 12…"></textarea></div>
@@ -228,7 +232,7 @@
   <p class="lead" id="confLead">O pedido abre pronto no WhatsApp. É só enviar.</p>
   <div class="bilhete"><div class="papel"><div class="alto"><img src="img/cliente/boneco.webp" width="36" height="36" alt="">Dias de Marmita<span class="num" id="confHoje"></span></div><dl id="confDl"></dl></div></div>
   <ul class="prox">
-    <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Confirmamos o pedido e a taxa de entrega pelo WhatsApp.</li>
+    <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg><span id="confTaxa">Confirmamos o pedido e a taxa de entrega pelo WhatsApp.</span></li>
     <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg><span id="confChega"></span></li>
   </ul>
   <div class="botoes"><a class="bt prim cheio" id="confZap" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-zap"/></svg>Enviar pedido no WhatsApp</a><button class="bt leve cheio" id="confVolta">Voltar e ajustar</button></div>
@@ -258,8 +262,8 @@
   <ul class="priv">
     <li><b>O pedido fecha no WhatsApp.</b> O site monta o pedido e abre a conversa. Ele só vale depois que a gente confirmar por lá, com o valor final e a taxa de entrega.</li>
     <li><b>Preços e fotos.</b> Os valores do site podem mudar e alguns aparecem como "a confirmar". Vale o que for confirmado na conversa. As fotos são ilustrativas e a montagem pode variar um pouco.</li>
-    <li><b>Alergias e restrições.</b> Avise sempre no campo de observação e na conversa. Nossa cozinha trabalha com leite, ovos, glúten, peixe e castanhas, então não garantimos ausência total de traços.</li>
-    <li><b>Mudar ou cancelar.</b> Fale com a gente pelo WhatsApp o quanto antes. Depois que o preparo começa, pode não dar mais para alterar.</li>
+    <li><b>Alergias e restrições.</b> Avise sempre no campo de observação e na conversa. Todos os nossos pratos são sem glúten e sem lactose. Se você tem doença celíaca ou alergia grave, fale com a gente antes de pedir.</li>
+    <li><b>Mudar ou cancelar.</b> Encomendas podem ser canceladas pelo WhatsApp até as 22h30 do dia anterior à entrega. Depois disso a produção já está organizada. Pronta entrega só pode ser cancelada na hora do pedido.</li>
     <li><b>Chegou errado ou com problema?</b> Avise pelo WhatsApp no mesmo dia, com uma foto. A gente refaz o item ou devolve o valor dele.</li>
   </ul>
   <p class="ajuda" id="termosEmpresa" hidden></p>

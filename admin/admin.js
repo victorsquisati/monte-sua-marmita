@@ -203,7 +203,7 @@ function desenhaAjustes(){
   const z=D.whatsapp||"";$("ajZap").value=z.startsWith("55")&&z.length>=12?z.slice(2):z;$("ajZapVazio").hidden=!!z;
   $("ajZap").onchange=()=>{const d=$("ajZap").value.replace(/\D/g,"").replace(/^0+/,"").replace(/^55(?=\d{10,11}$)/,"");const ok=!d||d.length===10||d.length===11;
     $("ajZap").setAttribute("aria-invalid",!ok);$("ajZapErro").hidden=ok;if(!ok)return;D.whatsapp=d?"55"+d:"";$("ajZapVazio").hidden=!!d;grava(d?"WhatsApp salvo":"WhatsApp apagado")};
-  [["ajNome","nome"],["ajCnpj","cnpj"],["ajContato","contato"]].forEach(([id,k])=>{$(id).value=D.empresa[k]||"";$(id).onchange=()=>{D.empresa[k]=$(id).value.trim();if(k==="nome"&&!D.empresa.nome){D.empresa.nome=LOJA_PADRAO.empresa.nome;$(id).value=D.empresa.nome}grava()}});
+  [["ajNome","nome"],["ajCnpj","cnpj"],["ajContato","contato"],["ajEndereco","endereco"]].forEach(([id,k])=>{$(id).value=D.empresa[k]||"";$(id).onchange=()=>{D.empresa[k]=$(id).value.trim();if(k==="nome"&&!D.empresa.nome){D.empresa.nome=LOJA_PADRAO.empresa.nome;$(id).value=D.empresa.nome}grava()}});
   const pg=D.pagamento;
   const pintaFormas=()=>$("ajFormas").replaceChildren(...pg.formas.map((f,i)=>{const x=el("button",{type:"button",innerHTML:ic("x"),onclick:()=>{if(pg.formas.length<2){aviso("Deixe pelo menos uma forma de pagamento",true);return}pg.formas.splice(i,1);grava();pintaFormas()}});x.setAttribute("aria-label",`Tirar ${f}`);return el("li",{},f,x)}));
   pintaFormas();

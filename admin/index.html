@@ -117,7 +117,7 @@
       <p class="nota">Depois desse horário, o primeiro dia de entrega no calendário passa a ser o seguinte.</p>
     </div>
 
-    <h2 class="sec">Datas sem entrega <small>feriados, folgas</small></h2>
+    <h2 class="sec">Datas sem entrega <small>feriados, folgas ou dia lotado</small></h2>
     <div class="cartao">
       <div class="linha-add"><input type="date" id="enData" aria-label="Data sem entrega"><button class="bt leve" type="button" id="enDataAdd">Adicionar</button></div>
       <ul class="lista-x" id="enDatas"></ul>
@@ -148,6 +148,7 @@
         <label class="campo"><span>CNPJ</span><input type="text" id="ajCnpj" inputmode="numeric"></label>
         <label class="campo"><span>Contato <small>(e-mail ou telefone)</small></span><input type="text" id="ajContato"></label>
       </div>
+      <label class="campo"><span>Endereço para retirada <small>(vazio: só entrega)</small></span><input type="text" id="ajEndereco"></label>
       <p class="nota">CNPJ e contato aparecem no aviso de privacidade do site.</p>
     </div>
 

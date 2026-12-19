@@ -711,3 +711,7 @@ html{scroll-padding-top:76px}
 #lPronta.parada .linha-prod button{background:#b9b1a5;box-shadow:none}
 #lPronta.parada .linha-prod img,#lPronta.parada .linha-prod .sem-foto{filter:grayscale(.7);opacity:.75}
 #avFechado{background:rgba(179,54,31,.10);color:var(--erro);font-weight:500;margin-top:12px}
+/* selos da casa: todo prato é sem glúten e sem lactose (confirmado pelo cliente) */
+.sem{display:flex;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.sem li{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:var(--r-pill);background:var(--mostarda-clara,#FBE7AE);color:var(--tinta);font:600 14px/1.2 var(--texto)}
+.sem .icone{width:18px;height:18px;color:var(--verde)}

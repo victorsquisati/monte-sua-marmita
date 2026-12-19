@@ -3,8 +3,8 @@
    Para mudar o padrão à mão, edite aqui ou use "Exportar" no painel e cole o resultado neste arquivo. */
 const LOJA_PADRAO = {
   versao: 1,
-  empresa: {nome:"Dias de Marmita", cnpj:"", contato:""},   // aparece no aviso de privacidade quando CNPJ ou contato estiverem preenchidos
-  whatsapp: "",                                               // só dígitos, com 55 e DDD
+  empresa: {nome:"Dias de Marmita", cnpj:"55.712.462/0001-23", contato:"WhatsApp (44) 99100-3435", endereco:"Av. Deputado José Alves dos Santos, 4526 - Maringá"},   // endereco: retirada no local (vazio = só entrega) · CNPJ e contato: aparece no aviso de privacidade quando CNPJ ou contato estiverem preenchidos
+  whatsapp: "5544991003435",                                               // só dígitos, com 55 e DDD
 
   /* funcionamento: aberta ou fechada
      modo "manual": o dono abre e fecha no painel (campo aberto)
@@ -36,13 +36,13 @@ const LOJA_PADRAO = {
   pratos: [
     {n:"Omelete",d:"Ovos, legumes e ervas.",preco:{P:18,M:20,G:22}},
     {n:"Fricassê de frango",img:"cliente/prato-fricasse",d:"Frango cremoso com milho, gratinado.",preco:{P:20,M:22,G:24}},
-    {n:"Escondidinho de carne moída",d:"Purê de mandioca com patinho moído.",preco:{P:21,M:23,G:25}},
+    {n:"Escondidinho de carne moída",img:"cliente/prato-escondidinho",d:"Purê de mandioca com patinho moído.",preco:{P:21,M:23,G:25}},
     {n:"Escondidinho de strogonoff",d:"Purê com strogonoff de carne.",preco:{P:21,M:23,G:25}}],
   pronta: [   // naoMarmita: true = não soma na contagem de marmitas (doce, bebida, salgado)
     {n:"Arroz com strogonoff de frango",img:"cliente/pronta-strogonoff",d:"Tamanho M",preco:24},
     {n:"Purê de batata com frango grelhado",img:"cliente/pronta-pure-frango",d:"Tamanho M",preco:24},
     {n:"Macarrão com patinho moído",img:"cliente/pronta-macarrao",d:"Tamanho M",preco:26},
-    {n:"Brownie",d:"Para depois do almoço.",preco:9,naoMarmita:true}],
+    {n:"Brownie",img:"cliente/pronta-brownie",d:"Para depois do almoço.",preco:9,naoMarmita:true}],
 
   /* monte a sua · precos: por tipo de proteína [P, M, G] · carbos: [nome, foto, acréscimo] · prots: [nome, foto, tipo] · extras: [nome, preço]
      kcal: calorias da marmita montada, quando vierem: kcal["M|Arroz integral|Frango grelhado"]=420 */

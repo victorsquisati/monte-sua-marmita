@@ -443,6 +443,20 @@ DADOS.forEach(id=>$(id).value=guarda.get(id)||"");
 const soNum=s=>s.replace(/\D/g,"");
 const fmtCep=s=>{const d=soNum(s).slice(0,8);return d.length>5?d.slice(0,5)+"-"+d.slice(5):d};
 const endereco=()=>{const v=id=>$(id).value.trim();return `${v("rua")}, ${v("num")}${v("comp")?" - "+v("comp"):""} - ${v("bairro")}, ${v("cidade")}${v("cep")?" - CEP "+v("cep"):""}`};
+/* entrega em casa ou retirada no local: a retirada só aparece se a loja tiver endereço */
+const LOCAL=(EMPRESA.endereco||"").trim(),RECEBER=["Entrega","Retirar no local"];
+let receber=LOCAL&&guarda.get("receber")===RECEBER[1]?RECEBER[1]:RECEBER[0];
+const retira=()=>receber===RECEBER[1];
+const horaTxt=()=>retira()?"horário a combinar":hora;
+function pintaReceber(){
+  const r=retira();
+  $("receberAjuda").textContent=r?LOCAL+". Combinamos o horário pelo WhatsApp.":"A taxa de entrega é confirmada pelo WhatsApp.";
+  $("blocoEndereco").hidden=r;$("horaBox").hidden=r;
+  $("tEntrega").textContent=r?"Dia da retirada":"Entrega";$("hojeTit").textContent=r?"Retirada hoje.":"Entrega hoje.";
+}
+$("receberBox").hidden=!LOCAL;
+fichas($("receber"),"receber",RECEBER,receber,v=>{receber=v;guarda.set("receber",v);pintaReceber()});
+pintaReceber();
 let cepBusca=0;
 const cepMsg=(t,busca)=>{$("cepMsg").textContent=t;$("cepMsg").closest(".cep-box").classList.toggle("busca",!!busca)};
 async function buscaCep(cep){
@@ -576,10 +590,10 @@ function entregaOk(){
   return false;
 }
 function linhaEntrega(){
-  if(soPronta())return "Entrega: hoje (pronta entrega)";
+  if(soPronta())return retira()?"Retirada: hoje (pronta entrega)":"Entrega: hoje (pronta entrega)";
   const ds=diasEntrega();
-  if(ds.length===1)return `Entrega: ${fmtLongo.format(ds[0])}, ${hora}`;
-  return [`Entregas (${hora}):`,...ds.map(d=>`• ${fmtLongo.format(d)}: ${sacola.filter(i=>noDia(d,i.chave)).map(i=>`${noDia(d,i.chave)}× ${i.nome} (${i.det.split(",")[0]})`).join("; ")}`)].join("\n");
+  if(ds.length===1)return `${retira()?"Retirada":"Entrega"}: ${fmtLongo.format(ds[0])}, ${horaTxt()}`;
+  return [`${retira()?"Retiradas":"Entregas"} (${horaTxt()}):`,...ds.map(d=>`• ${fmtLongo.format(d)}: ${sacola.filter(i=>noDia(d,i.chave)).map(i=>`${noDia(d,i.chave)}× ${i.nome} (${i.det.split(",")[0]})`).join("; ")}`)].join("\n");
 }
 
 const giraItem=(i,d)=>{const it=sacola[i],L=$("itens").children[i];rolar(L.querySelector("output"),it.q,String(it.q-d));rolar(L.querySelector(".vl"),brl(it.un*it.q),brl(it.un*(it.q-d)))};
@@ -643,7 +657,7 @@ const VALIDA=["nome","cep","rua","num","bairro","cidade"];  // complemento é op
 const vale=id=>{const v=$(id).value.trim();return id==="cep"?(!v||soNum(v).length===8):id==="num"?(/\d/.test(v)||/^s\/?n\.?$/i.test(v)):v.length>1};   // número precisa ter algum dígito, ou ser s/n
 function valida(){
   let primeiro=null;
-  VALIDA.forEach(id=>{const v=vale(id);$(id).setAttribute("aria-invalid",!v);$("e-"+id).hidden=v;if(!v&&!primeiro)primeiro=$(id)});
+  (retira()?["nome"]:VALIDA).forEach(id=>{const v=vale(id);$(id).setAttribute("aria-invalid",!v);$("e-"+id).hidden=v;if(!v&&!primeiro)primeiro=$(id)});
   if(primeiro){primeiro.focus();primeiro.scrollIntoView({block:"center",behavior:"smooth"})}
   return !primeiro;
 }
@@ -651,9 +665,9 @@ VALIDA.forEach(id=>$(id).addEventListener("blur",()=>{if($(id).getAttribute("ari
 DADOS.forEach(id=>$(id).addEventListener("input",()=>{guarda.set(id,$(id).value.trim());if(VALIDA.includes(id)&&vale(id)){$(id).removeAttribute("aria-invalid");$("e-"+id).hidden=true}}));
 function mensagem(){
   const c=contas(),sp=soPronta();
-  return ["Olá! Quero fazer um pedido:",...sacola.flatMap(i=>[`• ${i.q}× ${i.nome} (${i.det}): ${brl(i.un*i.q)}`,...mudancas(i.chave).map(x=>"   - "+x)]),"",`Subtotal: ${brl(c.sub)}`,c.dq&&`Desconto de ${pct(c.faixa[1])}: −${brl(c.dq)}`,c.dp&&`Pix, ${pctPix} a menos: −${brl(c.dp)}`,`Total: ${brl(c.total)} + taxa de entrega`,`Pagamento: ${pag}`,$("cupom").value.trim()&&`Cupom: ${$("cupom").value.trim()}`,
+  return ["Olá! Quero fazer um pedido:",...sacola.flatMap(i=>[`• ${i.q}× ${i.nome} (${i.det}): ${brl(i.un*i.q)}`,...mudancas(i.chave).map(x=>"   - "+x)]),"",`Subtotal: ${brl(c.sub)}`,c.dq&&`Desconto de ${pct(c.faixa[1])}: −${brl(c.dq)}`,c.dp&&`Pix, ${pctPix} a menos: −${brl(c.dp)}`,`Total: ${brl(c.total)}${retira()?"":" + taxa de entrega"}`,`Pagamento: ${pag}`,$("cupom").value.trim()&&`Cupom: ${$("cupom").value.trim()}`,
     linhaEntrega(),
-    `Nome: ${$("nome").value.trim()}`,`Endereço: ${endereco()}`,$("obs").value.trim()&&`Alergia ou observação: ${$("obs").value.trim()}`].filter(Boolean).join("\n");
+    `Nome: ${$("nome").value.trim()}`,retira()?`Retirada no local: ${LOCAL}`:`Endereço: ${endereco()}`,$("obs").value.trim()&&`Alergia ou observação: ${$("obs").value.trim()}`].filter(Boolean).join("\n");
 }
 let conferido=[];
 function abreConf(){
@@ -664,8 +678,9 @@ function abreConf(){
   if(!entregaOk()||!valida())return;
   const c=contas(),sp=soPronta(),ds=diasEntrega();
   $("t-conf").textContent="Confira seu pedido";$("confLead").textContent="O pedido abre pronto no WhatsApp. É só enviar.";$("confVolta").textContent="Voltar e ajustar";$("confVolta").onclick=()=>$("conf").close();
-  $("confChega").textContent=sp?"Seu pedido chega hoje. Combinamos o horário pelo WhatsApp.":ds.length>1?"Cada entrega chega no dia marcado, no horário escolhido.":"As marmitas chegam no dia e horário marcados.";
-  const linhas=[["Itens",composicao()],["Total",brl(c.total)],["Pagamento",pag],["Entrega",sp?"Hoje":ds.length===1?`${fmtCurto.format(ds[0])}, ${hora}`:`${ds.length} dias (${ds.map(d=>fmtCurto.format(d)).join(", ")}), ${hora}`],["Endereço",endereco()]];
+  $("confTaxa").textContent=retira()?"Confirmamos o pedido pelo WhatsApp.":"Confirmamos o pedido e a taxa de entrega pelo WhatsApp.";
+  $("confChega").textContent=retira()?"Combinamos o horário da retirada pelo WhatsApp.":sp?"Seu pedido chega hoje. Combinamos o horário pelo WhatsApp.":ds.length>1?"Cada entrega chega no dia marcado, no horário escolhido.":"As marmitas chegam no dia e horário marcados.";
+  const linhas=[["Itens",composicao()],["Total",brl(c.total)],["Pagamento",pag],[retira()?"Retirada":"Entrega",sp?"Hoje":ds.length===1?`${fmtCurto.format(ds[0])}, ${horaTxt()}`:`${ds.length} dias (${ds.map(d=>fmtCurto.format(d)).join(", ")}), ${horaTxt()}`],[retira()?"Local":"Endereço",retira()?LOCAL:endereco()]];
   const dl=$("confDl");dl.innerHTML="";linhas.forEach(([a,b])=>{const t=document.createElement("dt");t.textContent=a;const d=document.createElement("dd");d.textContent=b;d.className="num";if(a==="Total"){t.className="tt";d.className="num tt"}dl.append(t,d)});conferido=linhas;
   $("confHoje").hidden=false;$("confHoje").textContent=fmtCurto.format(new Date());$("confZap").href=zap(mensagem());$("conf").showModal();
 }
