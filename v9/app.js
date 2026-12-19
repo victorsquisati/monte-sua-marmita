@@ -459,7 +459,7 @@ $("cep").addEventListener("input",()=>{
 /* calendário. "amanha" é o primeiro dia com entrega: amanhã, ou mais tarde por causa do horário de corte
    e dos dias sem entrega que o dono marcou no painel (loja.js) */
 const JANELA=LOJA.entrega.janela||60;
-let hoje=new Date();hoje.setHours(0,0,0,0);
+let hoje=agoraLoja();hoje.setHours(0,0,0,0);
 let amanha=primeiraEntrega();
 let limite=new Date(hoje);limite.setDate(hoje.getDate()+JANELA);
 const dataBoa=d=>d>=amanha&&d<=limite&&podeEntregar(d);
@@ -467,7 +467,7 @@ let dataSel=new Date(amanha), mesVis=new Date(amanha.getFullYear(),amanha.getMon
 if(ent0.data){const d=new Date(ent0.data);if(dataBoa(d)){dataSel=d;mesVis=new Date(d.getFullYear(),d.getMonth(),1)}}
 dias=(Array.isArray(ent0.dias)?ent0.dias:[]).map(t=>new Date(+t)).filter(d=>!isNaN(d)&&dataBoa(d)).sort((a,b)=>a-b).slice(0,MAX_DIAS);
 function renovaDatas(){
-  const h=new Date();h.setHours(0,0,0,0);const p=primeiraEntrega();if(+h===+hoje&&+p===+amanha)return false;
+  const h=agoraLoja();h.setHours(0,0,0,0);const p=primeiraEntrega();if(+h===+hoje&&+p===+amanha)return false;
   hoje=h;amanha=p;limite=new Date(h);limite.setDate(h.getDate()+JANELA);
   const antes=dias.length;dias=dias.filter(dataBoa);const mudouDias=dias.length!==antes;if(mudouDias)redistribui();
   const mudouData=!dataBoa(dataSel);if(mudouData){dataSel=new Date(amanha);mesVis=new Date(amanha.getFullYear(),amanha.getMonth(),1)}
@@ -661,7 +661,7 @@ function abreConf(){
   $("confChega").textContent=sp?"Seu pedido chega hoje. Combinamos o horário pelo WhatsApp.":ds.length>1?"Cada entrega chega no dia marcado, no horário escolhido.":"As marmitas chegam no dia e horário marcados.";
   const linhas=[["Itens",composicao()],["Total",brl(c.total)],["Pagamento",pag],["Entrega",sp?"Hoje":ds.length===1?`${fmtCurto.format(ds[0])}, ${hora}`:`${ds.length} dias (${ds.map(d=>fmtCurto.format(d)).join(", ")}), ${hora}`],["Endereço",endereco()]];
   const dl=$("confDl");dl.innerHTML="";linhas.forEach(([a,b])=>{const t=document.createElement("dt");t.textContent=a;const d=document.createElement("dd");d.textContent=b;d.className="num";if(a==="Total"){t.className="tt";d.className="num tt"}dl.append(t,d)});conferido=linhas;
-  $("confHoje").hidden=false;$("confHoje").textContent=fmtCurto.format(new Date());$("confZap").href=zap(mensagem());$("conf").showModal();
+  $("confHoje").hidden=false;$("confHoje").textContent=fmtCurto.format(agoraLoja());$("confZap").href=zap(mensagem());$("conf").showModal();
 }
 $("conf").addEventListener("click",e=>{if(e.target===$("conf"))$("conf").close()});
 $("confZap").addEventListener("click",guardaUltimo);
@@ -699,7 +699,11 @@ function pintaEstado(){
 function pintaFechado(){
   const A=$("avFechado"),m=motivoFechado();A.hidden=!m;if(m){const t=textoEstado(estado);A.textContent=`${m}. ${t.detalhe}.`}
 }
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)pintaEstado()});
+/* o dono pode abrir ou fechar a loja com o site aberto: confere no banco ao voltar para a página e a cada 3 minutos */
+let lojaConferida=Date.now();
+const confereLoja=()=>{if(Date.now()-lojaConferida<20000)return;lojaConferida=Date.now();atualizaEstado().then(ok=>{if(ok)pintaEstado()})};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){pintaEstado();confereLoja()}});
+setInterval(()=>{if(!document.hidden)confereLoja()},180000);
 setInterval(pintaEstado,60000);
 /* textos da tela inicial que dependem do cardápio, dos descontos e da entrega */
 {
