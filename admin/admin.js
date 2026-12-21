@@ -28,7 +28,7 @@ function grava(msg="Salvo"){
     if(!salvaLoja(D)){aviso("Não deu para salvar: acabou o espaço deste aparelho. Use fotos menores.",true);return false}
     aviso(msg);return true;
   }
-  pendente=true;msgSalvo=msg;clearTimeout(envioT);envioT=setTimeout(envia,500);return true;
+  mudancas++;pendente=true;msgSalvo=msg;clearTimeout(envioT);envioT=setTimeout(envia,500);return true;
 }
 async function envia(){
   clearTimeout(envioT);
@@ -50,16 +50,21 @@ async function envia(){
   if(pendente){envia();return}
   aviso(msgSalvo);apagaFotosVelhas();
 }
-async function recarrega(){
+/* soSeParado: na recarga ao voltar para a aba, se o dono mudou algo enquanto o banco respondia, vale a mudança dele */
+let mudancas=0;
+async function recarrega(soSeParado=false){
+  const antes=mudancas;
   const [r]=await Promise.all([sb.from("loja").select("dados,atualizado_em").eq("id",1).single(),lojaDoBanco()]);   // lojaDoBanco acerta o relógio pelo servidor
   if(r.error)throw r.error;
+  if(soSeParado&&(mudancas!==antes||ocupado()))return;
   D=juntaLoja(LOJA_PADRAO,r.data.dados);versao=r.data.atualizado_em;
   if(!$("painel").hidden)desenhaTudo();
 }
 addEventListener("online",()=>{if(pendente)envia()});
 addEventListener("beforeunload",e=>{if(pendente||enviando){e.preventDefault();e.returnValue=""}});
 /* voltou para o painel depois de um tempo: pega o que outra pessoa possa ter mudado */
-document.addEventListener("visibilitychange",()=>{if(!MODO_DEMO&&!document.hidden&&versao&&!pendente&&!enviando&&!$("painel").hidden&&!$("editor").open&&!document.querySelector("dialog[open]"))recarrega().catch(()=>{})});
+const ocupado=()=>pendente||enviando||$("painel").hidden||$("editor").open||!!document.querySelector("dialog[open]")||!!document.activeElement?.matches("textarea,input:not([type=radio]):not([type=checkbox])");   // nem no meio de um texto sendo digitado
+document.addEventListener("visibilitychange",()=>{if(!MODO_DEMO&&!document.hidden&&versao&&!ocupado())recarrega(true).catch(()=>{})});
 
 /* fotos: vão para a pasta "fotos" do Supabase; no cardápio fica só o endereço */
 async function sobeFoto(dataUrl){
