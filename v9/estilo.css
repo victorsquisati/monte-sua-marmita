@@ -714,3 +714,18 @@ html{scroll-padding-top:76px}
 .opc .sem-img{display:grid;place-items:center;width:100%;aspect-ratio:4/3;border-radius:10px;background:var(--creme);color:var(--mata)}
 .opc .sem-img .des{width:44%;height:auto;aspect-ratio:1}
 #trLista .sem-img{width:44px;height:44px;border-radius:10px;background:var(--creme);flex:none}
+/* Monte a sua: "Quantas iguais?" em destaque, com o valor na mesma linha da quantidade */
+.resumo-monte .iguais{display:grid;gap:10px;padding:14px 16px;border-radius:16px;background:var(--creme)}
+.tit-iguais{font-size:19px;font-weight:700;line-height:1.2;color:var(--tinta)}
+.resumo-monte .iguais .linha{display:flex;justify-content:space-between;align-items:center;gap:12px}
+/* carbo extra: escolhe um */
+.cx-box{border:0;padding:12px 0 0;margin:0;border-radius:var(--r-card)}
+.cx-box legend{float:left;width:100%;font-size:15px;font-weight:600;margin-bottom:10px}
+.cx-box legend small{font-weight:400;color:var(--apoio)}
+.cx-box .fichas{clear:both}
+.cx-box.erro-box{padding:12px;box-shadow:0 0 0 2px var(--erro,#c0392b)}
+/* favoritar pela sacola */
+.it .fav-form{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}
+.it .fav-form .ent{flex:1;min-width:0}
+.fav-ok{display:inline-flex;align-items:center;gap:4px;color:var(--verde);font-weight:600;text-decoration:none;cursor:default}
+.fav-ok .icone{width:16px;height:16px}

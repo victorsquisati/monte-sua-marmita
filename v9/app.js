@@ -29,6 +29,8 @@ const PRONTA = L.pronta.filter(visivel).map(limpaProd);
 const PRECOS = L.monte.precos, KCAL = L.monte.kcal||{};
 const noSite = x => x[x.length-1]!==true;   // item do Monte a sua oculto pelo dono termina com true
 const CARBOS_TODOS = L.monte.carbos, CARBOS = CARBOS_TODOS.filter(noSite), PROTS = L.monte.prots.filter(noSite), EXTRAS = L.monte.extras.filter(noSite);
+const CARBO_EXTRA = L.monte.carboExtra||0;   // preço do carbo extra (0 = não oferece)
+const TAXA = L.entrega.taxa, TAXAS = L.entrega.taxas, RETIRADA = L.entrega.retirada, END_RETIRADA = L.entrega.endRetirada;   // taxa por entrega; cidades com taxa própria
 /* ficha de cada combo ou prato: restrições, proteína e selo Mais pedido, como o dono marcou */
 const FICHA = Object.fromEntries([...COMBOS,...PRATOS].filter(p=>p.top||p.restr?.length||p.prot).map(p=>[p.n,{restr:p.restr||[],prot:p.prot||"",top:!!p.top}]));
 const EXEMPLO = new URLSearchParams(location.search).has("exemplo");   // ?exemplo no link mostra como fica preenchido
@@ -125,8 +127,8 @@ function partesDe(frase){
   return [{n:a,tipo:"carbo",base:CARBOS_TODOS.find(c=>c[0]===a)?.[2]||0},...resto.map(x=>/feijão/.test(x)?{n:fim(x),tipo:"acomp"}:{n:fim(x),tipo:"prot",cat:/frango/.test(x)?"frango":/porquinho/.test(x)?"suino":"carne"})];
 }
 COMBOS.forEach(c=>c.partes=c.itens.map(partesDe));
-/* mudanças viajam na chave do item: "0.1>Filé de tilápia;2.0-" = troca e retirada */
-const leMods=t=>new Map((t||"").split(";").filter(Boolean).map(x=>{const g=x.match(/^(\d\.\d)(?:>(.+)|-)$/);return g?[g[1],g[2]||null]:[x,undefined]}));
+/* mudanças viajam na chave do item: "0.1>Filé de tilápia;2.0-" = troca e retirada · "L-" = sem legumes nas cinco */
+const leMods=t=>new Map((t||"").split(";").filter(Boolean).map(x=>{const g=x.match(/^(\d\.\d|L)(?:>(.+)|-)$/);return g?[g[1],g[2]||null]:[x,undefined]}));
 const escreveMods=m=>[...m].sort((a,b)=>a[0]<b[0]?-1:1).map(([k,v])=>k+(v?">"+v:"-")).join(";");
 function difere(p,t,novo){   // quanto a troca soma; trocar por algo mais barato não muda o preço
   if(p.tipo==="carbo"){const c=CARBOS.find(x=>x[0]===novo);return c?Math.max(0,c[2]-p.base):undefined}
@@ -134,13 +136,14 @@ function difere(p,t,novo){   // quanto a troca soma; trocar por algo mais barato
 }
 function precoCombo(c,t,mods){
   let v=c?.preco[t];if(v==null)return;
-  for(const [k,n] of mods){const [a,b]=k.split("."),p=c.partes[a]?.[b];if(!p||n===undefined)return;if(n){const x=difere(p,t,n);if(x==null)return;v+=x}}
+  for(const [k,n] of mods){if(k==="L")continue;const [a,b]=k.split("."),p=c.partes[a]?.[b];if(!p||n===undefined)return;if(n){const x=difere(p,t,n);if(x==null)return;v+=x}}
   return v;
 }
 function mudancas(chave){
   const [tp,n,,md]=chave.split("|");if(tp!=="combo"||!md)return [];
   const c=COMBOS.find(x=>x.n===n);if(!c)return [];
   const mods=leMods(md),geral=[];   // a mesma mudança nas cinco vira uma linha só
+  if(mods.has("L")){geral.push("Nas 5 marmitas: sem legumes");mods.delete("L")}
   for(const tipo of ["carbo","prot"]){
     const ks=c.partes.map((ps,a)=>a+"."+ps.findIndex(p=>p.tipo===tipo)),v=mods.get(ks.find(k=>mods.has(k)));
     if(v!==undefined&&ks.every((k,a)=>mods.has(k)?mods.get(k)===v:v&&c.partes[a][k.split(".")[1]].n===v)){geral.push("Nas 5 marmitas: "+(v?v.toLowerCase():"sem "+(tipo==="carbo"?"carboidrato":"proteína")));ks.forEach(k=>mods.delete(k))}
@@ -148,12 +151,13 @@ function mudancas(chave){
   return [...geral,...[...mods].map(([k,v])=>{const [a,b]=k.split("."),p=c.partes[a]?.[b];return p?`Marmita ${+a+1}: ${v?v+" no lugar de "+p.n.toLowerCase():"sem "+p.n.toLowerCase()}`:""})].filter(Boolean);
 }
 function precoAtual(i){
-  const [tp,a,b,c,e]=i.chave.split("|");
+  const [tp,a,b,c,e,cx]=i.chave.split("|");
   if(tp==="combo")return precoCombo(COMBOS.find(x=>x.n===a),b,leMods(c));
   if(tp==="prato")return PRATOS.find(x=>x.n===a)?.preco[b];
   if(tp==="pronta")return PRONTA.find(x=>x.n===a)?.preco;
   const ca=CARBOS.find(x=>x[0]===b),pr=PROTS.find(x=>x[0]===c),ex=(e?e.split(","):[]).map(n=>EXTRAS.find(x=>x[0]===n));
-  return ca&&pr&&ex.every(Boolean)?PRECOS[pr[2]][TAM.indexOf(a)]+ca[2]+ex.reduce((t,x)=>t+x[1],0):undefined;
+  const extra=cx?(CARBO_EXTRA&&CARBOS.some(x=>x[0]===cx)?CARBO_EXTRA:undefined):0;   // carbo extra que saiu do cardápio tira o item
+  return ca&&pr&&ex.every(Boolean)&&extra!=null?PRECOS[pr[2]][TAM.indexOf(a)]+ca[2]+ex.reduce((t,x)=>t+x[1],0)+extra:undefined;
 }
 const naSacolaAntes=sacola.length;
 sacola=sacola.map(i=>({...i,un:precoAtual(i)})).filter(i=>i.un!=null);   // preço sempre o do cardápio de agora
@@ -188,7 +192,8 @@ function contas(){
   const sub=centavos(sacola.reduce((a,i)=>a+i.un*i.q,0)), n=nMarm();
   const faixa=DESC_QTD.find(([m])=>n>=m), dq=faixa?centavos(sub*faixa[1]):0;
   const dp=ehPix(pag)?centavos((sub-dq)*PIX):0;
-  return {sub,n,faixa,dq,dp,total:centavos(sub-dq-dp)};
+  const tx=taxa(),itens=centavos(sub-dq-dp);   // o desconto do Pix vale só para os produtos, não para a taxa
+  return {sub,n,faixa,dq,dp,tx,itens,total:centavos(itens+tx.v)};
 }
 const MSG_TETO=`Para mais de ${MAX_PEDIDO} marmitas, combine com a gente no WhatsApp`;
 const cabeMarm=m=>m?Math.max(0,Math.floor((MAX_PEDIDO-nMarm())/m)):Infinity;   // quantos itens de m marmitas ainda cabem no pedido
@@ -253,8 +258,10 @@ function abreAjuste(c,t,chave){aj={c,t,mods:leMods(chave?.split("|")[3]),chave:c
 function desenhaAjuste(){
   $("ajSub").textContent=aj.c.n;
   $("ajTam").replaceChildren(seletorTam(Object.fromEntries(TAM.map(t=>[t,precoCombo(aj.c,t,aj.mods)])),aj.t,t=>{aj.t=t;pintaPartes();barra()}));
-  pintaPartes();
+  $("ajSemLeg").checked=aj.mods.get("L")===null;pintaPartes();
 }
+$("ajLegG").textContent=`${LEGUMES} g em cada`;
+$("ajSemLeg").onchange=e=>{e.target.checked?aj.mods.set("L",null):aj.mods.delete("L");barra()};
 function pintaPartes(){
   const L=$("ajLista");L.innerHTML="";
   aj.c.partes.forEach((ps,a)=>{
@@ -305,7 +312,7 @@ PRONTA.forEach(p=>{
 });
 
 /* ---------- monte o seu ---------- */
-const m={tam:"M",carbo:null,prot:null,ext:new Set(),q:1};
+const m={tam:"M",carbo:null,prot:null,ext:new Set(),cxOn:false,cx:null,sl:false,q:1};   // cx: carbo extra escolhido · sl: sem legumes
 $("mTam").replaceWith(Object.assign(seletorTam(null,"M",t=>{m.tam=t;monte();reageTam()}),{id:"mTam"}));
 const semFoto=`<span class="sem-img" aria-hidden="true"><svg class="des"><use href="#d-marmita"/></svg></span>`;   // opção sem foto no painel
 function opcao(box,nome,valor,img,sub,aoEscolher){
@@ -320,8 +327,18 @@ PROTS.forEach((p,i)=>{const l=opcao($("mProt"),p[0],i,p[1],"",()=>{m.prot=p;mont
   const b=document.createElement("button");b.textContent=n;b.setAttribute("aria-pressed",!i);
   b.onclick=()=>{$("mFiltro").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));protSub.forEach(([,p,l])=>l.hidden=!!tipos&&!tipos.includes(p[2]))};
   $("mFiltro").appendChild(b)});
-$("h-ext").hidden=$("mExt").hidden=!EXTRAS.length;   // sem extras no painel, some a pergunta
-EXTRAS.forEach(e=>{const l=document.createElement("label");l.className="extra";l.innerHTML=`<input type="checkbox"><span>${e[0]}</span><small class="num">+ ${brl(e[1])}</small>`;l.querySelector("input").onchange=ev=>{ev.target.checked?m.ext.add(e):m.ext.delete(e);monte()};$("mExt").appendChild(l)});
+/* extras, carbo extra (um só, o cliente escolhe qual) e sem legumes */
+const extraBox=(nome,preco,aoMudar)=>{const l=document.createElement("label");l.className="extra";l.innerHTML=`<input type="checkbox"><span></span><small class="num">+ ${brl(preco)}</small>`;l.querySelector("span").textContent=nome;l.querySelector("input").onchange=aoMudar;$("mExt").appendChild(l);return l};
+EXTRAS.forEach(e=>extraBox(e[0],e[1],ev=>{ev.target.checked?m.ext.add(e):m.ext.delete(e);monte()}));
+const cxLabel=CARBO_EXTRA?extraBox(`Carbo extra (${GRAMAS.P} g)`,CARBO_EXTRA,ev=>{m.cxOn=ev.target.checked;if(!m.cxOn)m.cx=null;pintaCx();monte();if(m.cxOn)$("mCxBox").scrollIntoView({block:"nearest",behavior:"smooth"})}):null;
+if(cxLabel)cxLabel.querySelector("input").id="mCxOn";
+$("h-ext").hidden=$("mExt").hidden=!EXTRAS.length&&!CARBO_EXTRA;   // sem extras no painel, some a pergunta
+function pintaCx(){
+  $("mCxBox").hidden=!m.cxOn;$("e-cx").hidden=true;$("mCxBox").classList.remove("erro-box");
+  if(m.cxOn)fichas($("mCx"),"cx",CARBOS.map(c=>c[0]),m.cx?.[0],v=>{m.cx=CARBOS.find(c=>c[0]===v);$("e-cx").hidden=true;$("mCxBox").classList.remove("erro-box");monte()});
+}
+$("mLegG").textContent=`${LEGUMES} g inclusos`;
+$("mSemLeg").onchange=e=>{m.sl=e.target.checked;monte()};
 const passos=[...document.querySelectorAll("#mPassos .passo")];let passo=0,volta3=false,avT;
 const POSE_TAM={P:["apontando",.8],M:["joinha",.92],G:["forte",1.06]},POSE_PROT={frango:"joinha",carne:"forte",suino:"comendo",tilapia:"pulando",vegetal:"relaxado"};
 const reageTam=()=>pose($("mBol"),...POSE_TAM[m.tam]),reageProt=()=>pose($("mBol"),POSE_PROT[m.prot[2]]);
@@ -344,13 +361,13 @@ function etapas(){
   $("etapas").querySelectorAll("button").forEach((b,i)=>{b.classList.toggle("ok",ok[i]);i===passo?b.setAttribute("aria-current","step"):b.removeAttribute("aria-current");b.setAttribute("aria-label",nomes[i]+(ok[i]?", feito":""))});
   $("etapas").querySelector(".fio i").style.transform=`scaleX(${passo/3})`;
 }
-function unit(){return m.carbo&&m.prot?PRECOS[m.prot[2]][TAM.indexOf(m.tam)]+m.carbo[2]+[...m.ext].reduce((a,e)=>a+e[1],0):null}
+function unit(){return m.carbo&&m.prot?PRECOS[m.prot[2]][TAM.indexOf(m.tam)]+m.carbo[2]+[...m.ext].reduce((a,e)=>a+e[1],0)+(m.cxOn&&m.cx?CARBO_EXTRA:0):null}
 function monte(chegou){
   protSub.forEach(([s,p])=>s.textContent=brl(PRECOS[p[2]][TAM.indexOf(m.tam)]));
   const u=unit();etapas();
   $("mNome").textContent=u?`${m.carbo[0]} com ${m.prot[0].toLowerCase()}`:"Sua marmita";
   const k=u&&KCAL[`${m.tam}|${m.carbo[0]}|${m.prot[0]}`];
-  $("mKcal").textContent=(k?`Cerca de ${k} kcal, legumes inclusos`:`Tamanho ${m.tam}, legumes inclusos`)+(aConfirmar("monte",m.tam)?" · preço do G a confirmar":"");
+  $("mKcal").textContent=(m.sl?`Tamanho ${m.tam}, sem legumes`:k?`Cerca de ${k} kcal, legumes inclusos`:`Tamanho ${m.tam}, legumes inclusos`)+(aConfirmar("monte",m.tam)?" · preço do G a confirmar":"");
   rolar($("mValor"),u?brl(u*m.q):"—");
   [["fCarbo",m.carbo],["fProt",m.prot]].forEach(([id,x])=>{const e=$(id);e.style.backgroundImage=x?`url(${foto(x[1])})`:"";e.classList.toggle("tem",!!x);if(id===chegou){e.classList.remove("chega");void e.offsetWidth;e.classList.add("chega")}});
   rolar($("mQ"),m.q);$("mMenos").disabled=m.q<=1;
@@ -360,30 +377,36 @@ function monte(chegou){
 $("mMenos").onclick=()=>{if(m.q>1){m.q--;monte()}};
 $("mMais").onclick=()=>{if(m.q<QMAX){m.q++;monte()}};
 let ultimaM=null;
-const copiaM=()=>({tam:m.tam,carbo:m.carbo[0],prot:m.prot[0],ext:[...m.ext].map(e=>e[0])});
+/* a marmita montada viaja na chave do item: monte|tamanho|carbo|proteína|extras|carbo extra|s (sem legumes) */
+const copiaM=()=>({tam:m.tam,carbo:m.carbo[0],prot:m.prot[0],ext:[...m.ext].map(e=>e[0]),cx:m.cxOn&&m.cx?m.cx[0]:"",sl:m.sl});
+const chaveM=x=>`monte|${x.tam}|${x.carbo}|${x.prot}|${x.ext.join(",")}${x.cx||x.sl?`|${x.cx||""}|${x.sl?"s":""}`:""}`;
+const deChaveM=k=>{const [,tam,carbo,prot,e,cx,sl]=k.split("|");return {tam,carbo,prot,ext:e?e.split(","):[],cx:cx||"",sl:sl==="s"}};
 function marca(){   // deixa as opções na tela iguais ao que está em m
   $("mTam").querySelector(`[value="${m.tam}"]`).checked=true;$("mTam").style.setProperty("--i",TAM.indexOf(m.tam));
   document.querySelectorAll("#mCarbo input").forEach((i,n)=>i.checked=CARBOS[n]===m.carbo);document.querySelectorAll("#mProt input").forEach((i,n)=>i.checked=PROTS[n]===m.prot);
-  document.querySelectorAll("#mExt input").forEach((i,n)=>i.checked=m.ext.has(EXTRAS[n]));$("mFiltro").firstElementChild.click();
+  document.querySelectorAll("#mExt input:not(#mCxOn)").forEach((i,n)=>i.checked=m.ext.has(EXTRAS[n]));if(cxLabel)$("mCxOn").checked=m.cxOn;pintaCx();
+  $("mSemLeg").checked=m.sl;$("mFiltro").firstElementChild.click();
 }
 function carrega(x){
-  const ca=CARBOS.find(c=>c[0]===x.carbo),pr=PROTS.find(p=>p[0]===x.prot);
-  if(!ca||!pr||!TAM.includes(x.tam)){aviso("Esta marmita saiu do cardápio",null,"alerta");return}
-  Object.assign(m,{tam:x.tam,carbo:ca,prot:pr,q:1,ext:new Set(EXTRAS.filter(e=>x.ext.includes(e[0])))});marca();monte();fechaFav();
+  const ca=CARBOS.find(c=>c[0]===x.carbo),pr=PROTS.find(p=>p[0]===x.prot),cx=x.cx?CARBOS.find(c=>c[0]===x.cx):null;
+  if(!ca||!pr||!TAM.includes(x.tam)||(x.cx&&(!cx||!CARBO_EXTRA))){aviso("Esta marmita saiu do cardápio",null,"alerta");return}
+  Object.assign(m,{tam:x.tam,carbo:ca,prot:pr,q:1,ext:new Set(EXTRAS.filter(e=>x.ext.includes(e[0]))),cxOn:!!cx,cx,sl:!!x.sl});marca();monte();
   $("mBol").style.setProperty("--s",POSE_TAM[m.tam][1]);vaiPasso(3);reageProt();
 }
-function zera(){Object.assign(m,{carbo:null,prot:null,ext:new Set(),q:1});volta3=false;marca();monte();fechaFav();vaiPasso(0);reageTam()}
-function repete(chave){const [,tam,carbo,prot,e]=chave.split("|");ir("padroes");abaAtiva($("ab-monte"));carrega({tam,carbo,prot,ext:e?e.split(","):[]})}
+function zera(){Object.assign(m,{carbo:null,prot:null,ext:new Set(),cxOn:false,cx:null,sl:false,q:1});volta3=false;marca();monte();vaiPasso(0);reageTam()}
 $("mAdd").onclick=()=>{
   const u=unit();if(!u){vaiPasso(3);return}
-  const ext=[...m.ext].map(e=>e[0]);ultimaM=copiaM();
-  if(!poe({chave:`monte|${m.tam}|${m.carbo[0]}|${m.prot[0]}|${ext.join(",")}`,tipo:"monte",nome:`${m.carbo[0]} com ${m.prot[0].toLowerCase()}`,det:[`Tamanho ${m.tam}`,"legumes",...ext.map(x=>x.toLowerCase())].join(", "),un:u,q:m.q,marmitas:1,img:m.prot[1]||null},true))return;
+  if(m.cxOn&&!m.cx){$("e-cx").hidden=false;$("mCxBox").classList.add("erro-box");$("mCxBox").scrollIntoView({block:"center",behavior:"smooth"});aviso("Escolha o carbo extra",null,"alerta");return}
+  const x=copiaM();ultimaM=x;
+  const det=[`Tamanho ${m.tam}`,m.sl?"sem legumes":"legumes",...x.ext.map(e=>e.toLowerCase()),x.cx&&"carbo extra: "+x.cx.toLowerCase()].filter(Boolean).join(", ");
+  if(!poe({chave:chaveM(x),tipo:"monte",nome:`${m.carbo[0]} com ${m.prot[0].toLowerCase()}`,det,un:u,q:m.q,marmitas:1,img:m.prot[1]||null},true))return;
   $("mPassos").hidden=true;$("mFeito").hidden=false;pose($("mFeito").querySelector("img"),"comemorando");window.scrollTo({top:0});$("mFeito").querySelector("h2").focus({preventScroll:true});
 };
 $("mRepete").onclick=()=>carrega(ultimaM);$("mOutra").onclick=zera;
-/* favoritas: só neste celular */
+/* favoritas: só neste celular. Salva pela sacola; aparecem no Monte a sua para montar de novo */
 let favs=(Array.isArray(guarda.get("favs"))?guarda.get("favs"):[]).filter(f=>f&&typeof f.nome==="string"&&Array.isArray(f.ext));
 const salvaFavs=()=>{guarda.set("favs",favs);pintaFavs()};
+const ehFav=chave=>favs.some(f=>chaveM(f)===chave);
 function pintaFavs(){
   const U=$("favs").querySelector("ul");U.innerHTML="";$("favs").hidden=!favs.length;
   favs.forEach((f,i)=>{const pr=PROTS.find(p=>p[0]===f.prot),l=document.createElement("li"),a=document.createElement("button"),x=document.createElement("button");
@@ -393,10 +416,14 @@ function pintaFavs(){
     x.onclick=()=>{const t=favs.splice(i,1)[0];salvaFavs();aviso("Favorita apagada",()=>{favs.splice(i,0,t);salvaFavs()})};
     l.append(a,x);U.append(l)});
 }
-function fechaFav(){$("favForm").hidden=true;$("favAbre").hidden=false;$("favAbre").setAttribute("aria-expanded",false);$("favNome").value=""}
-$("favAbre").onclick=()=>{$("favForm").hidden=false;$("favAbre").hidden=true;$("favNome").focus()};
-$("favForm").onsubmit=e=>{e.preventDefault();const n=$("favNome").value.trim();if(!n){$("favNome").focus();return}
-  favs=[{nome:n,...copiaM()},...favs.filter(f=>f.nome.toLowerCase()!==n.toLowerCase())].slice(0,12);salvaFavs();fechaFav();aviso("Salva nas favoritas")};
+function favorita(it,box){   // formulário dentro do item da sacola: dá um nome e guarda
+  if(box.querySelector(".fav-form")){box.querySelector(".fav-form input").focus();return}
+  const fm=document.createElement("form");fm.className="fav-form";
+  fm.innerHTML=`<label class="sr" for="fav-${box.dataset.i}">Nome da favorita</label><input class="ent" id="fav-${box.dataset.i}" maxlength="24" enterkeyhint="done" placeholder="Ex.: Meu almoço…"><button class="bt" type="submit">Salvar</button>`;
+  fm.onsubmit=e=>{e.preventDefault();const n=fm.querySelector("input").value.trim();if(!n){fm.querySelector("input").focus();return}
+    favs=[{nome:n,...deChaveM(it.chave)},...favs.filter(f=>f.nome.toLowerCase()!==n.toLowerCase()&&chaveM(f)!==it.chave)].slice(0,12);salvaFavs();desenhaSacola();aviso("Salva nas favoritas")};
+  box.append(fm);fm.querySelector("input").focus();
+}
 pintaFavs();monte();vaiPasso(0,false);
 
 /* ---------- personalizadas ---------- */
@@ -428,7 +455,23 @@ let hora=HORARIOS.includes(ent0.hora)?ent0.hora:HORARIOS[0];
 /* modo "um": tudo num dia (dataSel). modo "varios": a pessoa escolhe os dias (dias) e o que vai em cada um (reparte[dia][chave] = quantos) */
 const MODOS=["Num dia só","Em dias diferentes"];
 let modo=ent0.modo==="varios"?"varios":"um",dias=[],reparte=ent0.reparte&&typeof ent0.reparte==="object"?ent0.reparte:{};
-const salvaEnt=()=>guarda.set("entrega",{hora,modo,data:dataSel.getTime(),dias:dias.map(d=>+d),reparte});
+let retira=RETIRADA&&ent0.tipo==="retirada";   // retirada no local: sem taxa e sem endereço
+const salvaEnt=()=>guarda.set("entrega",{hora,modo,tipo:retira?"retirada":"entrega",data:dataSel.getTime(),dias:dias.map(d=>+d),reparte});
+const TIPOS_ENT=["Entrega","Retirada no local"];
+if(RETIRADA)fichas($("tipoEnt"),"tipoEnt",TIPOS_ENT,TIPOS_ENT[retira?1:0],v=>{retira=v===TIPOS_ENT[1];salvaEnt();desenhaSacola();barra()});
+function pintaTipo(){
+  $("tipoBox").hidden=!RETIRADA;$("h-receber").textContent=RETIRADA?"Entrega ou retirada":"Entrega";
+  $("retInfo").hidden=!retira;$("retInfo").textContent=`Sem taxa. Retire em: ${END_RETIRADA||"endereço combinado pelo WhatsApp"}.`;
+  $("blocoEnd").hidden=retira;$("blocoHoje").querySelector("p").innerHTML=`<strong>${retira?"Retirada":"Entrega"} hoje.</strong> Combinamos o horário pelo WhatsApp.`;
+}
+/* taxa de cada entrega pela cidade do endereço; cidade fora da lista paga a taxa de Maringá e região */
+const normal=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+function taxa(){
+  if(retira||!sacola.length)return {v:0,un:0,n:0,lugar:""};
+  const cid=$("cidade").value.replace(/[<>&"]/g,"").trim(),t=TAXAS.find(([c])=>normal(c)===normal(cid)),un=t?t[1]:TAXA,n=soPronta()?1:diasEntrega().length;
+  return {v:centavos(un*n),un,n,lugar:t?t[0]:cid||"Maringá e região"};
+}
+const linhaTaxa=tx=>retira?["Retirada no local","sem taxa"]:[`Taxa de entrega (${tx.lugar}${tx.n>1?`, ${tx.n} entregas`:""})`,tx.v?brl(tx.v):"grátis"];
 fichas($("hora"),"hora",HORARIOS,hora,v=>{hora=v;salvaEnt()});
 ["cupom","obs"].forEach(id=>{$(id).value=guarda.get(id)||"";$(id).addEventListener("input",()=>guarda.set(id,$(id).value))});
 fichas($("modo"),"modo",MODOS,MODOS[modo==="um"?0:1],v=>{modo=v===MODOS[0]?"um":"varios";if(modo==="varios"&&!dias.length){dias=[new Date(dataSel)];redistribui()}salvaEnt();desenhaEntrega()});
@@ -448,7 +491,7 @@ async function buscaCep(cep){
     const r=await fetch(`https://viacep.com.br/ws/${cep}/json/`,{signal:AbortSignal.timeout(8000)});
     const d=await r.json();if(id!==cepBusca)return;
     if(!r.ok||d.erro){cepMsg("Não achamos esse CEP. Confira ou preencha o endereço abaixo.");return}
-    [["rua",d.logradouro],["bairro",d.bairro],["cidade",d.localidade]].forEach(([k,v])=>{if(v){$(k).value=v;guarda.set(k,v);$(k).removeAttribute("aria-invalid");$("e-"+k).hidden=true}});
+    [["rua",d.logradouro],["bairro",d.bairro],["cidade",d.localidade]].forEach(([k,v])=>{if(v){$(k).value=v;guarda.set(k,v);$(k).removeAttribute("aria-invalid");$("e-"+k).hidden=true}});contasSacola();barra();
     cepMsg(d.logradouro?"Endereço encontrado. Confira e coloque o número.":"Achamos a cidade. Escreva a rua e o bairro.");
     const proximo=!d.logradouro?$("rua"):!$("num").value.trim()?$("num"):null;if(proximo)proximo.focus();
   }catch(e){if(id===cepBusca)cepMsg("Não deu para buscar o CEP agora. Preencha o endereço abaixo.")}
@@ -510,7 +553,7 @@ function marcaDia(t){
 }
 function desenhaEntrega(){
   const ms=document.querySelectorAll("#modo input");ms[0].checked=modo==="um";ms[1].checked=modo==="varios";ms[1].parentElement.hidden=nItens()<2;
-  desenhaCal();mostraDatas();desenhaReparte();
+  desenhaCal();mostraDatas();desenhaReparte();if(sacola.length){contasSacola();barra()}   // a taxa muda com o número de entregas
 }
 function desenhaCal(){
   const C=$("cal"),ini=new Date(mesVis),fim=new Date(mesVis.getFullYear(),mesVis.getMonth()+1,0),varios=modo==="varios";
@@ -573,10 +616,11 @@ function entregaOk(){
   return false;
 }
 function linhaEntrega(){
-  if(soPronta())return "Entrega: hoje (pronta entrega)";
+  const E=retira?"Retirada":"Entrega";
+  if(soPronta())return `${E}: hoje (pronta entrega)`;
   const ds=diasEntrega();
-  if(ds.length===1)return `Entrega: ${fmtLongo.format(ds[0])}, ${hora}`;
-  return [`Entregas (${hora}):`,...ds.map(d=>`• ${fmtLongo.format(d)}: ${sacola.filter(i=>noDia(d,i.chave)).map(i=>`${noDia(d,i.chave)}× ${i.nome} (${i.det.split(",")[0]})`).join("; ")}`)].join("\n");
+  if(ds.length===1)return `${E}: ${fmtLongo.format(ds[0])}, ${hora}`;
+  return [`${E}s (${hora}):`,...ds.map(d=>`• ${fmtLongo.format(d)}: ${sacola.filter(i=>noDia(d,i.chave)).map(i=>`${noDia(d,i.chave)}× ${i.nome} (${i.det.split(",")[0]})`).join("; ")}`)].join("\n");
 }
 
 const giraItem=(i,d)=>{const it=sacola[i],L=$("itens").children[i];rolar(L.querySelector("output"),it.q,String(it.q-d));rolar(L.querySelector(".vl"),brl(it.un*it.q),brl(it.un*(it.q-d)))};
@@ -589,8 +633,8 @@ function desenhaSacola(){
   const I=$("itens");I.innerHTML="";
   sacola.forEach((it,idx)=>{
     const d=document.createElement("div");d.className="it";
-    d.innerHTML=`${it.img?`<img class="mini" src="${foto(it.img)}" width="56" height="56" alt="">`:`<span class="mini sem" aria-hidden="true">${it.tipo==="pronta"?ic(it.marmitas===0?"doce":"raio"):`<b>${it.chave.split("|")[2]}</b>`}</span>`}<span class="nm">${it.nome}</span><span class="vl num">${brl(it.un*it.q)}</span><span class="dt">${it.det}${aConfirmar(it.tipo,tamanhoDe(it))?` <small class="aviso-preco">preço a confirmar</small>`:""}</span>${mudancas(it.chave).length?`<ul class="muda">${mudancas(it.chave).map(x=>`<li>${x}</li>`).join("")}</ul>`:""}<div class="acoes"><div class="qtd"><button aria-label="Diminuir ${it.nome}" ${it.q<=1?"disabled":""}>${ic("menos")}</button><output class="num">${it.q}</output><button aria-label="Aumentar ${it.nome}">${ic("mais")}</button></div>${it.tipo==="monte"?`<button class="remover rep">Repetir</button>`:it.tipo==="combo"?`<button class="remover rep">Mudar</button>`:""}<button class="remover tirar">Remover</button></div>`;
-    const rep=d.querySelector(".rep");if(rep)rep.onclick=()=>{if(it.tipo==="monte")return repete(it.chave);const [,n,t]=it.chave.split("|");abreAjuste(COMBOS.find(c=>c.n===n),t,it.chave)};
+    d.innerHTML=`${it.img?`<img class="mini" src="${foto(it.img)}" width="56" height="56" alt="">`:`<span class="mini sem" aria-hidden="true">${it.tipo==="pronta"?ic(it.marmitas===0?"doce":"raio"):`<b>${it.chave.split("|")[2]}</b>`}</span>`}<span class="nm">${it.nome}</span><span class="vl num">${brl(it.un*it.q)}</span><span class="dt">${it.det}${aConfirmar(it.tipo,tamanhoDe(it))?` <small class="aviso-preco">preço a confirmar</small>`:""}</span>${mudancas(it.chave).length?`<ul class="muda">${mudancas(it.chave).map(x=>`<li>${x}</li>`).join("")}</ul>`:""}<div class="acoes"><div class="qtd"><button aria-label="Diminuir ${it.nome}" ${it.q<=1?"disabled":""}>${ic("menos")}</button><output class="num">${it.q}</output><button aria-label="Aumentar ${it.nome}">${ic("mais")}</button></div>${it.tipo==="monte"?(ehFav(it.chave)?`<span class="remover fav-ok">${ic("ok")}Favorita</span>`:`<button class="remover rep fav">Favoritar</button>`):it.tipo==="combo"?`<button class="remover rep">Mudar</button>`:""}<button class="remover tirar">Remover</button></div>`;
+    d.dataset.i=idx;const rep=d.querySelector(".rep");if(rep)rep.onclick=()=>{if(it.tipo==="monte")return favorita(it,d);const [,n,t]=it.chave.split("|");abreAjuste(COMBOS.find(c=>c.n===n),t,it.chave)};
     const [menos,mais]=d.querySelectorAll(".qtd button");
     menos.onclick=()=>{if(it.q>1){it.q--;salvaSacola();desenhaSacola();barra();foca(idx,0);giraItem(idx,-1)}};
     const noTeto=it.q>=QMAX||cabeMarm(it.marmitas)<1;mais.setAttribute("aria-disabled",noTeto);mais.classList.toggle("teto",noTeto);
@@ -601,7 +645,7 @@ function desenhaSacola(){
   const c=contas(),prox=[...DESC_QTD].reverse().find(([n])=>c.n<n),falta=prox&&prox[0]-c.n;
   $("prog").innerHTML=des("desc")+`<p>${prox?`Falta${falta>1?"m":""} <b class="num">${falta}</b> para ganhar ${pct(prox[1])}`:`Você tem o desconto máximo de ${pct(DESC_QTD[0]?.[1]||0)}`}</p>`;
   $("prog").hidden=c.n===0||!DESC_QTD.length;
-  const sp=soPronta();$("blocoEntrega").hidden=sp;$("blocoHoje").hidden=!sp;$("avisoMisto").hidden=sp||!sacola.some(i=>i.tipo==="pronta");
+  pintaTipo();const sp=soPronta();$("blocoEntrega").hidden=sp;$("blocoHoje").hidden=!sp;$("avisoMisto").hidden=sp||!sacola.some(i=>i.tipo==="pronta");
   if(nItens()<2)modo="um";
   if(dias.length>maxDias()){dias=dias.slice(0,maxDias());redistribui()}
   acerta();distribui();salvaEnt();
@@ -609,7 +653,7 @@ function desenhaSacola(){
 }
 function contasSacola(){
   const c=contas();
-  $("contas").innerHTML=`<div><span>Subtotal</span><span>${brl(c.sub)}</span></div>${c.dq?`<div class="dsc"><span>Desconto de ${pct(c.faixa[1])} (${c.n} marmitas)</span><span>−&nbsp;${brl(c.dq)}</span></div>`:""}${c.dp?`<div class="dsc"><span>Pix, ${pctPix} a menos</span><span>−&nbsp;${brl(c.dp)}</span></div>`:""}<div class="ent-taxa"><span>Taxa de entrega</span><span>combinada no WhatsApp</span></div><div class="tot"><span>Total</span><span><span class="sr">${brl(c.total)}</span><span aria-hidden="true" id="totV" style="display:inline-block"></span></span></div>`;
+  $("contas").innerHTML=`<div><span>Subtotal</span><span>${brl(c.sub)}</span></div>${c.dq?`<div class="dsc"><span>Desconto de ${pct(c.faixa[1])} (${c.n} marmitas)</span><span>−&nbsp;${brl(c.dq)}</span></div>`:""}${c.dp?`<div class="dsc"><span>Pix, ${pctPix} a menos</span><span>−&nbsp;${brl(c.dp)}</span></div>`:""}<div class="ent-taxa"><span>${linhaTaxa(c.tx)[0]}</span><span>${linhaTaxa(c.tx)[1]}</span></div><div class="tot"><span>Total</span><span><span class="sr">${brl(c.total)}</span><span aria-hidden="true" id="totV" style="display:inline-block"></span></span></div>`;
   const tv=$("totV");tv._v=contasSacola.v;contar(tv,c.total);contasSacola.v=c.total;$("apaga").hidden=!temDados();
   const falta=PEDIDO_MINIMO?centavos(PEDIDO_MINIMO-c.sub):0;$("avMin").hidden=!(falta>0&&c.sub>0);
   if(falta>0)$("avMin").textContent=`O pedido mínimo é de ${brl(PEDIDO_MINIMO)}. Faltam ${brl(falta)}.`;
@@ -640,17 +684,18 @@ const VALIDA=["nome","cep","rua","num","bairro","cidade"];  // complemento é op
 const vale=id=>{const v=$(id).value.trim();return id==="cep"?(!v||soNum(v).length===8):id==="num"?(/\d/.test(v)||/^s\/?n\.?$/i.test(v)):v.length>1};   // número precisa ter algum dígito, ou ser s/n
 function valida(){
   let primeiro=null;
-  VALIDA.forEach(id=>{const v=vale(id);$(id).setAttribute("aria-invalid",!v);$("e-"+id).hidden=v;if(!v&&!primeiro)primeiro=$(id)});
+  (retira?["nome"]:VALIDA).forEach(id=>{const v=vale(id);$(id).setAttribute("aria-invalid",!v);$("e-"+id).hidden=v;if(!v&&!primeiro)primeiro=$(id)});
   if(primeiro){primeiro.focus();primeiro.scrollIntoView({block:"center",behavior:"smooth"})}
   return !primeiro;
 }
 VALIDA.forEach(id=>$(id).addEventListener("blur",()=>{if($(id).getAttribute("aria-invalid")==="true"){const v=vale(id);$(id).setAttribute("aria-invalid",!v);$("e-"+id).hidden=v}}));
+$("cidade").addEventListener("input",()=>{contasSacola();barra()});   // Sarandi e outras cidades têm taxa própria
 DADOS.forEach(id=>$(id).addEventListener("input",()=>{guarda.set(id,$(id).value.trim());if(VALIDA.includes(id)&&vale(id)){$(id).removeAttribute("aria-invalid");$("e-"+id).hidden=true}}));
 function mensagem(){
   const c=contas(),sp=soPronta();
-  return ["Olá! Quero fazer um pedido:",...sacola.flatMap(i=>[`• ${i.q}× ${i.nome} (${i.det}): ${brl(i.un*i.q)}`,...mudancas(i.chave).map(x=>"   - "+x)]),"",`Subtotal: ${brl(c.sub)}`,c.dq&&`Desconto de ${pct(c.faixa[1])}: −${brl(c.dq)}`,c.dp&&`Pix, ${pctPix} a menos: −${brl(c.dp)}`,`Total: ${brl(c.total)} + taxa de entrega`,`Pagamento: ${pag}`,$("cupom").value.trim()&&`Cupom: ${$("cupom").value.trim()}`,
+  return ["Olá! Quero fazer um pedido:",...sacola.flatMap(i=>[`• ${i.q}× ${i.nome} (${i.det}): ${brl(i.un*i.q)}`,...mudancas(i.chave).map(x=>"   - "+x)]),"",`Subtotal: ${brl(c.sub)}`,c.dq&&`Desconto de ${pct(c.faixa[1])}: −${brl(c.dq)}`,c.dp&&`Pix, ${pctPix} a menos: −${brl(c.dp)}`,linhaTaxa(c.tx).join(": "),`Total: ${brl(c.total)}`,`Pagamento: ${pag}`,$("cupom").value.trim()&&`Cupom: ${$("cupom").value.trim()}`,
     linhaEntrega(),
-    `Nome: ${$("nome").value.trim()}`,`Endereço: ${endereco()}`,$("obs").value.trim()&&`Alergia ou observação: ${$("obs").value.trim()}`].filter(Boolean).join("\n");
+    `Nome: ${$("nome").value.trim()}`,retira?`Retirada em: ${END_RETIRADA||"combinar pelo WhatsApp"}`:`Endereço: ${endereco()}`,$("obs").value.trim()&&`Alergia ou observação: ${$("obs").value.trim()}`].filter(Boolean).join("\n");
 }
 let conferido=[];
 function abreConf(){
@@ -661,8 +706,8 @@ function abreConf(){
   if(!entregaOk()||!valida())return;
   const c=contas(),sp=soPronta(),ds=diasEntrega();
   $("t-conf").textContent="Confira seu pedido";$("confLead").textContent="O pedido abre pronto no WhatsApp. É só enviar.";$("confVolta").textContent="Voltar e ajustar";$("confVolta").onclick=()=>$("conf").close();
-  $("confChega").textContent=sp?"Seu pedido chega hoje. Combinamos o horário pelo WhatsApp.":ds.length>1?"Cada entrega chega no dia marcado, no horário escolhido.":"As marmitas chegam no dia e horário marcados.";
-  const linhas=[["Itens",composicao()],["Total",brl(c.total)],["Pagamento",pag],["Entrega",sp?"Hoje":ds.length===1?`${fmtCurto.format(ds[0])}, ${hora}`:`${ds.length} dias (${ds.map(d=>fmtCurto.format(d)).join(", ")}), ${hora}`],["Endereço",endereco()]];
+  $("confChega").textContent=retira?(sp?"Retire hoje. Combinamos o horário pelo WhatsApp.":"Retire no dia e horário marcados."):sp?"Seu pedido chega hoje. Combinamos o horário pelo WhatsApp.":ds.length>1?"Cada entrega chega no dia marcado, no horário escolhido.":"As marmitas chegam no dia e horário marcados.";
+  const linhas=[["Itens",composicao()],["Total",brl(c.total)],["Pagamento",pag],[retira?"Retirada":"Entrega",sp?"Hoje":ds.length===1?`${fmtCurto.format(ds[0])}, ${hora}`:`${ds.length} dias (${ds.map(d=>fmtCurto.format(d)).join(", ")}), ${hora}`],retira?["Retirar em",END_RETIRADA||"Combinamos pelo WhatsApp"]:["Endereço",endereco()]];
   const dl=$("confDl");dl.innerHTML="";linhas.forEach(([a,b])=>{const t=document.createElement("dt");t.textContent=a;const d=document.createElement("dd");d.textContent=b;d.className="num";if(a==="Total"){t.className="tt";d.className="num tt"}dl.append(t,d)});conferido=linhas;
   $("confHoje").hidden=false;$("confHoje").textContent=fmtCurto.format(agoraLoja());$("confZap").href=zap(mensagem());$("conf").showModal();
 }
@@ -729,7 +774,7 @@ function barra(){
   pintaDeNovo();
   $("nSacola").hidden=!n;$("nSacola").textContent=n>99?"99+":n;$("abreSacola").setAttribute("aria-label",n?`Sacola, ${n} ${n===1?"item":"itens"}`:"Sacola, vazia");
   const naAj=tela==="ajustar"&&!!aj;
-  if(barra.em!==naAj)$("bTotal")._v=null;barra.em=naAj;contar($("bTotal"),naAj?precoCombo(aj.c,aj.t,aj.mods):c.total);
+  if(barra.em!==naAj)$("bTotal")._v=null;barra.em=naAj;contar($("bTotal"),naAj?precoCombo(aj.c,aj.t,aj.mods):tela==="sacola"?c.total:c.itens);   // a taxa só entra na conta na sacola, onde aparece a cidade
   $("tres").hidden=ultimo.length>0;
   const rq=resumoQtd();$("bInfo").textContent=n?`${rq}${(c.dq||c.dp)&&!rq.includes("+")?", com desconto":""}`:"Sua sacola está vazia";   // com marmitas e outros itens, o texto já é longo
   const naSacola=tela==="sacola";

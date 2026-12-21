@@ -316,6 +316,7 @@ const MONTE={carbos:{novo:"Novo carboidrato",nome:"carboidrato",foto:true},prots
 const ocultoM=(k,x)=>x[k==="extras"?2:3]===true;
 const detalheM=(k,x)=>k==="carbos"?(x[2]?"+ "+brl(x[2]):"Incluso"):k==="prots"?(TIPOS[x[2]]||x[2]):"+ "+brl(x[1]);
 function desenhaMonte(){
+  numero("mCxPreco",()=>D.monte.carboExtra||0,v=>D.monte.carboExtra=v,0,999);
   const M=D.monte;
   $("mPrecos").replaceChildren(el("div",{className:"mlinha mcab"},el("span"),...["P","M","G"].map(t=>el("span",{textContent:t}))),
     ...Object.keys(TIPOS).filter(t=>Array.isArray(M.precos[t])).map(t=>el("div",{className:"mlinha"},el("b",{textContent:TIPOS[t]}),...["P","M","G"].map((tm,i)=>{
@@ -358,8 +359,8 @@ $("emArquivo").onchange=async()=>{const u=await reduzFoto($("emArquivo"));if(u){
 $("emSemFoto").onclick=()=>{emImg=null;pintaFotoM()};
 $("emSalva").onclick=async()=>{
   const k=emK,l=D.monte[k],nome=nomeMonte($("emNome").value),cfg=MONTE[k];
-  const repetido=l.some((x,i)=>i!==emIdx&&x[0].toLowerCase()===nome.toLowerCase());
-  $("emNome").setAttribute("aria-invalid",!nome||repetido);$("emNomeErro").hidden=!!nome&&!repetido;$("emNomeErro").textContent=!nome?"Coloque o nome.":"Já existe um com esse nome.";
+  const repetido=l.some((x,i)=>i!==emIdx&&x[0].toLowerCase()===nome.toLowerCase())||(k==="extras"&&/^carbo extra/i.test(nome));
+  $("emNome").setAttribute("aria-invalid",!nome||repetido);$("emNomeErro").hidden=!!nome&&!repetido;$("emNomeErro").textContent=!nome?"Coloque o nome.":k==="extras"&&/^carbo extra/i.test(nome)?"O carbo extra tem campo próprio, no alto desta tela.":"Já existe um com esse nome.";
   let preco=0;
   if(k!=="prots"){const t=$("emPreco").value.trim();preco=t===""&&k==="carbos"?0:num(t);const ruim=!(preco>=0&&preco<1000);$("emPreco").setAttribute("aria-invalid",ruim);$("emPrecoErro").hidden=!ruim;if(ruim&&nome&&!repetido){$("emPreco").focus();return}}
   if(!nome||repetido){$("emNome").focus();return}
@@ -402,6 +403,18 @@ function desenhaEntrega(){
   $("enHoraAdd").onclick=()=>{const v=$("enHora").value.replace(/[<>"]/g,"").trim().replace(/\s+/g," ");if(!v){aviso("Escreva o horário",true);return}if(e.horarios.some(h=>h.toLowerCase()===v.toLowerCase())){aviso("Esse horário já está na lista",true);return}e.horarios.push(v);$("enHora").value="";grava();pintaHoras()};
   numero("enMaxDias",()=>e.maxDias,v=>e.maxDias=v,1,7);
   numero("enJanela",()=>e.janela,v=>e.janela=v,7,120);
+  numero("enTaxa",()=>e.taxa,v=>e.taxa=v,0,500);
+  const cidade=s=>s.replace(/[<>"|]/g,"").trim().replace(/\s+/g," ").slice(0,40);
+  const pintaTaxas=()=>$("enTaxas").replaceChildren(...e.taxas.map(([c,v],i)=>{const x=el("button",{type:"button",innerHTML:ic("x"),onclick:()=>{e.taxas.splice(i,1);grava();pintaTaxas()}});x.setAttribute("aria-label",`Tirar ${c}`);return el("li",{},`${c}: ${brl(v)}`,x)}));
+  pintaTaxas();
+  $("enCidAdd").onclick=()=>{const c=cidade($("enCid").value),v=num($("enCidTaxa").value);
+    if(!c){aviso("Escreva a cidade",true);$("enCid").focus();return}
+    if(!(v>=0&&v<=500)){aviso("Coloque a taxa, de 0 a 500",true);$("enCidTaxa").focus();return}
+    const i=e.taxas.findIndex(([x])=>x.toLowerCase()===c.toLowerCase());if(i>=0)e.taxas[i]=[e.taxas[i][0],v];else e.taxas.push([c,v]);
+    $("enCid").value=$("enCidTaxa").value="";grava(i>=0?`Taxa de ${c} trocada`:`${c} adicionada`);pintaTaxas()};
+  $("enRet").checked=e.retirada!==false;mostra("enRetEndL",$("enRet").checked);mostra("enRetNota",$("enRet").checked);
+  $("enRet").onchange=()=>{e.retirada=$("enRet").checked;mostra("enRetEndL",e.retirada);mostra("enRetNota",e.retirada);grava()};
+  $("enRetEnd").value=e.endRetirada||"";$("enRetEnd").onchange=()=>{e.endRetirada=$("enRetEnd").value.replace(/[<>]/g,"").trim().slice(0,200);$("enRetEnd").value=e.endRetirada;grava()};
 }
 function numero(id,le,poe,min,max,fator=1){   // campo numérico que salva ao sair, dentro dos limites
   const x=$(id);x.value=le()!=null?fmtNum(le()*fator):"";

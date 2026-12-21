@@ -56,7 +56,8 @@ function confereMonte(p, s){
   const fim=x=>x===true?[true]:[], preco=v=>typeof v==="number"&&v>=0&&v<1000;
   r.carbos=lista(s.carbos,c=>preco(c[2])?[nomeMonte(c[0]),fotoMonte(c[1]),c[2],...fim(c[3])]:null)||r.carbos;
   r.prots=lista(s.prots,c=>typeof c[2]==="string"&&Object.hasOwn(p.precos,c[2])?[nomeMonte(c[0]),fotoMonte(c[1]),c[2],...fim(c[3])]:null)||r.prots;
-  r.extras=lista(s.extras,c=>preco(c[1])?[nomeMonte(c[0]),c[1],...fim(c[2])]:null,true)||r.extras;
+  r.extras=lista(s.extras,c=>preco(c[1])&&!/^carbo extra/i.test(c[0])?[nomeMonte(c[0]),c[1],...fim(c[2])]:null,true)||r.extras;
+  if(preco(s.carboExtra))r.carboExtra=s.carboExtra;   // o carbo extra virou campo próprio: o extra antigo com esse nome sai da lista
   if(tipoDe(s.kcal)==="object")r.kcal=Object.fromEntries(Object.entries(s.kcal).filter(([,v])=>typeof v==="number"||typeof v==="string"));
   return r;
 }
@@ -77,6 +78,10 @@ function juntaLoja(padrao, salvo){
   if(!r.pagamento.formas.length)r.pagamento.formas=[...padrao.pagamento.formas];
   if(!r.entrega.dias.length)r.entrega.dias=[...padrao.entrega.dias];   // sem dia nenhum, o site ficaria sem data de entrega
   if(!r.status.dias.length)r.status.dias=[...padrao.status.dias];
+  const en=r.entrega,vale=v=>typeof v==="number"&&v>=0&&v<=500,cid=s=>s.replace(/[<>"|]/g,"").trim().replace(/\s+/g," ").slice(0,40);
+  if(!vale(en.taxa))en.taxa=padrao.entrega.taxa;
+  {const vistas=new Set();en.taxas=en.taxas.map(([c,v])=>[cid(c),v]).filter(([c,v])=>c&&vale(v)&&!vistas.has(c.toLowerCase())&&vistas.add(c.toLowerCase()))}
+  en.endRetirada=semTags(en.endRetirada).trim().slice(0,200);
   return r;
 }
 function lojaSalva(){try{return JSON.parse(localStorage.getItem(LOJA_CHAVE))}catch(e){return null}}

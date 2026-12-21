@@ -29,7 +29,8 @@ npx serve
    - Combos: 4, com 5 marmitas cada, em P, M e G. Cada tamanho leva o mesmo peso de carbo e de proteína (P 100 g, M 150 g, G 200 g) e sempre 80 g de legumes; o card e a tela Personalizar mostram esses gramas.
    - Pratos fechados: omelete, fricassê e 2 escondidinhos.
    - Personalizar combo: tirar ou trocar itens, em uma marmita ou nas cinco.
-   - Monte o seu: um passo por vez (tamanho, carboidrato, proteína e extras), com repetir e favoritas.
+   - Monte o seu: um passo por vez (tamanho, carboidrato, proteína e extras), com carbo extra (um, o cliente escolhe qual), opção sem legumes e favoritas (salvas pela sacola).
+   - Taxa de entrega por cidade, cobrada em cada entrega (padrão: R$ 10 Maringá e região, R$ 15 Sarandi), e retirada no local sem taxa. Valores e endereço de retirada no painel.
 3. **Personalizadas:** para quem já tem dieta do nutri ou personal. Poucas perguntas e mensagem pronta. Não mostra preço: o orçamento é feito no WhatsApp, onde a pessoa anexa a dieta.
 4. **Pronta entrega:** marmitas congeladas e brownie, com entrega no mesmo dia. Com a loja fechada, a lista fica parada e não dá para pôr na sacola.
 5. **Sacola:** itens, entrega, pagamento, cupom, alergias, conferência e envio.
@@ -78,7 +79,7 @@ Painel do dono (com login e banco): abrir e fechar a loja, na mão ou pelo horá
 - Fontes da marca e cerca de 10 dietas de exemplo em PDF.
 - Confirmar: pronta entrega junto com encomenda vai na data escolhida (ou no dia em que a pessoa colocar, quando divide)?
 
-- Aprovar: pronta entrega no mesmo dia, troca de itens no combo e retirada no local.
+- Aprovar: pronta entrega no mesmo dia e troca de itens no combo.
 - Quais pratos são sem lactose, sem glúten, vegetarianos ou low carb; proteína de cada um; o mais pedido.
 
 **Para construir**

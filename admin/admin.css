@@ -178,3 +178,4 @@ h2.sec small{font-weight:400;font-size:14px;color:var(--apoio);margin-left:4px}
 .mprecos input{width:100%;min-height:44px;padding:8px;border-radius:10px;border:1px solid var(--linha-forte);background:var(--branco);font-size:16px;text-align:center}
 .produtos li.sem-mini{grid-template-columns:minmax(0,1fr) auto}
 .campo select{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--linha-forte);background:var(--branco);font-size:16px}
+.linha-add input.curto{flex:0 0 76px}
