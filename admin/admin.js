@@ -351,6 +351,7 @@ function desenhaAjustes(){
   $("ajFaixaAdd").onclick=()=>{const ult=pg.descQtd.reduce((m,f)=>Math.max(m,f[0]),0);pg.descQtd.push([ult?ult+5:10,0.02]);grava();pintaFaixas()};
   const li=D.limites;
   numero("ajMin",()=>li.pedidoMinimo,v=>li.pedidoMinimo=v,0,10000);
+  numero("ajAPartir",()=>D.aPartir,v=>D.aPartir=v,0,1000);
   numero("ajMax",()=>li.maxPedido,v=>li.maxPedido=Math.round(v),1,5000);
   numero("ajQmax",()=>li.qmax,v=>li.qmax=Math.round(v),1,999);
   ["P","M","G"].forEach(t=>numero("ajG"+t,()=>D.porcao.gramas[t],v=>D.porcao.gramas[t]=Math.round(v),0,1000));

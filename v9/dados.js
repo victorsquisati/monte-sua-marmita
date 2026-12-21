@@ -21,6 +21,7 @@ const LOJA_PADRAO = {
   entrega: {horarios:["12h às 14h","18h30 às 20h"], dias:[0,1,2,3,4,5,6], corte:"", semEntrega:[], janela:60, maxDias:4},
 
   pagamento: {formas:["Pix","Crédito","Débito","VR","Alelo","Coop Certo","Ticket"], pix:0.03, descQtd:[[20,0.06],[15,0.04],[10,0.02]]},   // descQtd: [a partir de N marmitas, desconto]
+  aPartir: 19.5,   // "Cardápio a partir de" na tela inicial, em R$ (0 = calcula pelo menor preço do cardápio)
   limites: {qmax:99, maxPedido:150, pedidoMinimo:0},   // iguais por item · marmitas por pedido (acima: WhatsApp) · mínimo em R$ (0 = sem mínimo)
   porcao: {gramas:{P:100,M:150,G:200}, legumes:80},     // gramas de carbo e também de proteína em cada tamanho; legumes iguais em todo tamanho
   provisorio: {pratos:true, pronta:true, tamanhoG:true},   // preços ainda não confirmados: mostram "a confirmar"

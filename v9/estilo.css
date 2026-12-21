@@ -674,6 +674,7 @@ html{scroll-padding-top:76px}
 .ganhos{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ganhos li{display:grid;align-content:center;gap:2px;padding:12px 14px;font-size:13px;line-height:1.3;color:#42372D}
 .ganhos b{font:400 30px/1 var(--display);letter-spacing:-.01em;color:var(--mata)}
+.ganhos .txt b{font-size:20px;line-height:1.1}
 @media (max-width:359px){.entrada.menor{padding-inline:14px}.entrada.menor b{font-size:16.5px}.ganhos li{padding-inline:12px}.entrada.menor{padding-inline:12px}.entrada.menor .pe{font-size:13px;gap:4px;white-space:nowrap}.entrada.menor .pe i{width:30px;height:30px}}
 @media (prefers-reduced-transparency:reduce){.vitrine .tres li,.ganhos li{background:rgba(255,251,240,.8);-webkit-backdrop-filter:none;backdrop-filter:none}}
 

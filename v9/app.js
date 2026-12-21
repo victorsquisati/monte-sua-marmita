@@ -709,11 +709,12 @@ setInterval(pintaEstado,60000);
 {
   const sem0=v=>brl(v).replace(",00","");
   const porMarmita=[...PRATOS.map(p=>p.preco.P),...COMBOS.map(c=>c.preco.P/5),...Object.values(PRECOS).map(v=>v[0]+Math.min(...CARBOS.map(c=>c[2]))),...PRONTA.filter(p=>!p.naoMarmita).map(p=>p.preco)].filter(v=>v>0);
-  if(porMarmita.length)$("aPartir").textContent=`A partir de ${sem0(Math.floor(Math.min(...porMarmita)))}`;
+  if(LOJA.aPartir>0)$("aPartir").textContent=`A partir de ${sem0(LOJA.aPartir)}`;   // valor escolhido no painel
+  else if(porMarmita.length)$("aPartir").textContent=`A partir de ${sem0(Math.floor(Math.min(...porMarmita)))}`;
   const G=$("ganhos"),top=DESC_QTD[0];G.replaceChildren();
-  const li=(n,t)=>{const l=document.createElement("li"),b=document.createElement("b"),s=document.createElement("span");b.textContent=n;s.textContent=t;l.append(b,s);G.append(l)};
-  if(top)li(`${pct(top[1])}`,`de desconto, levando ${top[0]} marmitas`);
-  if(PIX)li(pctPix,`de desconto${top?" extra":""}, pagando no Pix`);
+  const li=(n,t,txt)=>{const l=document.createElement("li"),b=document.createElement("b"),s=document.createElement("span");b.textContent=n;s.textContent=t;if(txt)l.className="txt";l.append(b,s);G.append(l)};
+  if(top)li("Desconto progressivo!","Quanto mais marmita, mais barato!",true);
+  if(PIX)li(pctPix,top?"Desconto extra pagando no Pix!":"De desconto pagando no Pix!");
   G.hidden=!G.children.length;
   $("pagAjuda").textContent=PIX?`${pctPix} de desconto no Pix.`:"";$("pagAjuda").hidden=!PIX;
   $("aPartirDia").textContent=`Dia e horário, a partir de ${Math.round((amanha-hoje)/864e5)===1?"amanhã":fmtLongo.format(amanha)}.`;
