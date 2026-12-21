@@ -1,5 +1,5 @@
 /* Dias de Marmita · painel do dono.
-   Lê e grava os dados da loja pelas funções de ../v9/loja.js (hoje no próprio navegador; depois, no banco). */
+   Lê e grava os dados da loja no Supabase (configurado em ../v9/loja.js). Só entra quem tem e-mail na tabela donos. */
 const $ = id => document.getElementById(id);
 const ic = n => `<svg class="icone" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const brl = v => new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(v);
@@ -11,14 +11,68 @@ const fmtNum = v => v==null||v===""||isNaN(v)?"":String(Math.round(v*100)/100).r
 const SEMANA = ["D","S","T","Q","Q","S","S"];
 const fmtData = new Intl.DateTimeFormat("pt-BR",{weekday:"short",day:"numeric",month:"short"});
 
-let D = juntaLoja(LOJA_PADRAO, lojaSalva());
+let D = juntaLoja(LOJA_PADRAO, MODO_DEMO ? lojaSalva() : null);
 
 /* ---------- aviso e gravação ---------- */
 let avisoT;
 function aviso(t, ruim){const a=$("aviso");a.textContent=t;a.classList.toggle("ruim",!!ruim);a.classList.add("on");clearTimeout(avisoT);avisoT=setTimeout(()=>a.classList.remove("on"),ruim?4200:1800)}
+
+/* banco: cada mudança vai para o Supabase meio segundo depois (várias mudanças seguidas viram um envio só).
+   O painel já mostra a mudança na hora; se a internet falhar, tenta de novo até conseguir. */
+const sb = MODO_DEMO||typeof supabase==="undefined" ? null : supabase.createClient(SUPABASE.url, SUPABASE.chave);   // sem a biblioteca (internet caiu ao abrir), avisa no fim do arquivo
+const PASTA_FOTOS = MODO_DEMO ? "" : `${SUPABASE.url}/storage/v1/object/public/fotos/`;
+let versao=null, pendente=false, enviando=false, envioT, msgSalvo="Salvo", fotosVelhas=new Set();
+const estadoSalvo = t => {$("salvo").hidden=!t;$("salvo").textContent=t||""};
 function grava(msg="Salvo"){
-  if(!salvaLoja(D)){aviso("Não deu para salvar: acabou o espaço deste aparelho. Use fotos menores.",true);return false}
-  aviso(msg);return true;
+  if(MODO_DEMO){
+    if(!salvaLoja(D)){aviso("Não deu para salvar: acabou o espaço deste aparelho. Use fotos menores.",true);return false}
+    aviso(msg);return true;
+  }
+  pendente=true;msgSalvo=msg;clearTimeout(envioT);envioT=setTimeout(envia,500);return true;
+}
+async function envia(){
+  clearTimeout(envioT);
+  if(enviando||!pendente)return;
+  enviando=true;pendente=false;
+  const {salvoEm,...dados}=D;
+  let r;try{r=await sb.from("loja").update({dados}).eq("id",1).eq("atualizado_em",versao).select("atualizado_em")}catch(e){r={error:e}}
+  enviando=false;
+  if(r.error){
+    pendente=true;
+    if(/JWT|401|403|PGRST30/i.test(r.error.code||r.error.message||"")){estadoSalvo("Sua entrada no painel expirou. Entre de novo para salvar as últimas mudanças.");mostraEntrar("Entre de novo para salvar as últimas mudanças.");return}
+    estadoSalvo("Mudanças ainda não salvas: sem conexão com o banco. Tentando de novo…");envioT=setTimeout(envia,5000);return;
+  }
+  if(!r.data.length){   // outra pessoa salvou depois que este painel abriu
+    try{await recarrega()}catch(e){pendente=true;estadoSalvo("Mudanças ainda não salvas: sem conexão com o banco. Tentando de novo…");envioT=setTimeout(envia,5000);return}
+    aviso("Outra pessoa salvou o painel ao mesmo tempo. Carreguei a versão mais nova: confira e refaça sua última mudança, se precisar.",true);return;
+  }
+  versao=r.data[0].atualizado_em;estadoSalvo("");
+  if(pendente){envia();return}
+  aviso(msgSalvo);apagaFotosVelhas();
+}
+async function recarrega(){
+  const [r]=await Promise.all([sb.from("loja").select("dados,atualizado_em").eq("id",1).single(),lojaDoBanco()]);   // lojaDoBanco acerta o relógio pelo servidor
+  if(r.error)throw r.error;
+  D=juntaLoja(LOJA_PADRAO,r.data.dados);versao=r.data.atualizado_em;
+  if(!$("painel").hidden)desenhaTudo();
+}
+addEventListener("online",()=>{if(pendente)envia()});
+addEventListener("beforeunload",e=>{if(pendente||enviando){e.preventDefault();e.returnValue=""}});
+/* voltou para o painel depois de um tempo: pega o que outra pessoa possa ter mudado */
+document.addEventListener("visibilitychange",()=>{if(!MODO_DEMO&&!document.hidden&&versao&&!pendente&&!enviando&&!$("painel").hidden&&!$("editor").open&&!document.querySelector("dialog[open]"))recarrega().catch(()=>{})});
+
+/* fotos: vão para a pasta "fotos" do Supabase; no cardápio fica só o endereço */
+async function sobeFoto(dataUrl){
+  const blob=await (await fetch(dataUrl)).blob(),ext=blob.type==="image/webp"?"webp":"jpg";
+  const id=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10);   // randomUUID só existe em https ou localhost
+  const nome=`${id}.${ext}`;
+  const {error}=await sb.storage.from("fotos").upload(nome,blob,{contentType:blob.type,cacheControl:"31536000"});
+  return error?null:PASTA_FOTOS+nome;
+}
+function apagaFotosVelhas(){   // só depois de salvar: foto trocada ou de produto excluído, que mais nada usa
+  if(!fotosVelhas.size)return;const tudo=JSON.stringify(D);
+  const nomes=[...fotosVelhas].filter(u=>u.startsWith(PASTA_FOTOS)&&!tudo.includes(u)).map(u=>u.slice(PASTA_FOTOS.length));
+  fotosVelhas.clear();if(nomes.length)sb.storage.from("fotos").remove(nomes).catch(()=>{});
 }
 
 /* pergunta dentro do painel (o confirm() do navegador some em alguns lugares) */
@@ -30,10 +84,74 @@ function pergunta(texto,sim="Confirmar",perigo=false){return new Promise(r=>{
 
 /* ---------- entrar e sair ---------- */
 const sessao={tem:()=>{try{return !!sessionStorage.getItem("ddm.painel")}catch(e){return false}},poe:v=>{try{v?sessionStorage.setItem("ddm.painel","1"):sessionStorage.removeItem("ddm.painel")}catch(e){}}};
-function mostraPainel(){$("entrar").hidden=true;$("painel").hidden=false;$("demo").hidden=!MODO_DEMO;desenhaTudo();vaiAba(location.hash.slice(1)||"loja")}
-$("fEntrar").onsubmit=e=>{e.preventDefault();sessao.poe(true);mostraPainel()};
-$("sair").onclick=()=>{sessao.poe(false);$("painel").hidden=true;$("entrar").hidden=false;history.replaceState(null,"",location.pathname)};
+function mostraPainel(){$("entrar").hidden=true;$("painel").hidden=false;$("demo").hidden=!MODO_DEMO;$("trocaSenha").hidden=MODO_DEMO;desenhaTudo();vaiAba(location.hash.slice(1)||"loja")}
+function mostraEntrar(erro){
+  document.querySelectorAll("dialog[open]").forEach(d=>d.close());
+  $("painel").hidden=true;$("entrar").hidden=false;erroEntrar(erro);
+}
+const erroEntrar = t => {$("eErro").hidden=!t;$("eErro").textContent=t||"";$("eBotao").disabled=false;$("eBotao").textContent="Entrar"};
+/* já tem alguém logado neste aparelho: confere se é dono e carrega os dados do banco */
+async function abreComSessao(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){mostraEntrar();return}
+  try{
+    const {data,error}=await sb.from("donos").select("email").limit(1);if(error)throw error;
+    if(!data.length){await sb.auth.signOut();mostraEntrar("Esse e-mail não tem acesso ao painel. Peça a quem cuida do site para liberar.");return}
+    if(!pendente)await recarrega();   // com mudanças ainda não salvas (entrada expirou), fica com elas
+  }catch(e){mostraEntrar("Não deu para falar com o banco de dados. Confira a internet e tente de novo.");return}
+  $("sair").title=session.user.email;mostraPainel();erroEntrar("");if(pendente)envia();
+}
+$("fEntrar").onsubmit=async e=>{
+  e.preventDefault();
+  if(MODO_DEMO){sessao.poe(true);mostraPainel();return}
+  const email=$("eEmail").value.trim().toLowerCase(),senha=$("eSenha").value;
+  if(!email||!senha){erroEntrar("Coloque o e-mail e a senha.");(!email?$("eEmail"):$("eSenha")).focus();return}
+  $("eBotao").disabled=true;$("eBotao").textContent="Entrando…";$("eErro").hidden=true;
+  let r;try{r=await sb.auth.signInWithPassword({email,password:senha})}catch(x){r={error:x}}
+  if(r.error){erroEntrar(/invalid/i.test(r.error.code||r.error.message||"")?"E-mail ou senha errados.":"Não deu para entrar agora. Confira a internet e tente de novo.");return}
+  $("eSenha").value="";await abreComSessao();
+};
+$("sair").onclick=async()=>{
+  if(!MODO_DEMO&&(pendente||enviando)){   // salva o que falta antes de sair
+    aviso("Salvando as últimas mudanças…");if(!enviando)await envia();
+    for(let i=0;i<100&&enviando;i++)await new Promise(r=>setTimeout(r,100));
+    if(pendente||enviando){aviso("Ainda não deu para salvar. Confira a internet antes de sair.",true);return}
+  }
+  sessao.poe(false);if(sb)await sb.auth.signOut().catch(()=>{});
+  mostraEntrar();history.replaceState(null,"",location.pathname);
+};
 
+
+/* ---------- trocar senha (só com o banco) ---------- */
+const erroSenha = t => {$("snErro").hidden=!t;$("snErro").textContent=t||""};
+$("trocaSenha").onclick=async()=>{
+  const {data:{session}}=await sb.auth.getSession();
+  $("snEmail").value=session?.user.email||"";   // ajuda o gerenciador de senhas a guardar a nova
+  $("snNova").value=$("snRepete").value="";erroSenha("");["snNova","snRepete"].forEach(i=>$(i).removeAttribute("aria-invalid"));
+  $("senha").showModal();$("snNova").focus();
+};
+$("snFecha").onclick=$("snCancela").onclick=()=>$("senha").close();
+$("senha").addEventListener("click",e=>{if(e.target===$("senha"))$("senha").close()});
+$("fSenha").onsubmit=async e=>{
+  e.preventDefault();
+  const nova=$("snNova").value,repete=$("snRepete").value,marca=(id,r)=>$(id).setAttribute("aria-invalid",r);
+  marca("snNova",nova.length<8);marca("snRepete",nova.length>=8&&repete!==nova);
+  if(nova.length<8){erroSenha("A senha precisa ter pelo menos 8 letras, números ou símbolos.");$("snNova").focus();return}
+  if(repete!==nova){erroSenha("As duas senhas não são iguais.");$("snRepete").focus();return}
+  const b=$("snSalva");b.disabled=true;b.textContent="Trocando…";erroSenha("");
+  let r;try{r=await sb.auth.updateUser({password:nova})}catch(x){r={error:x}}
+  b.disabled=false;b.textContent="Trocar senha";
+  if(r.error){
+    const c=r.error.code||"",m=r.error.message||"";
+    erroSenha(c==="same_password"||/different from the old/i.test(m)?"Essa já é a sua senha. Escolha outra.":
+      c==="weak_password"||/weak|least|characters/i.test(m)?"Essa senha é fraca demais. Use uma mais longa, misturando letras e números.":
+      c==="reauthentication_needed"||/reauthenticat/i.test(m)?"Por segurança, saia e entre de novo no painel antes de trocar a senha.":
+      /session|JWT|401/i.test(c+m)?"Sua entrada no painel expirou. Saia, entre de novo e tente outra vez.":
+      "Não deu para trocar a senha agora. Confira a internet e tente de novo.");
+    return;
+  }
+  $("snNova").value=$("snRepete").value="";$("senha").close();aviso("Senha trocada");
+};
 /* ---------- abas ---------- */
 const ABAS=["loja","prod","ent","aj"];
 function vaiAba(a){
@@ -55,7 +173,7 @@ function chipsDias(box, lista, aoMudar){
 
 /* ======================= LOJA ======================= */
 function pintaStatus(){
-  const s=D.status, est=estadoLoja(D), t=textoEstado(est,D), hoje=isoDia(new Date());
+  const s=D.status, est=estadoLoja(D), t=textoEstado(est,D), hoje=isoDia(agoraLoja());
   $("status").classList.toggle("fechado",!est.aberto);
   $("stTitulo").textContent=t.titulo;$("stDetalhe").textContent=t.detalhe;
   const B=$("stBotao");
@@ -163,15 +281,23 @@ function leEditor(){
   if($("edMostra").checked)delete p.oculto;else p.oculto=true;
   return p;
 }
-$("edSalva").onclick=()=>{
+$("edSalva").onclick=async()=>{
   const p=leEditor();if(!p)return;
+  if(!MODO_DEMO&&p.img&&p.img.startsWith("data:")){   // foto nova: envia antes de salvar o produto
+    const b=$("edSalva"),txt=b.textContent;b.disabled=true;b.textContent="Enviando a foto…";
+    const url=await sobeFoto(p.img).catch(()=>null);b.disabled=false;b.textContent=txt;
+    if(!url){aviso("Não deu para enviar a foto. Confira a internet e tente de novo.",true);return}
+    p.img=edImg=url;
+  }
   const antes=edIdx==null?null:D[cat][edIdx];
+  if(antes?.img&&antes.img!==p.img)fotosVelhas.add(antes.img);
   if(edIdx==null)D[cat].push(p);else D[cat][edIdx]=p;
   if(!grava(edIdx==null?`${p.n} criado`:"Salvo")){if(edIdx==null)D[cat].pop();else D[cat][edIdx]=antes;return}
   $("editor").close();desenhaProdutos();
 };
 $("edApaga").onclick=async()=>{
   const p=D[cat][edIdx];if(!await pergunta(`Excluir “${p.n}”? Se quiser só tirar do site por um tempo, desligue “Mostrar no site”.`,"Excluir",true))return;
+  if(p.img)fotosVelhas.add(p.img);
   D[cat].splice(edIdx,1);grava(`${p.n} excluído`);$("editor").close();desenhaProdutos();
 };
 
@@ -182,11 +308,11 @@ function desenhaEntrega(){
   const temCorte=minutos(e.corte)!=null;$("enTemCorte").checked=temCorte;$("enCorteL").hidden=!temCorte;$("enCorte").value=temCorte?e.corte:"18:00";
   $("enTemCorte").onchange=()=>{const on=$("enTemCorte").checked;$("enCorteL").hidden=!on;e.corte=on?$("enCorte").value||"18:00":"";grava()};
   $("enCorte").onchange=()=>{if($("enTemCorte").checked){e.corte=$("enCorte").value;grava()}};
-  $("enData").min=isoDia(new Date());
-  const pintaDatas=()=>{const hoje=isoDia(new Date());e.semEntrega=e.semEntrega.filter(d=>d>=hoje).sort();
+  $("enData").min=isoDia(agoraLoja());
+  const pintaDatas=()=>{const hoje=isoDia(agoraLoja());e.semEntrega=e.semEntrega.filter(d=>d>=hoje).sort();
     $("enDatas").replaceChildren(...e.semEntrega.map(d=>{const [a,m,di]=d.split("-").map(Number),x=el("button",{type:"button",innerHTML:ic("x"),onclick:()=>{e.semEntrega=e.semEntrega.filter(z=>z!==d);grava();pintaDatas()}});x.setAttribute("aria-label",`Tirar ${d}`);return el("li",{},fmtData.format(new Date(a,m-1,di)),x)}))};
   pintaDatas();
-  $("enDataAdd").onclick=()=>{const v=$("enData").value;if(!v){aviso("Escolha a data",true);return}if(v<isoDia(new Date())){aviso("Escolha uma data de hoje em diante",true);return}if(!e.semEntrega.includes(v))e.semEntrega.push(v);$("enData").value="";grava();pintaDatas()};
+  $("enDataAdd").onclick=()=>{const v=$("enData").value;if(!v){aviso("Escolha a data",true);return}if(v<isoDia(agoraLoja())){aviso("Escolha uma data de hoje em diante",true);return}if(!e.semEntrega.includes(v))e.semEntrega.push(v);$("enData").value="";grava();pintaDatas()};
   const pintaHoras=()=>$("enHoras").replaceChildren(...e.horarios.map((h,i)=>{const x=el("button",{type:"button",innerHTML:ic("x"),onclick:()=>{if(e.horarios.length<2){aviso("Deixe pelo menos um horário",true);return}e.horarios.splice(i,1);grava();pintaHoras()}});x.setAttribute("aria-label",`Tirar ${h}`);return el("li",{},h,x)}));
   pintaHoras();
   $("enHoraAdd").onclick=()=>{const v=$("enHora").value.replace(/[<>"]/g,"").trim().replace(/\s+/g," ");if(!v){aviso("Escreva o horário",true);return}if(e.horarios.some(h=>h.toLowerCase()===v.toLowerCase())){aviso("Esse horário já está na lista",true);return}e.horarios.push(v);$("enHora").value="";grava();pintaHoras()};
@@ -227,7 +353,7 @@ function desenhaAjustes(){
   [["ajProvPratos","pratos"],["ajProvPronta","pronta"],["ajProvG","tamanhoG"]].forEach(([id,k])=>{$(id).checked=!!D.provisorio[k];$(id).onchange=()=>{D.provisorio[k]=$(id).checked;grava()}});
 }
 $("ajExporta").onclick=()=>{
-  const {salvoEm,...dados}=D,b=new Blob([JSON.stringify(dados,null,2)],{type:"application/json"}),a=el("a",{href:URL.createObjectURL(b),download:`dias-de-marmita-dados-${isoDia(new Date())}.json`});
+  const {salvoEm,...dados}=D,b=new Blob([JSON.stringify(dados,null,2)],{type:"application/json"}),a=el("a",{href:URL.createObjectURL(b),download:`dias-de-marmita-dados-${isoDia(agoraLoja())}.json`});
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $("ajImporta").onchange=async()=>{
@@ -239,12 +365,15 @@ $("ajImporta").onchange=async()=>{
 };
 $("ajPadrao").onclick=async()=>{
   if(!await pergunta("Voltar tudo ao padrão? Produtos, preços e ajustes feitos aqui serão perdidos. Baixe uma cópia antes, se quiser guardar.","Voltar ao padrão",true))return;
-  apagaLojaSalva();D=juntaLoja(LOJA_PADRAO,null);desenhaTudo();aviso("Tudo voltou ao padrão");
+  D=juntaLoja(LOJA_PADRAO,null);desenhaTudo();
+  if(MODO_DEMO){apagaLojaSalva();aviso("Tudo voltou ao padrão")}else grava("Tudo voltou ao padrão");
 };
 
 function desenhaTudo(){desenhaLoja();desenhaProdutos();desenhaEntrega();desenhaAjustes()}
 
 /* outro aparelho ou aba mudou os dados: recarrega */
-addEventListener("storage",e=>{if(e.key===LOJA_CHAVE&&!$("painel").hidden&&!$("editor").open){D=juntaLoja(LOJA_PADRAO,lojaSalva());desenhaTudo()}});
+addEventListener("storage",e=>{if(MODO_DEMO&&e.key===LOJA_CHAVE&&!$("painel").hidden&&!$("editor").open){D=juntaLoja(LOJA_PADRAO,lojaSalva());desenhaTudo()}});
 
-if(sessao.tem())mostraPainel();else $("entrar").hidden=false;
+if(MODO_DEMO){if(sessao.tem())mostraPainel();else{$("entrar").hidden=false;$("eSenhaC").hidden=true;$("eEmail").disabled=true;$("eEmail").placeholder="disponível com o banco de dados";$("eNota").innerHTML="O painel está em <b>modo demonstração</b>: o que você salvar fica só neste aparelho.";$("eBotao").textContent="Entrar na demonstração"}}
+else if(!sb){mostraEntrar("Não deu para carregar o painel. Confira a internet e recarregue a página.");$("eBotao").disabled=true}
+else abreComSessao();

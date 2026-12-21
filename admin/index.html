@@ -37,9 +37,11 @@
   <h1>Painel do Dias de Marmita</h1>
   <p class="lead">Aqui você abre e fecha a loja, muda o cardápio, os preços e os dias de entrega.</p>
   <form id="fEntrar" class="cartao" novalidate>
-    <label class="campo"><span>E-mail</span><input type="email" id="eEmail" autocomplete="username" disabled placeholder="disponível com o banco de dados"></label>
-    <p class="nota">O login com e-mail chega junto com o banco de dados. Enquanto isso, o painel funciona em <b>modo demonstração</b>: o que você salvar fica só neste aparelho.</p>
-    <button class="bt prim cheio" type="submit">Entrar na demonstração</button>
+    <label class="campo"><span>E-mail</span><input type="email" id="eEmail" autocomplete="username" inputmode="email" required></label>
+    <label class="campo" id="eSenhaC"><span>Senha</span><input type="password" id="eSenha" autocomplete="current-password" required></label>
+    <p class="nota alerta" id="eErro" role="alert" hidden></p>
+    <button class="bt prim cheio" type="submit" id="eBotao">Entrar</button>
+    <p class="nota" id="eNota">Esqueceu a senha ou precisa de acesso para outra pessoa? Fale com quem cuida do site.</p>
   </form>
 </main>
 
@@ -49,10 +51,12 @@
   <div class="w">
     <b class="marca"><img src="../v9/img/bolota/logo.png" width="32" height="32" alt="">Painel</b>
     <a class="bt leve peq" href="../v9/" target="_blank" rel="noopener"><svg class="icone"><use href="#i-site"/></svg>Ver o site</a>
+    <button class="bt leve peq" id="trocaSenha" type="button" hidden>Senha</button>
     <button class="bt leve peq" id="sair" type="button">Sair</button>
   </div>
 </header>
 <p class="demo w" id="demo" hidden><b>Modo demonstração.</b> O que você salvar aparece só neste aparelho. Para valer para os clientes, falta ligar o banco de dados.</p>
+<p class="salvo w" id="salvo" role="status" hidden></p>
 
 <main class="w">
   <!-- LOJA -->
@@ -271,9 +275,24 @@
     </div>
   </div>
 </dialog>
+<dialog class="folha pergunta" id="senha" aria-labelledby="snTitulo">
+  <form class="dentro" id="fSenha" novalidate>
+    <header><h2 id="snTitulo">Trocar senha</h2><button type="button" class="fechar" id="snFecha" aria-label="Fechar"><svg class="icone"><use href="#i-x"/></svg></button></header>
+    <input type="email" id="snEmail" autocomplete="username" hidden>
+    <label class="campo"><span>Nova senha</span><input type="password" id="snNova" autocomplete="new-password" minlength="8" required></label>
+    <label class="campo"><span>Repita a nova senha</span><input type="password" id="snRepete" autocomplete="new-password" required></label>
+    <p class="nota">Use pelo menos 8 letras, números ou símbolos. Depois de trocar, entre com a nova senha em qualquer aparelho.</p>
+    <p class="nota alerta" id="snErro" role="alert" hidden></p>
+    <div class="pe">
+      <button class="bt prim cheio" type="submit" id="snSalva">Trocar senha</button>
+      <button class="bt leve cheio" type="button" id="snCancela">Cancelar</button>
+    </div>
+  </form>
+</dialog>
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
 <script src="../v9/dados.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="../v9/loja.js"></script>
 <script src="admin.js"></script>
 </body>

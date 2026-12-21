@@ -169,3 +169,5 @@ h2.sec small{font-weight:400;font-size:14px;color:var(--apoio);margin-left:4px}
 .pergunta p{font-size:17px;line-height:1.45}
 .bt.prim.perigo{background:var(--erro);color:var(--branco);box-shadow:none}
 .nota.alerta{color:var(--erro);font-weight:500}
+.salvo{margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--erro-fundo);color:var(--erro);font-size:14px;line-height:1.4;font-weight:500}
+@media (max-width:400px){.topo .bt.peq .icone{display:none}}   /* celular estreito: cabem Painel, Ver o site, Senha e Sair */
