@@ -710,3 +710,7 @@ html{scroll-padding-top:76px}
 #lPronta.parada .linha-prod button{background:#b9b1a5;box-shadow:none}
 #lPronta.parada .linha-prod img,#lPronta.parada .linha-prod .sem-foto{filter:grayscale(.7);opacity:.75}
 #avFechado{background:rgba(179,54,31,.10);color:var(--erro);font-weight:500;margin-top:12px}
+/* opção do Monte a sua sem foto (o dono ainda não colocou) */
+.opc .sem-img{display:grid;place-items:center;width:100%;aspect-ratio:4/3;border-radius:10px;background:var(--creme);color:var(--mata)}
+.opc .sem-img .des{width:44%;height:auto;aspect-ratio:1}
+#trLista .sem-img{width:44px;height:44px;border-radius:10px;background:var(--creme);flex:none}

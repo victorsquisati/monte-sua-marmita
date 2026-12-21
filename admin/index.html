@@ -102,11 +102,26 @@
       <button role="tab" type="button" data-cat="combos" aria-selected="true">Combos</button>
       <button role="tab" type="button" data-cat="pratos" aria-selected="false">Pratos</button>
       <button role="tab" type="button" data-cat="pronta" aria-selected="false">Pronta entrega</button>
+      <button role="tab" type="button" data-cat="monte" aria-selected="false">Monte a sua</button>
     </div>
     <p class="ajuda" id="prodAjuda"></p>
     <ul class="produtos" id="produtos"></ul>
     <button class="bt prim cheio" id="novo" type="button"><svg class="icone"><use href="#i-mais"/></svg><span></span></button>
-    <p class="ajuda">O “Monte a sua” (carboidratos, proteínas, extras e preços por proteína) ainda é ajustado no arquivo dados.js.</p>
+    <div id="monte" hidden>
+      <div class="cartao">
+        <p class="rot">Preço da marmita pela proteína <small>carboidrato incluso; o acréscimo de cada carboidrato soma por cima</small></p>
+        <div class="mprecos" id="mPrecos"></div>
+      </div>
+      <h2 class="mtit">Carboidratos</h2>
+      <ul class="produtos" id="m-carbos"></ul>
+      <button class="bt leve cheio" id="mNovo-carbos" type="button"><svg class="icone"><use href="#i-mais"/></svg>Novo carboidrato</button>
+      <h2 class="mtit">Proteínas</h2>
+      <ul class="produtos" id="m-prots"></ul>
+      <button class="bt leve cheio" id="mNovo-prots" type="button"><svg class="icone"><use href="#i-mais"/></svg>Nova proteína</button>
+      <h2 class="mtit">Extras</h2>
+      <ul class="produtos" id="m-extras"></ul>
+      <button class="bt leve cheio" id="mNovo-extras" type="button"><svg class="icone"><use href="#i-mais"/></svg>Novo extra</button>
+    </div>
   </section>
 
   <!-- ENTREGA -->
@@ -267,6 +282,26 @@
 </dialog>
 
 
+<dialog class="folha" id="edM" aria-labelledby="emTitulo">
+  <form method="dialog" class="dentro" id="fEdM" novalidate>
+    <header><h2 id="emTitulo"></h2><button type="button" class="fechar" id="emFecha" aria-label="Fechar"><svg class="icone"><use href="#i-x"/></svg></button></header>
+    <div class="foto-ed" id="emFotoF">
+      <div class="moldura" id="emFoto"></div>
+      <div class="botoes">
+        <label class="bt leve"><input type="file" id="emArquivo" accept="image/*" class="sr"><svg class="icone"><use href="#i-foto"/></svg>Trocar foto</label>
+        <button class="bt leve" type="button" id="emSemFoto">Tirar foto</button>
+      </div>
+    </div>
+    <label class="campo"><span>Nome</span><input type="text" id="emNome" maxlength="50"><small class="erro" id="emNomeErro" hidden></small></label>
+    <label class="campo" id="emPrecoL"><span id="emPrecoR"></span><input type="text" id="emPreco" inputmode="decimal" placeholder="0,00"><small class="erro" id="emPrecoErro" hidden>Coloque um valor de 0 em diante.</small></label>
+    <label class="campo" id="emTipoL"><span>Tipo <small>define o preço da marmita e o filtro no site</small></span><select id="emTipo"></select></label>
+    <label class="chave"><input type="checkbox" id="emMostra"><span>Mostrar no site</span></label>
+    <div class="pe">
+      <button class="bt prim cheio" type="button" id="emSalva">Salvar</button>
+      <button class="bt leve perigo cheio" type="button" id="emApaga">Excluir</button>
+    </div>
+  </form>
+</dialog>
 <dialog class="folha pergunta" id="pergunta" aria-describedby="pgTexto">
   <div class="dentro">
     <p id="pgTexto"></p>

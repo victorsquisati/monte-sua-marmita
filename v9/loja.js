@@ -41,6 +41,25 @@ function confereProdutos(lista, cat){   // tira o produto sem nome ou sem preço
       if(p.itens)r.itens=p.itens.map(semTags);if(p.kcal)r.kcal=Object.fromEntries(Object.entries(textos(p.kcal)).map(([k,v])=>[k,semTags(v)]));
       return r});
 }
+/* Monte a sua: carboidrato [nome, foto, acréscimo], proteína [nome, foto, tipo], extra [nome, preço].
+   Um true no fim do item = oculto no site. Nome sem | , ; > porque o site usa esses sinais para montar o pedido. */
+const nomeMonte = s => typeof s==="string" ? s.replace(/[<>|,;]/g,"").trim().replace(/\s+/g," ").slice(0,50) : "";
+const fotoMonte = a => typeof a==="string"&&/^(data:image\/[\w+.-]+;base64,[\w+/=]+|https:\/\/[^\s"'<>()]+|[\w\/-]+)$/.test(a) ? a : "";
+const REAIS = new Set(["almondegas","carne-moida","frango-creme-milho","frango-grelhado","grao-de-bico","ragu","strogonoff-frango"]);   // fotos do cliente em img/cliente; as outras em img/comida
+function confereMonte(p, s){
+  const r=structuredClone(p);if(tipoDe(s)!=="object")return r;
+  if(tipoDe(s.precos)==="object")for(const t of Object.keys(p.precos)){const v=s.precos[t];if(Array.isArray(v)&&v.length===3&&v.every(x=>typeof x==="number"&&x>0&&x<1000))r.precos[t]=[...v]}
+  const lista=(l,item,podeVazia)=>{
+    if(!Array.isArray(l))return null;const vistos=new Set();
+    const o=l.map(x=>Array.isArray(x)?item(x):null).filter(x=>x&&x[0]&&!vistos.has(x[0].toLowerCase())&&vistos.add(x[0].toLowerCase()));
+    return o.length||podeVazia?o:null};
+  const fim=x=>x===true?[true]:[], preco=v=>typeof v==="number"&&v>=0&&v<1000;
+  r.carbos=lista(s.carbos,c=>preco(c[2])?[nomeMonte(c[0]),fotoMonte(c[1]),c[2],...fim(c[3])]:null)||r.carbos;
+  r.prots=lista(s.prots,c=>typeof c[2]==="string"&&Object.hasOwn(p.precos,c[2])?[nomeMonte(c[0]),fotoMonte(c[1]),c[2],...fim(c[3])]:null)||r.prots;
+  r.extras=lista(s.extras,c=>preco(c[1])?[nomeMonte(c[0]),c[1],...fim(c[2])]:null,true)||r.extras;
+  if(tipoDe(s.kcal)==="object")r.kcal=Object.fromEntries(Object.entries(s.kcal).filter(([,v])=>typeof v==="number"||typeof v==="string"));
+  return r;
+}
 function juntaLoja(padrao, salvo){
   const r=structuredClone(padrao);
   if(tipoDe(salvo)!=="object")return r;
@@ -48,7 +67,7 @@ function juntaLoja(padrao, salvo){
     if(!(k in salvo))continue;
     const s=salvo[k];
     if(k==="combos"||k==="pratos"||k==="pronta"){const l=confereProdutos(s,k);if(l)r[k]=l}
-    else if(k==="monte"){if(tipoDe(s)==="object")for(const m of Object.keys(padrao.monte))if(tipoDe(s[m])===tipoDe(padrao.monte[m]))r.monte[m]=s[m]}
+    else if(k==="monte")r.monte=confereMonte(padrao.monte,s);
     else r[k]=confere(padrao[k],s);
   }
   const ex=r.status.excecao;if(ex!==null&&!(tipoDe(ex)==="object"&&typeof ex.data==="string"&&typeof ex.aberto==="boolean"))r.status.excecao=null;
