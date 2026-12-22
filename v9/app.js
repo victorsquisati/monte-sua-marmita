@@ -128,7 +128,7 @@ abas.forEach((b,i)=>{b.onclick=()=>abaAtiva(b);b.onkeydown=e=>{const d=e.key==="
 const limpa=l=>(Array.isArray(l)?l:[]).filter(i=>i&&typeof i.chave==="string"&&typeof i.nome==="string"&&+i.q>0).map(i=>({...i,q:Math.min(QMAX,Math.floor(+i.q)),marmitas:+i.marmitas||0}));
 let sacola = limpa(guarda.get("sacola"));
 /* nomes curtos usados nos combos e o item do Monte a sua a que correspondem */
-const APELIDO={"arroz":"arroz branco","macarrao":"penne sem gluten","ragu":"carne de panela (ragu)","tilapia":"file de tilapia","suino barbecue":"file suino","porquinho no barbecue":"file suino","almondegas ao molho":"almondegas","carne moida":"patinho moido"};
+const APELIDO={"file suino":"file mignon suino","arroz":"arroz branco","macarrao":"penne sem gluten","ragu":"carne de panela (ragu)","tilapia":"file de tilapia","suino barbecue":"file mignon suino","porquinho no barbecue":"file mignon suino","almondegas ao molho":"almondegas","carne moida":"patinho moido"};
 const canon=n=>{const k=chaveNome(n);return APELIDO[k]||k};
 const DESC=L.monte.desc||{},descDe=n=>DESC[canon(n)]||"";
 const nomeCombo=n=>/^os? /i.test(n)?n:"Combo "+n;

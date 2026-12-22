@@ -40,7 +40,7 @@ const LOJA_PADRAO = {
     {n:"Fricassê de frango",img:"cliente/prato-fricasse",d:"Frango desfiado envolvido em um creme de milho especial sem lactose, cremoso e bem temperado. Coberto com mussarela sem lactose. Conforto em forma de marmita.",preco:{M:25.5,G:28.5}},
     {n:"Escondidinho de carne moída",img:"cliente/prato-escondidinho",d:"Purê de mandioca cremoso, com temperos naturais. Por baixo, carne moída fresca, preparada na hora, ao nosso molho especial. Coberto com mussarela sem lactose.",preco:{M:31,G:36}},
     {n:"Escondidinho de strogonoff de carne",d:"Purê de mandioca com temperos naturais, recheado com strogonoff de carne sem lactose, feito com carne macia em cubos e molho cremoso. Finalizado com mussarela sem lactose.",preco:{M:31,G:36}},
-    {n:"Sobrecoxa assada com batatas",d:"Sobrecoxa desossada, temperada com ervas e temperos naturais e assada no forno até dourar, ao molho vermelho especial. Acompanha batatas assadas sequinhas. Sem fritura e sem conservantes.",preco:{M:26.5,G:29}},
+    {n:"Sobrecoxa desossada ao molho vermelho com batata assada",d:"Sobrecoxa desossada, temperada com ervas e temperos naturais e assada no forno até dourar, ao molho vermelho especial. Acompanha batatas assadas sequinhas. Sem fritura e sem conservantes.",preco:{M:26.5,G:29}},
     {n:"Omelete de frango",d:"Dois ovos batidos na hora, recheados com frango desfiado temperado e mussarela sem lactose. Leve e cheio de proteína, perfeito para o almoço ou o jantar.",preco:{M:18}}],
   pronta: [   // naoMarmita: true = não soma na contagem de marmitas (doce, bebida, salgado)
     {n:"Arroz com strogonoff de frango",img:"cliente/pronta-strogonoff",d:"Tamanho M",preco:24.5},
@@ -54,7 +54,7 @@ const LOJA_PADRAO = {
   monte: {
     precos: {frango:[22.5,24.5,27.5],vegetal:[22.5,24.5,27.5],carne:[25,30,35.5],suino:[23.5,25.5,28.5],tilapia:[26,32,38]},
     carbos: [["Arroz branco","arroz-branco",0],["Arroz integral","arroz-integral",0],["Penne sem glúten","penne",0],["Purê de mandioquinha","pure-mandioquinha",3],["Purê de batata","pure",0],["Purê de cabotiá","pure-cabotia",0],["Purê de mandioca","pure-mandioca",0],["Batata assada","",0]],
-    prots: [["Frango desfiado","frango-desfiado","frango"],["Frango grelhado","frango-grelhado","frango"],["Frango ao creme de milho","frango-creme-milho","frango"],["Strogonoff de frango","strogonoff-frango","frango"],["Strogonoff de carne","strogonoff-carne","carne"],["Carne de panela (ragu)","ragu","carne"],["Patinho moído","carne-moida","carne"],["Almôndegas","almondegas","carne"],["Tiras de carne","","carne"],["Filé suíno","file-suino","suino"],["Filé de tilápia","tilapia","tilapia"],["Grão-de-bico","grao-de-bico","vegetal"],["Strogonoff de grão-de-bico","strogonoff-grao","vegetal"],["Lentilha","lentilha","vegetal"]],
+    prots: [["Frango desfiado","frango-desfiado","frango"],["Frango grelhado","frango-grelhado","frango"],["Frango ao creme de milho","frango-creme-milho","frango"],["Strogonoff de frango","strogonoff-frango","frango"],["Strogonoff de carne","strogonoff-carne","carne"],["Carne de panela (ragu)","ragu","carne"],["Patinho moído","carne-moida","carne"],["Almôndegas","almondegas","carne"],["Tiras de carne","","carne"],["Filé mignon suíno","file-suino","suino"],["Filé de tilápia","tilapia","tilapia"],["Grão-de-bico","grao-de-bico","vegetal"],["Strogonoff de grão-de-bico","strogonoff-grao","vegetal"],["Lentilha","lentilha","vegetal"]],
     extras: [["Fatia de mussarela",3.5],["Legumes a mais (50 g)",2],["Grão-de-bico (60 g)",2.5],["Feijão (100 g)",2],["Lentilha",2.5]],
     carboExtra: 2.5,   // preço do carbo extra (porção do P, um só por marmita, o cliente escolhe qual) · 0 = não oferece
     protExtra: {frango:2,suino:2.5,carne:4.5,tilapia:5.5,vegetal:0},   // 50 g de proteína a mais, pelo tipo · 0 = não oferece
@@ -71,7 +71,7 @@ const LOJA_PADRAO = {
       "patinho moido":"Patinho moído de primeira, com temperos naturais e molho especial, sem adição de gorduras ou conservantes.",
       "almondegas":"Feitas somente com patinho moído e temperos naturais, finalizadas no molho especial, sem adição de gorduras ou conservantes.",
       "tiras de carne":"Coxão mole limpo, cortado em tiras, grelhado com temperos naturais, sem adição de gorduras ou conservantes.",
-      "file suino":"Filé mignon suíno em cubos, grelhado com temperos naturais e finalizado no molho barbecue, sem adição de gorduras ou conservantes.",
+      "file mignon suino":"Filé mignon suíno em cubos, grelhado com temperos naturais e finalizado no molho barbecue, sem adição de gorduras ou conservantes.",
       "file de tilapia":"Filé de tilápia grelhado com temperos naturais, sem adição de gorduras ou conservantes.",
       "grao-de-bico":"Grão-de-bico cozido e temperado na hora, sem adição de gorduras ou conservantes.",
       "strogonoff de grao-de-bico":"Grão-de-bico cozido e temperado, com ketchup light, mostarda light e creme de leite sem lactose, sem adição de gorduras ou conservantes.",
