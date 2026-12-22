@@ -325,9 +325,15 @@ $("edApaga").onclick=async()=>{
 const TIPOS={frango:"Frango",carne:"Carne",suino:"Suíno",tilapia:"Peixe",vegetal:"Vegetal"};
 const MONTE={carbos:{novo:"Novo carboidrato",nome:"carboidrato",foto:true},prots:{novo:"Nova proteína",nome:"proteína",foto:true},extras:{novo:"Novo extra",nome:"extra",foto:false}};
 const ocultoM=(k,x)=>x[k==="extras"?2:3]===true;
-const detalheM=(k,x)=>k==="carbos"?(x[2]?"+ "+brl(x[2]):"Incluso"):k==="prots"?(TIPOS[x[2]]||x[2]):"+ "+brl(x[1]);
+/* calorias de cada ingrediente: carbo e proteína a cada 100 g, extra e legumes pela porção (o site soma pelo tamanho) */
+const chaveK=(k,n)=>({carbos:"c:",prots:"p:",extras:"e:"})[k]+n;
+const kc=()=>D.monte.kcal||(D.monte.kcal={});
+const leKcal=t=>{t=String(t).trim();if(t==="")return null;const v=Math.round(num(t));return v===0?null:v>0&&v<=5000?v:NaN};   // null = sem valor, NaN = inválido
+const detalheM=(k,x)=>(k==="carbos"?(x[2]?"+ "+brl(x[2]):"Incluso"):k==="prots"?(TIPOS[x[2]]||x[2]):"+ "+brl(x[1]))+" · "+(kc()[chaveK(k,x[0])]?kc()[chaveK(k,x[0])]+(k==="extras"?" kcal":" kcal/100 g"):"sem kcal");
 function desenhaMonte(){
   numero("mCxPreco",()=>D.monte.carboExtra||0,v=>D.monte.carboExtra=v,0,999);
+  const lg=$("mLegKcal");lg.value=kc().legumes||"";
+  lg.onchange=()=>{const v=leKcal(lg.value);if(Number.isNaN(v)){aviso("Coloque um número de 1 a 5000, ou deixe vazio",true);lg.value=kc().legumes||"";return}if(v)kc().legumes=v;else delete kc().legumes;lg.value=v||"";grava()};
   const M=D.monte;
   $("mPrecos").replaceChildren(el("div",{className:"mlinha mcab"},el("span"),...["P","M","G"].map(t=>el("span",{textContent:t}))),
     ...Object.keys(TIPOS).filter(t=>Array.isArray(M.precos[t])).map(t=>el("div",{className:"mlinha"},el("b",{textContent:TIPOS[t]}),...["P","M","G"].map((tm,i)=>{
@@ -367,6 +373,8 @@ function abreM(k,i){
   mostra("emTipoL",k==="prots");$("emTipo").value=k==="prots"&&x?x[2]:"frango";
   mostra("emDescL",k!=="extras");$("emDesc").value=x?D.monte.desc[chaveNome(x[0])]||"":"";
   $("emMostra").checked=!x||!ocultoM(k,x);$("emApaga").hidden=novo;
+  $("emKcalR").innerHTML=k==="extras"?"Calorias da porção (kcal) <small>opcional</small>":"Calorias a cada 100 g (kcal) <small>opcional; o site calcula pelo tamanho</small>";
+  $("emKcal").value=x?kc()[chaveK(k,x[0])]||"":"";$("emKcal").removeAttribute("aria-invalid");$("emKcalErro").hidden=true;
   ["emNome","emPreco"].forEach(id=>$(id).removeAttribute("aria-invalid"));["emNomeErro","emPrecoErro"].forEach(id=>$(id).hidden=true);
   $("edM").showModal();$("fEdM").scrollTop=0;
 }
@@ -382,6 +390,7 @@ $("emSalva").onclick=async()=>{
   let preco=0;
   if(k!=="prots"){const t=$("emPreco").value.trim();preco=t===""&&k==="carbos"?0:num(t);const ruim=!(preco>=0&&preco<1000);$("emPreco").setAttribute("aria-invalid",ruim);$("emPrecoErro").hidden=!ruim;if(ruim&&nome&&!repetido){$("emPreco").focus();return}}
   if(!nome||repetido){$("emNome").focus();return}
+  const kv=leKcal($("emKcal").value);$("emKcal").setAttribute("aria-invalid",Number.isNaN(kv));$("emKcalErro").hidden=!Number.isNaN(kv);if(Number.isNaN(kv)){$("emKcal").focus();return}
   const mostraSite=$("emMostra").checked;
   if(!mostraSite&&k!=="extras"&&!visiveisM(k,emIdx)){aviso(`Deixe pelo menos um ${cfg.nome} no site`,true);return}
   if(!MODO_DEMO&&emImg&&emImg.startsWith("data:")){   // foto nova: envia antes de salvar
@@ -393,10 +402,11 @@ $("emSalva").onclick=async()=>{
   const x=k==="carbos"?[nome,emImg||"",preco]:k==="prots"?[nome,emImg||"",$("emTipo").value]:[nome,preco];if(!mostraSite)x.push(true);
   const antes=emIdx==null?null:l[emIdx];
   if(cfg.foto&&antes?.[1]&&antes[1]!==x[1])fotosVelhas.add(antes[1]);
+  const kAntes={...kc()};if(antes)delete kc()[chaveK(k,antes[0])];if(kv)kc()[chaveK(k,nome)]=kv;   // nome trocado leva as calorias junto
   if(emIdx==null)l.push(x);else l[emIdx]=x;
   const descAntes={...D.monte.desc};
   if(k!=="extras"){const d=limpaDesc($("emDesc").value),c=chaveNome(nome);if(antes&&chaveNome(antes[0])!==c)D.monte.desc[chaveNome(antes[0])]="";if(d||c in D.monte.desc)D.monte.desc[c]=d}   // a descrição acompanha o nome
-  if(!grava(emIdx==null?`${nome} criado`:"Salvo")){D.monte.desc=descAntes;if(emIdx==null)l.pop();else l[emIdx]=antes;return}
+  if(!grava(emIdx==null?`${nome} criado`:"Salvo")){D.monte.desc=descAntes;D.monte.kcal=kAntes;if(emIdx==null)l.pop();else l[emIdx]=antes;return}
   $("edM").close();desenhaMonte();
 };
 $("emApaga").onclick=async()=>{
@@ -404,7 +414,7 @@ $("emApaga").onclick=async()=>{
   if(k!=="extras"&&!ocultoM(k,x)&&!visiveisM(k,emIdx)){aviso(`Deixe pelo menos um ${MONTE[k].nome} no site`,true);return}
   if(!await pergunta(`Excluir “${x[0]}”? Se quiser só tirar do site por um tempo, desligue “Mostrar no site”.`,"Excluir",true))return;
   if(MONTE[k].foto&&x[1])fotosVelhas.add(x[1]);
-  D.monte[k].splice(emIdx,1);grava(`${x[0]} excluído`);$("edM").close();desenhaMonte();
+  delete kc()[chaveK(k,x[0])];D.monte[k].splice(emIdx,1);grava(`${x[0]} excluído`);$("edM").close();desenhaMonte();
 };
 /* ======================= ENTREGA ======================= */
 function desenhaEntrega(){

@@ -26,11 +26,12 @@ const limpaProd = p => ({...p, n:txt(p.n), d:txt(p.d), prot:p.prot&&txt(p.prot),
 const COMBOS = L.combos.filter(visivel).map(limpaProd);
 const PRATOS = L.pratos.filter(visivel).map(limpaProd).map(p=>({...p,preco:Object.fromEntries(Object.entries(p.preco).filter(([,v])=>v>0))}));   // só os tamanhos que o prato tem
 const PRONTA = L.pronta.filter(visivel).map(limpaProd);
-const PRECOS = L.monte.precos, KCAL = L.monte.kcal||{};
+const PRECOS = L.monte.precos, KCAL = L.monte.kcal||{};   // KCAL: calorias de cada ingrediente (veja dados.js)
 const noSite = x => x[x.length-1]!==true;   // item do Monte a sua oculto pelo dono termina com true
 const CARBOS_TODOS = L.monte.carbos, CARBOS = CARBOS_TODOS.filter(noSite), PROTS = L.monte.prots.filter(noSite), EXTRAS = L.monte.extras.filter(noSite);
 const CARBO_EXTRA = L.monte.carboExtra||0;   // preço do carbo extra (0 = não oferece)
 const PROT_EXTRA = L.monte.protExtra||{};   // 50 g de proteína a mais, preço pelo tipo
+const PROT_MAIS = 50;   // gramas da proteína a mais
 const TAXA = L.entrega.taxa, TAXAS = L.entrega.taxas, RETIRADA = L.entrega.retirada, END_RETIRADA = L.entrega.endRetirada;   // taxa por entrega; cidades com taxa própria
 /* ficha de cada combo ou prato: restrições, proteína e selo Mais pedido, como o dono marcou */
 const FICHA = Object.fromEntries([...COMBOS,...PRATOS].filter(p=>p.top||p.restr?.length||p.prot).map(p=>[p.n,{restr:p.restr||[],prot:p.prot||"",top:!!p.top}]));
@@ -366,7 +367,8 @@ function opcao(box,nome,valor,img,sub,aoEscolher){
   if(descDe(nome)){l.dataset.dica=canon(nome);w.append(botaoDica(nome))}
   box.appendChild(w);return w;
 }
-CARBOS.forEach((c,i)=>opcao($("mCarbo"),c[0],i,c[1],c[2]?"+ "+brl(c[2]):"Incluso",()=>{m.carbo=c;monte("fCarbo");avanca()}));
+const carbSub=[],kcalOpc=(k,t)=>KCAL[k]>0?` · ${Math.round(KCAL[k]*GRAMAS[t]/100)} kcal`:"";   // calorias da opção no tamanho escolhido
+CARBOS.forEach((c,i)=>{const l=opcao($("mCarbo"),c[0],i,c[1],"",()=>{m.carbo=c;monte("fCarbo");avanca()});carbSub.push([l.querySelector("small"),c])});
 const protSub=[];
 PROTS.forEach((p,i)=>{const l=opcao($("mProt"),p[0],i,p[1],"",()=>{m.prot=p;monte("fProt");reageProt();avanca()});protSub.push([l.querySelector("small"),p,l])});
 [["Todas",null],["Frango",["frango"]],["Carne",["carne"]],["Suíno",["suino"]],["Peixe",["tilapia"]],["Vegetal",["vegetal"]]].filter(([,t])=>!t||PROTS.some(p=>t.includes(p[2]))).forEach(([n,tipos],i)=>{
@@ -376,7 +378,7 @@ PROTS.forEach((p,i)=>{const l=opcao($("mProt"),p[0],i,p[1],"",()=>{m.prot=p;mont
 /* extras, carbo extra (um só, o cliente escolhe qual) e sem legumes */
 const extraBox=(nome,preco,aoMudar)=>{const l=document.createElement("label");l.className="extra";l.innerHTML=`<input type="checkbox"><span></span><small class="num">+ ${brl(preco)}</small>`;l.querySelector("span").textContent=nome;l.querySelector("input").onchange=aoMudar;$("mExt").appendChild(l);return l};
 EXTRAS.forEach(e=>extraBox(e[0],e[1],ev=>{ev.target.checked?m.ext.add(e):m.ext.delete(e);monte()}));
-const peLabel=Object.values(PROT_EXTRA).some(v=>v>0)?extraBox("Proteína a mais (50 g)",0,ev=>{m.pe=ev.target.checked;monte()}):null;
+const peLabel=Object.values(PROT_EXTRA).some(v=>v>0)?extraBox(`Proteína a mais (${PROT_MAIS} g)`,0,ev=>{m.pe=ev.target.checked;monte()}):null;
 if(peLabel)peLabel.querySelector("input").id="mPeOn";
 const cxLabel=CARBO_EXTRA?extraBox(`Carbo extra (${GRAMAS.P} g)`,CARBO_EXTRA,ev=>{m.cxOn=ev.target.checked;if(!m.cxOn)m.cx=null;pintaCx();monte();if(m.cxOn)$("mCxBox").scrollIntoView({block:"nearest",behavior:"smooth"})}):null;
 if(cxLabel)cxLabel.querySelector("input").id="mCxOn";
@@ -413,14 +415,15 @@ function etapas(){
 }
 function unit(){return m.carbo&&m.prot?PRECOS[m.prot[2]][TAM.indexOf(m.tam)]+m.carbo[2]+[...m.ext].reduce((a,e)=>a+e[1],0)+(m.cxOn&&m.cx?CARBO_EXTRA:0)+(m.pe?PROT_EXTRA[m.prot[2]]||0:0):null}
 function monte(chegou){
-  protSub.forEach(([s,p])=>s.textContent=brl(PRECOS[p[2]][TAM.indexOf(m.tam)]));
+  protSub.forEach(([s,p])=>s.textContent=brl(PRECOS[p[2]][TAM.indexOf(m.tam)])+kcalOpc("p:"+p[0],m.tam));
+  carbSub.forEach(([s,c])=>s.textContent=(c[2]?"+ "+brl(c[2]):"Incluso")+kcalOpc("c:"+c[0],m.tam));
   const pePreco=m.prot&&PROT_EXTRA[m.prot[2]]||0;if(!pePreco)m.pe=false;
   if(peLabel){peLabel.hidden=!pePreco;peLabel.querySelector("small").textContent="+ "+brl(pePreco);$("mPeOn").checked=m.pe}
   if(EXTRA_LEG){const x=$("mExt").children[EXTRAS.indexOf(EXTRA_LEG)].querySelector("input");x.checked=m.ext.has(EXTRA_LEG);x.disabled=m.sl}
   const u=unit();etapas();
   $("mNome").textContent=u?`${m.carbo[0]} com ${m.prot[0].toLowerCase()}`:"Sua marmita";
-  const k=u&&KCAL[`${m.tam}|${m.carbo[0]}|${m.prot[0]}`];
-  $("mKcal").textContent=(m.sl?`Tamanho ${m.tam}, sem legumes`:k?`Cerca de ${k} kcal, legumes inclusos`:`Tamanho ${m.tam}, legumes inclusos`)+(aConfirmar("monte",m.tam)?" · preço do G a confirmar":"");
+  const k=u&&kcalM(copiaM());
+  $("mKcal").textContent=`${k?`Cerca de ${k} kcal · `:""}Tamanho ${m.tam}, ${m.sl?"sem legumes":"legumes inclusos"}`+(aConfirmar("monte",m.tam)?" · preço do G a confirmar":"");
   rolar($("mValor"),u?brl(u*m.q):"—");
   $("fLeg").classList.toggle("tem",!m.sl);   // tirou os legumes: a divisória fica vazia
   [["fCarbo",m.carbo],["fProt",m.prot]].forEach(([id,x])=>{const e=$(id);e.style.backgroundImage=x?`url(${foto(x[1])})`:"";e.classList.toggle("tem",!!x);if(id===chegou){e.classList.remove("chega");void e.offsetWidth;e.classList.add("chega")}});
@@ -435,6 +438,13 @@ let ultimaM=null;
 const copiaM=()=>({tam:m.tam,carbo:m.carbo[0],prot:m.prot[0],ext:[...m.ext].map(e=>e[0]),cx:m.cxOn&&m.cx?m.cx[0]:"",sl:m.sl,pe:m.pe});
 const chaveM=x=>`monte|${x.tam}|${x.carbo}|${x.prot}|${x.ext.join(",")}${x.cx||x.sl||x.pe?`|${x.cx||""}|${x.sl?"s":""}${x.pe?"p":""}`:""}`;
 const deChaveM=k=>{const [,tam,carbo,prot,e,cx,sl]=k.split("|");return {tam,carbo,prot,ext:e?e.split(","):[],cx:cx||"",sl:/s/.test(sl||""),pe:/p/.test(sl||"")}};
+/* calorias da marmita montada: carbo e proteína pelo peso do tamanho (e a proteína a mais), extras e legumes pela porção. null se falta algum valor */
+function kcalM(x){
+  const v=k=>KCAL[k]>0?KCAL[k]:null,g=GRAMAS[x.tam]/100;
+  const partes=[v("c:"+x.carbo)*g,v("p:"+x.prot)*g,x.sl?0:v("legumes"),x.cx?v("c:"+x.cx)*GRAMAS.P/100:0,x.pe?v("p:"+x.prot)*PROT_MAIS/100:0,...x.ext.map(n=>v("e:"+n))];
+  if(!v("c:"+x.carbo)||!v("p:"+x.prot)||(x.cx&&!v("c:"+x.cx))||partes.some(p=>p==null))return null;
+  return Math.round(partes.reduce((a,b)=>a+b,0)/5)*5;
+}
 function marca(){   // deixa as opções na tela iguais ao que está em m
   $("mTam").querySelector(`[value="${m.tam}"]`).checked=true;$("mTam").style.setProperty("--i",TAM.indexOf(m.tam));
   document.querySelectorAll("#mCarbo input").forEach((i,n)=>i.checked=CARBOS[n]===m.carbo);document.querySelectorAll("#mProt input").forEach((i,n)=>i.checked=PROTS[n]===m.prot);
@@ -452,7 +462,7 @@ $("mAdd").onclick=()=>{
   const u=unit();if(!u){vaiPasso(3);return}
   if(m.cxOn&&!m.cx){$("e-cx").hidden=false;$("mCxBox").classList.add("erro-box");$("mCxBox").scrollIntoView({block:"center",behavior:"smooth"});aviso("Escolha o carbo extra",null,"alerta");return}
   const x=copiaM();ultimaM=x;
-  const det=[`Tamanho ${m.tam}`,m.sl?"sem legumes":"legumes",...x.ext.map(e=>e.toLowerCase()),x.pe&&"proteína a mais (50 g)",x.cx&&"carbo extra: "+x.cx.toLowerCase()].filter(Boolean).join(", ");
+  const kc=kcalM(x),det=[`Tamanho ${m.tam}`,m.sl?"sem legumes":"legumes",...x.ext.map(e=>e.toLowerCase()),x.pe&&`proteína a mais (${PROT_MAIS} g)`,x.cx&&"carbo extra: "+x.cx.toLowerCase(),kc&&`cerca de ${kc} kcal`].filter(Boolean).join(", ");
   if(!poe({chave:chaveM(x),tipo:"monte",nome:`${m.carbo[0]} com ${m.prot[0].toLowerCase()}`,det,un:u,q:m.q,marmitas:1,img:m.prot[1]||null},true))return;
   $("mPassos").hidden=true;$("mFeito").hidden=false;pose($("mFeito").querySelector("img"),"comemorando");window.scrollTo({top:0});$("mFeito").querySelector("h2").focus({preventScroll:true});
 };

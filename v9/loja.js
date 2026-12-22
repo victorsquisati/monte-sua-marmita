@@ -61,7 +61,7 @@ function confereMonte(p, s){
   if(preco(s.carboExtra))r.carboExtra=s.carboExtra;   // o carbo extra virou campo próprio: o extra antigo com esse nome sai da lista
   if(tipoDe(s.protExtra)==="object")for(const t of Object.keys(p.protExtra))if(preco(s.protExtra[t]))r.protExtra[t]=s.protExtra[t];
   for(const [k,v] of Object.entries(textos(s.desc)))r.desc[chaveNome(k)]=semTags(v).slice(0,300);   // vazia = o dono tirou a descrição
-  if(tipoDe(s.kcal)==="object")r.kcal=Object.fromEntries(Object.entries(s.kcal).filter(([,v])=>typeof v==="number"||typeof v==="string"));
+  if(tipoDe(s.kcal)==="object")r.kcal=Object.fromEntries(Object.entries(s.kcal).filter(([k,v])=>/^([cpe]:.{1,60}|legumes)$/.test(k)&&typeof v==="number"&&v>0&&v<=5000));   // calorias por ingrediente
   return r;
 }
 function juntaLoja(padrao, salvo){
