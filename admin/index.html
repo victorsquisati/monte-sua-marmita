@@ -112,6 +112,8 @@
         <p class="rot">Preço da marmita pela proteína <small>carboidrato incluso; o acréscimo de cada carboidrato soma por cima</small></p>
         <div class="mprecos" id="mPrecos"></div>
         <label class="campo"><span>Carbo extra (R$) <small>porção do P, um por marmita; o cliente escolhe qual. 0 = não oferece</small></span><input type="text" id="mCxPreco" inputmode="decimal"></label>
+        <label class="campo"><span>Calorias dos legumes (kcal) <small>a porção de legumes de cada marmita</small></span><input type="text" id="mLegKcal" inputmode="numeric" placeholder="Vazio = sem valor"></label>
+        <p class="nota">As calorias da marmita aparecem no site enquanto o cliente monta, somando cada ingrediente pelo tamanho. Só aparecem quando todos os itens escolhidos têm valor.</p>
       </div>
       <h2 class="mtit">Carboidratos</h2>
       <ul class="produtos" id="m-carbos"></ul>
@@ -312,6 +314,7 @@
     <label class="campo"><span>Nome</span><input type="text" id="emNome" maxlength="50"><small class="erro" id="emNomeErro" hidden></small></label>
     <label class="campo" id="emPrecoL"><span id="emPrecoR"></span><input type="text" id="emPreco" inputmode="decimal" placeholder="0,00"><small class="erro" id="emPrecoErro" hidden>Coloque um valor de 0 em diante.</small></label>
     <label class="campo" id="emTipoL"><span>Tipo <small>define o preço da marmita e o filtro no site</small></span><select id="emTipo"></select></label>
+    <label class="campo"><span id="emKcalR"></span><input type="text" id="emKcal" inputmode="numeric" placeholder="Ex.: 130"><small class="erro" id="emKcalErro" hidden>Coloque um número de 0 a 5000, ou deixe vazio.</small></label>
     <label class="chave"><input type="checkbox" id="emMostra"><span>Mostrar no site</span></label>
     <div class="pe">
       <button class="bt prim cheio" type="button" id="emSalva">Salvar</button>

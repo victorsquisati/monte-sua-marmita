@@ -49,7 +49,8 @@ const LOJA_PADRAO = {
     {n:"Brownie",d:"Para depois do almoço.",preco:9,naoMarmita:true}],
 
   /* monte a sua · precos: por tipo de proteína [P, M, G] · carbos: [nome, foto, acréscimo] · prots: [nome, foto, tipo] · extras: [nome, preço]
-     kcal: calorias da marmita montada, quando vierem: kcal["M|Arroz integral|Frango grelhado"]=420 */
+     kcal: calorias de cada ingrediente, preenchidas pelo dono no painel. "c:Nome" carboidrato e "p:Nome" proteína em kcal a cada 100 g;
+           "e:Nome" extra em kcal da porção; "legumes" em kcal da porção de legumes. Sem valor (ou 0) = a soma não aparece no site */
   monte: {
     precos: {frango:[19,21.5,23],vegetal:[19,21.5,23],carne:[22,24,26],suino:[20,22.5,23.5],tilapia:[23.5,25.5,30]},
     carbos: [["Arroz branco","arroz-branco",0],["Arroz integral","arroz-integral",0],["Penne sem glúten","penne",0],["Purê de mandioquinha","pure-mandioquinha",3],["Purê de batata-doce","pure-batata-doce",0],["Purê de batata","pure",0],["Purê de cabotiá","pure-cabotia",0],["Purê de mandioca","pure-mandioca",0],["Mandioca com ervas","mandioca",0]],

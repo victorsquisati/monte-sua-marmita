@@ -58,7 +58,7 @@ function confereMonte(p, s){
   r.prots=lista(s.prots,c=>typeof c[2]==="string"&&Object.hasOwn(p.precos,c[2])?[nomeMonte(c[0]),fotoMonte(c[1]),c[2],...fim(c[3])]:null)||r.prots;
   r.extras=lista(s.extras,c=>preco(c[1])&&!/^carbo extra/i.test(c[0])?[nomeMonte(c[0]),c[1],...fim(c[2])]:null,true)||r.extras;
   if(preco(s.carboExtra))r.carboExtra=s.carboExtra;   // o carbo extra virou campo próprio: o extra antigo com esse nome sai da lista
-  if(tipoDe(s.kcal)==="object")r.kcal=Object.fromEntries(Object.entries(s.kcal).filter(([,v])=>typeof v==="number"||typeof v==="string"));
+  if(tipoDe(s.kcal)==="object")r.kcal=Object.fromEntries(Object.entries(s.kcal).filter(([k,v])=>/^([cpe]:.{1,60}|legumes)$/.test(k)&&typeof v==="number"&&v>0&&v<=5000));   // calorias por ingrediente
   return r;
 }
 function juntaLoja(padrao, salvo){

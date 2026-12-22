@@ -29,7 +29,7 @@ npx serve
    - Combos: 4, com 5 marmitas cada, em P, M e G. Cada tamanho leva o mesmo peso de carbo e de proteína (P 100 g, M 150 g, G 200 g) e sempre 80 g de legumes; o card e a tela Personalizar mostram esses gramas.
    - Pratos fechados: omelete, fricassê e 2 escondidinhos.
    - Personalizar combo: tirar ou trocar itens, em uma marmita ou nas cinco.
-   - Monte o seu: um passo por vez (tamanho, carboidrato, proteína e extras), com carbo extra (um, o cliente escolhe qual), opção sem legumes e favoritas (salvas pela sacola).
+   - Monte o seu: um passo por vez (tamanho, carboidrato, proteína e extras), com carbo extra (um, o cliente escolhe qual), opção sem legumes, calorias somadas enquanto monta (valor de cada ingrediente no painel) e favoritas (salvas pela sacola).
    - Taxa de entrega por cidade, cobrada em cada entrega (padrão: R$ 10 Maringá e região, R$ 15 Sarandi), e retirada no local sem taxa. Valores e endereço de retirada no painel.
 3. **Personalizadas:** para quem já tem dieta do nutri ou personal. Poucas perguntas e mensagem pronta. Não mostra preço: o orçamento é feito no WhatsApp, onde a pessoa anexa a dieta.
 4. **Pronta entrega:** marmitas congeladas e brownie, com entrega no mesmo dia. Com a loja fechada, a lista fica parada e não dá para pôr na sacola.
