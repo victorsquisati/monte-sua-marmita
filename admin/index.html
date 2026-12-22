@@ -12,8 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Painel DdM">
 <link rel="apple-touch-icon" href="../v9/img/bolota/logo.png">
 <link rel="icon" href="../v9/img/bolota/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">
+<link rel="preload" as="font" type="font/woff2" href="../v9/fontes/lilita-one.woff2" crossorigin>
 <link rel="stylesheet" href="admin.css">
 </head>
 <body>
@@ -39,7 +38,7 @@
   <p class="lead">Aqui você abre e fecha a loja, muda o cardápio, os preços e os dias de entrega.</p>
   <form id="fEntrar" class="cartao" novalidate>
     <label class="campo"><span>E-mail</span><input type="email" id="eEmail" autocomplete="username" inputmode="email" required></label>
-    <label class="campo" id="eSenhaC"><span>Senha</span><input type="password" id="eSenha" autocomplete="current-password" required></label>
+    <label class="campo" id="eSenhaC"><span>Senha</span><span class="com-olho"><input type="password" id="eSenha" aria-label="Senha" autocomplete="current-password" required><button type="button" class="olho" id="eOlho" aria-pressed="false" aria-label="Mostrar a senha">Mostrar</button></span></label>
     <p class="nota alerta" id="eErro" role="alert" hidden></p>
     <button class="bt prim cheio" type="submit" id="eBotao">Entrar</button>
     <p class="nota" id="eNota">Esqueceu a senha ou precisa de acesso para outra pessoa? Fale com quem cuida do site.</p>
@@ -62,6 +61,7 @@
 <main class="w">
   <!-- LOJA -->
   <section class="aba" id="a-loja" aria-labelledby="t-loja">
+    <div class="falta" id="falta" hidden><b>Falta preencher</b><p>Isso aparece no site para os clientes.</p><div id="faltaLista"></div></div>
     <h1 id="t-loja" class="sr">Loja</h1>
     <div class="status" id="status">
       <div class="st-tx"><b id="stTitulo"></b><span id="stDetalhe"></span></div>
@@ -112,6 +112,9 @@
         <p class="rot">Preço da marmita pela proteína <small>carboidrato incluso; o acréscimo de cada carboidrato soma por cima</small></p>
         <div class="mprecos" id="mPrecos"></div>
         <label class="campo"><span>Carbo extra (R$) <small>porção do P, um por marmita; o cliente escolhe qual. 0 = não oferece</small></span><input type="text" id="mCxPreco" inputmode="decimal"></label>
+        <p class="rot">Proteína a mais, 50 g (R$) <small>preço pelo tipo. 0 = não oferece</small></p>
+        <div class="mprecos dois" id="mProtExtra"></div>
+        <label class="campo"><span>Descrição dos legumes <small>aparece ao tocar no “i”</small></span><textarea id="mDescLeg" rows="3" maxlength="300"></textarea></label>
         <label class="campo"><span>Calorias dos legumes (kcal) <small>a porção de legumes de cada marmita</small></span><input type="text" id="mLegKcal" inputmode="numeric" placeholder="Vazio = sem valor"></label>
         <p class="nota">As calorias da marmita aparecem no site enquanto o cliente monta, somando cada ingrediente pelo tamanho. Só aparecem quando todos os itens escolhidos têm valor.</p>
       </div>
@@ -140,7 +143,7 @@
       <p class="nota">Depois desse horário, o primeiro dia de entrega no calendário passa a ser o seguinte.</p>
     </div>
 
-    <h2 class="sec">Datas sem entrega <small>feriados, folgas</small></h2>
+    <h2 class="sec">Datas sem entrega <small>feriados, folgas ou dia lotado</small></h2>
     <div class="cartao">
       <div class="linha-add"><input type="date" id="enData" aria-label="Data sem entrega"><button class="bt leve" type="button" id="enDataAdd">Adicionar</button></div>
       <ul class="lista-x" id="enDatas"></ul>
@@ -163,7 +166,7 @@
       <label class="campo"><span>Maringá e região (R$) <small>toda cidade que não estiver na lista abaixo</small></span><input type="text" id="enTaxa" inputmode="decimal"></label>
       <p class="rot" style="margin-top:12px">Cidades com taxa própria</p>
       <ul class="lista-x" id="enTaxas"></ul>
-      <div class="linha-add"><input type="text" id="enCid" placeholder="Cidade, ex.: Sarandi" aria-label="Cidade" maxlength="40"><input type="text" id="enCidTaxa" placeholder="R$" aria-label="Taxa da cidade" inputmode="decimal" class="curto"><button class="bt leve" type="button" id="enCidAdd">Adicionar</button></div>
+      <div class="linha-add"><input type="text" id="enCid" class="cid" placeholder="Cidade, ex.: Sarandi" aria-label="Cidade" maxlength="40"><input type="text" id="enCidTaxa" placeholder="R$" aria-label="Taxa da cidade" inputmode="decimal" class="curto"><button class="bt leve" type="button" id="enCidAdd">Adicionar</button></div>
       <p class="nota">O site usa a cidade do endereço do cliente. Pedido em 2 dias paga 2 taxas.</p>
     </div>
 
@@ -181,9 +184,9 @@
     <h2 class="sec">WhatsApp e empresa</h2>
     <div class="cartao">
       <label class="campo"><span>WhatsApp que recebe os pedidos</span><input type="tel" id="ajZap" inputmode="numeric" placeholder="44 99999-9999" autocomplete="off"><small class="erro" id="ajZapErro" hidden>Coloque DDD e número, com 10 ou 11 dígitos.</small></label>
-      <p class="nota alerta" id="ajZapVazio" hidden>Sem o número, o pedido abre no WhatsApp do cliente sem destinatário. Coloque antes de divulgar o site.</p>
+      <p class="nota alerta" id="ajZapVazio" hidden>Sem o número aqui, os pedidos vão para o número padrão do site. Coloque o de vocês.</p>
       <label class="campo"><span>Nome da empresa</span><input type="text" id="ajNome"></label>
-      <div class="duas">
+      <div class="duas junta">
         <label class="campo"><span>CNPJ</span><input type="text" id="ajCnpj" inputmode="numeric"></label>
         <label class="campo"><span>Contato <small>(e-mail ou telefone)</small></span><input type="text" id="ajContato"></label>
       </div>
@@ -263,9 +266,9 @@
       </div>
     </div>
     <label class="campo"><span>Nome</span><input type="text" id="edNome" maxlength="60" required><small class="erro" id="edNomeErro" hidden></small></label>
-    <label class="campo" id="edDescL"><span>Descrição</span><input type="text" id="edDesc" maxlength="90"></label>
+    <label class="campo" id="edDescL"><span>Descrição</span><textarea id="edDesc" rows="3" maxlength="300"></textarea></label>
     <fieldset class="campo" id="edItensF"><legend>As 5 marmitas <small>escreva “Carboidrato com proteína”</small></legend><div id="edItens"></div><small class="erro" id="edItensErro" hidden>Escreva cada marmita como “Arroz com frango grelhado”.</small></fieldset>
-    <fieldset class="campo" id="edPrecosF"><legend>Preço</legend>
+    <fieldset class="campo" id="edPrecosF"><legend>Preço <small id="edPrecoDica">deixe vazio o tamanho que não existe</small></legend>
       <div class="tres" id="edPrecos3">
         <label class="campo"><span>P</span><input type="text" id="edPP" inputmode="decimal" placeholder="0,00"></label>
         <label class="campo"><span>M</span><input type="text" id="edPM" inputmode="decimal" placeholder="0,00"></label>
@@ -314,6 +317,7 @@
     <label class="campo"><span>Nome</span><input type="text" id="emNome" maxlength="50"><small class="erro" id="emNomeErro" hidden></small></label>
     <label class="campo" id="emPrecoL"><span id="emPrecoR"></span><input type="text" id="emPreco" inputmode="decimal" placeholder="0,00"><small class="erro" id="emPrecoErro" hidden>Coloque um valor de 0 em diante.</small></label>
     <label class="campo" id="emTipoL"><span>Tipo <small>define o preço da marmita e o filtro no site</small></span><select id="emTipo"></select></label>
+    <label class="campo" id="emDescL"><span>Descrição <small>aparece ao segurar o dedo ou tocar no “i” (opcional)</small></span><textarea id="emDesc" rows="3" maxlength="300"></textarea></label>
     <label class="campo"><span id="emKcalR"></span><input type="text" id="emKcal" inputmode="numeric" placeholder="Ex.: 130"><small class="erro" id="emKcalErro" hidden>Coloque um número de 0 a 5000, ou deixe vazio.</small></label>
     <label class="chave"><input type="checkbox" id="emMostra"><span>Mostrar no site</span></label>
     <div class="pe">

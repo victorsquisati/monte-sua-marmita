@@ -29,10 +29,11 @@ function confere(p, s){
 }
 const textos = o => tipoDe(o)==="object"?Object.fromEntries(Object.entries(o).filter(([,v])=>typeof v==="string")):{};
 const semTags = s => s.replace(/[<>]/g,"");
-const precoOk = (v, unico) => unico ? typeof v==="number"&&v>0 : tipoDe(v)==="object"&&["P","M","G"].every(t=>typeof v[t]==="number"&&v[t]>0);
+const chaveNome = s => String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();   // "Almôndegas" vira "almondegas": acha a descrição pelo nome
+const precoOk = (v, cat) => cat==="pronta" ? typeof v==="number"&&v>0 : tipoDe(v)==="object"&&["P","M","G"][cat==="pratos"?"some":"every"](t=>typeof v[t]==="number"&&v[t]>0);   // prato pode não ter todos os tamanhos
 function confereProdutos(lista, cat){   // tira o produto sem nome ou sem preço válido; o resto dele é limpo campo a campo
   if(tipoDe(lista)!=="array")return null;
-  return lista.filter(p=>tipoDe(p)==="object"&&typeof p.n==="string"&&p.n.trim()&&precoOk(p.preco,cat==="pronta")&&(cat!=="combos"||(tipoDe(p.itens)==="array"&&p.itens.length&&p.itens.every(i=>typeof i==="string"))))
+  return lista.filter(p=>tipoDe(p)==="object"&&typeof p.n==="string"&&p.n.trim()&&precoOk(p.preco,cat)&&(cat!=="combos"||(tipoDe(p.itens)==="array"&&p.itens.length&&p.itens.every(i=>typeof i==="string"))))
     .map(p=>{const r={n:semTags(p.n),preco:p.preco};   // os textos vão para a página: tira < e >
       for(const k of ["img","d","prot"])if(typeof p[k]==="string")r[k]=k==="img"?p[k]:semTags(p[k]);
       for(const k of ["top","oculto","naoMarmita"])if(p[k]===true)r[k]=true;
@@ -58,6 +59,8 @@ function confereMonte(p, s){
   r.prots=lista(s.prots,c=>typeof c[2]==="string"&&Object.hasOwn(p.precos,c[2])?[nomeMonte(c[0]),fotoMonte(c[1]),c[2],...fim(c[3])]:null)||r.prots;
   r.extras=lista(s.extras,c=>preco(c[1])&&!/^carbo extra/i.test(c[0])?[nomeMonte(c[0]),c[1],...fim(c[2])]:null,true)||r.extras;
   if(preco(s.carboExtra))r.carboExtra=s.carboExtra;   // o carbo extra virou campo próprio: o extra antigo com esse nome sai da lista
+  if(tipoDe(s.protExtra)==="object")for(const t of Object.keys(p.protExtra))if(preco(s.protExtra[t]))r.protExtra[t]=s.protExtra[t];
+  for(const [k,v] of Object.entries(textos(s.desc)))r.desc[chaveNome(k)]=semTags(v).slice(0,300);   // vazia = o dono tirou a descrição
   if(tipoDe(s.kcal)==="object")r.kcal=Object.fromEntries(Object.entries(s.kcal).filter(([k,v])=>/^([cpe]:.{1,60}|legumes)$/.test(k)&&typeof v==="number"&&v>0&&v<=5000));   // calorias por ingrediente
   return r;
 }
