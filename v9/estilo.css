@@ -674,6 +674,7 @@ html{scroll-padding-top:76px}
 .ganhos{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ganhos li{display:grid;align-content:center;gap:2px;padding:12px 14px;font-size:13px;line-height:1.3;color:#42372D}
 .ganhos b{font:400 30px/1 var(--display);letter-spacing:-.01em;color:var(--mata)}
+.ganhos .txt b{font-size:20px;line-height:1.1}
 @media (max-width:359px){.entrada.menor{padding-inline:14px}.entrada.menor b{font-size:16.5px}.ganhos li{padding-inline:12px}.entrada.menor{padding-inline:12px}.entrada.menor .pe{font-size:13px;gap:4px;white-space:nowrap}.entrada.menor .pe i{width:30px;height:30px}}
 @media (prefers-reduced-transparency:reduce){.vitrine .tres li,.ganhos li{background:rgba(255,251,240,.8);-webkit-backdrop-filter:none;backdrop-filter:none}}
 
@@ -709,3 +710,22 @@ html{scroll-padding-top:76px}
 #lPronta.parada .linha-prod button{background:#b9b1a5;box-shadow:none}
 #lPronta.parada .linha-prod img,#lPronta.parada .linha-prod .sem-foto{filter:grayscale(.7);opacity:.75}
 #avFechado{background:rgba(179,54,31,.10);color:var(--erro);font-weight:500;margin-top:12px}
+/* opção do Monte a sua sem foto (o dono ainda não colocou) */
+.opc .sem-img{display:grid;place-items:center;width:100%;aspect-ratio:4/3;border-radius:10px;background:var(--creme);color:var(--mata)}
+.opc .sem-img .des{width:44%;height:auto;aspect-ratio:1}
+#trLista .sem-img{width:44px;height:44px;border-radius:10px;background:var(--creme);flex:none}
+/* Monte a sua: "Quantas iguais?" em destaque, com o valor na mesma linha da quantidade */
+.resumo-monte .iguais{display:grid;gap:10px;padding:14px 16px;border-radius:16px;background:var(--creme)}
+.tit-iguais{font-size:19px;font-weight:700;line-height:1.2;color:var(--tinta)}
+.resumo-monte .iguais .linha{display:flex;justify-content:space-between;align-items:center;gap:12px}
+/* carbo extra: escolhe um */
+.cx-box{border:0;padding:12px 0 0;margin:0;border-radius:var(--r-card)}
+.cx-box legend{float:left;width:100%;font-size:15px;font-weight:600;margin-bottom:10px}
+.cx-box legend small{font-weight:400;color:var(--apoio)}
+.cx-box .fichas{clear:both}
+.cx-box.erro-box{padding:12px;box-shadow:0 0 0 2px var(--erro,#c0392b)}
+/* favoritar pela sacola */
+.it .fav-form{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}
+.it .fav-form .ent{flex:1;min-width:0}
+.fav-ok{display:inline-flex;align-items:center;gap:4px;color:var(--verde);font-weight:600;text-decoration:none;cursor:default}
+.fav-ok .icone{width:16px;height:16px}

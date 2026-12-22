@@ -18,9 +18,12 @@ const LOJA_PADRAO = {
      corte: hora até a qual se pede para o dia seguinte ("" = sem horário de corte)
      semEntrega: datas sem entrega, como feriados ("2026-12-25")
      janela: quantos dias para frente o calendário mostra · maxDias: máximo de dias num pedido dividido */
-  entrega: {horarios:["12h às 14h","18h30 às 20h"], dias:[0,1,2,3,4,5,6], corte:"", semEntrega:[], janela:60, maxDias:4},
+  /* taxa: taxa de cada entrega em Maringá e região (toda cidade fora da lista taxas) · taxas: [cidade, taxa]
+     retirada: o cliente pode retirar no local, sem taxa · endRetirada: endereço mostrado ("" = combinado no WhatsApp) */
+  entrega: {horarios:["12h às 14h","18h30 às 20h"], dias:[0,1,2,3,4,5,6], corte:"", semEntrega:[], janela:60, maxDias:4, taxa:10, taxas:[["Sarandi",15]], retirada:true, endRetirada:""},
 
   pagamento: {formas:["Pix","Crédito","Débito","VR","Alelo","Coop Certo","Ticket"], pix:0.03, descQtd:[[20,0.06],[15,0.04],[10,0.02]]},   // descQtd: [a partir de N marmitas, desconto]
+  aPartir: 19.5,   // "Cardápio a partir de" na tela inicial, em R$ (0 = calcula pelo menor preço do cardápio)
   limites: {qmax:99, maxPedido:150, pedidoMinimo:0},   // iguais por item · marmitas por pedido (acima: WhatsApp) · mínimo em R$ (0 = sem mínimo)
   porcao: {gramas:{P:100,M:150,G:200}, legumes:80},     // gramas de carbo e também de proteína em cada tamanho; legumes iguais em todo tamanho
   provisorio: {pratos:true, pronta:true, tamanhoG:true},   // preços ainda não confirmados: mostram "a confirmar"
@@ -37,7 +40,8 @@ const LOJA_PADRAO = {
     {n:"Omelete",d:"Ovos, legumes e ervas.",preco:{P:18,M:20,G:22}},
     {n:"Fricassê de frango",img:"cliente/prato-fricasse",d:"Frango cremoso com milho, gratinado.",preco:{P:20,M:22,G:24}},
     {n:"Escondidinho de carne moída",d:"Purê de mandioca com patinho moído.",preco:{P:21,M:23,G:25}},
-    {n:"Escondidinho de strogonoff",d:"Purê com strogonoff de carne.",preco:{P:21,M:23,G:25}}],
+    {n:"Escondidinho de strogonoff",d:"Purê com strogonoff de carne.",preco:{P:21,M:23,G:25}},
+    {n:"Sobrecoxa desossada ao molho vermelho com batata assada",d:"Sobrecoxa sem osso, molho vermelho e batata assada.",preco:{P:20,M:22,G:24}}],
   pronta: [   // naoMarmita: true = não soma na contagem de marmitas (doce, bebida, salgado)
     {n:"Arroz com strogonoff de frango",img:"cliente/pronta-strogonoff",d:"Tamanho M",preco:24},
     {n:"Purê de batata com frango grelhado",img:"cliente/pronta-pure-frango",d:"Tamanho M",preco:24},
@@ -50,6 +54,7 @@ const LOJA_PADRAO = {
     precos: {frango:[19,21.5,23],vegetal:[19,21.5,23],carne:[22,24,26],suino:[20,22.5,23.5],tilapia:[23.5,25.5,30]},
     carbos: [["Arroz branco","arroz-branco",0],["Arroz integral","arroz-integral",0],["Penne sem glúten","penne",0],["Purê de mandioquinha","pure-mandioquinha",3],["Purê de batata-doce","pure-batata-doce",0],["Purê de batata","pure",0],["Purê de cabotiá","pure-cabotia",0],["Purê de mandioca","pure-mandioca",0],["Mandioca com ervas","mandioca",0]],
     prots: [["Frango desfiado","frango-desfiado","frango"],["Frango grelhado","frango-grelhado","frango"],["Frango ao creme de milho","frango-creme-milho","frango"],["Strogonoff de frango","strogonoff-frango","frango"],["Strogonoff de carne","strogonoff-carne","carne"],["Carne de panela (ragu)","ragu","carne"],["Patinho moído","carne-moida","carne"],["Hambúrguer de patinho","hamburguer","carne"],["Almôndegas","almondegas","carne"],["Filé suíno","file-suino","suino"],["Filé de tilápia","tilapia","tilapia"],["Grão-de-bico","grao-de-bico","vegetal"],["Strogonoff de grão-de-bico","strogonoff-grao","vegetal"],["Lentilha","lentilha","vegetal"],["Carne de soja","soja","vegetal"]],
-    extras: [["Molho mostarda e mel",3],["Molho maionese verde",3],["Grão-de-bico (60 g)",2.5],["Feijão (100 g)",2],["Lentilha",2.5],["Carbo extra (100 g)",2.5]],
+    extras: [["Molho mostarda e mel",3],["Molho maionese verde",3],["Grão-de-bico (60 g)",2.5],["Feijão (100 g)",2],["Lentilha",2.5]],
+    carboExtra: 2.5,   // preço do carbo extra (porção do P, um só por marmita, o cliente escolhe qual) · 0 = não oferece
     kcal: {}}
 };
