@@ -12,11 +12,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dias de Marmita">
-<link rel="apple-touch-icon" href="img/bolota/logo.png">
-<link rel="icon" href="img/bolota/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">
+<!-- cartão que aparece quando o link é mandado no WhatsApp ou no Instagram. Endereço completo: trocar quando o site tiver domínio próprio -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Dias de Marmita · Faça seu pedido">
+<meta property="og:description" content="Marmitas saudáveis em Maringá. Escolha, agende e envie pelo WhatsApp.">
+<meta property="og:url" content="https://victorsquisati.github.io/monte-sua-marmita/previa/v9/">
+<meta property="og:image" content="https://victorsquisati.github.io/monte-sua-marmita/previa/v9/img/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bolota, o mascote da Dias de Marmita, ao lado da frase Seus dias, resolvidos.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="img/icone-180.png">
+<link rel="icon" type="image/png" href="img/icone-64.png">
+<link rel="preload" as="font" type="font/woff2" href="fontes/lilita-one.woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -66,20 +75,22 @@
     <div class="cena" id="cena" aria-hidden="true"><img class="a"  src="img/bolota/v9/treino.webp" width="358" height="400" alt=""><img class="b"  src="img/bolota/v9/forte.webp" width="300" height="400" alt=""></div>
   </div>
   <p class="estado" id="estado" role="status"></p>
+  <ul class="da-casa" aria-label="Todos os pratos"><li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Sem glúten</li><li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Sem lactose</li></ul>
   <button class="denovo" hidden></button>
   <div class="entradas">
     <button class="entrada grande" data-ir="padroes">
-      <div><b>Cardápio</b><span>Combos, pratos ou monte o&nbsp;seu.</span></div>
-      <span class="preco"><span id="aPartir">A partir de R$&nbsp;18</span><i aria-hidden="true"><svg class="icone"><use href="#i-avanca"/></svg></i></span>
+      <div><b>Cardápio</b><span>Combos, monte a sua ou&nbsp;pratos.</span></div>
+      <span class="preco"><span id="aPartir">A partir de R$&nbsp;19,50</span><i aria-hidden="true"><svg class="icone"><use href="#i-avanca"/></svg></i></span>
     </button>
     <button class="entrada menor cinza" data-ir="personal"><div><b>Personalizadas</b><span>Sob medida.</span></div><img class="fig"  src="img/bolota/v9/pensando.webp" width="246" height="400" alt=""><span class="pe">Orçamento<i aria-hidden="true"><svg class="icone"><use href="#i-avanca"/></svg></i></span></button>
     <button class="entrada menor cor" data-ir="pronta"><div><b>Pronta entrega</b><span>É só aquecer.</span></div><img class="fig"  src="img/bolota/v9/correndo.webp" width="490" height="400" alt=""><span class="pe">Chega hoje<i aria-hidden="true"><svg class="icone"><use href="#i-avanca"/></svg></i></span></button>
   </div>
   <div class="vitrine">
-  <ol class="tres" id="tres"><li><svg class="des" aria-hidden="true"><use href="#d-marmita"/></svg><span><b>Escolha suas marmitas</b>Combo, prato ou monte a sua.</span></li><li><svg class="des" aria-hidden="true"><use href="#d-cal"/></svg><span><b>Agende a entrega</b><span id="aPartirDia">Dia e horário, a partir de amanhã.</span></span></li><li><svg class="des" aria-hidden="true"><use href="#d-zap"/></svg><span><b>Envie pelo WhatsApp</b>O pedido já vai escrito para a gente.</span></li></ol>
-  <ul class="ganhos" id="ganhos"><li><b>6%</b><span>de desconto, levando 20 marmitas</span></li><li><b>3%</b><span>de desconto extra, pagando no Pix</span></li></ul>
+  <ol class="tres" id="tres"><li><svg class="des" aria-hidden="true"><use href="#d-marmita"/></svg><span><b>Escolha suas marmitas</b>Combo, monte a sua ou prato.</span></li><li><svg class="des" aria-hidden="true"><use href="#d-cal"/></svg><span><b>Agende a entrega</b><span id="aPartirDia">Dia e horário, a partir de amanhã.</span></span></li><li><svg class="des" aria-hidden="true"><use href="#d-zap"/></svg><span><b>Envie pelo WhatsApp</b>O pedido já vai escrito para a gente.</span></li></ol>
+  <ul class="ganhos" id="ganhos"><li class="txt"><b>Desconto progressivo!</b><span>Quanto mais marmita, mais barato!</span></li><li><b>3%</b><span>Desconto extra pagando no Pix!</span></li></ul>
   </div>
-  <p class="rodape"><a href="https://www.instagram.com/diasdemarmita_/" rel="noopener">@diasdemarmita_</a> no Instagram · <button type="button" class="link-bt" data-priv>Privacidade</button></p>
+  <p class="duvida" id="duvida" hidden><a class="bt leve" id="duvidaZap" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-zap"/></svg>Fale com a gente</a></p>
+  <p class="rodape"><a href="https://www.instagram.com/diasdemarmita_/" rel="noopener">@diasdemarmita_</a> no Instagram · <button type="button" class="link-bt" data-priv>Privacidade</button> · <button type="button" class="link-bt" data-termos>Termos</button></p>
 </section>
 
 <!-- ============ CARDÁPIO ============ -->
@@ -87,27 +98,29 @@
   <div class="cab"><h1 class="sr" id="t-padroes">Cardápio</h1></div>
   <div class="abas" role="tablist" aria-label="Tipo de pedido">
     <button role="tab" id="ab-combos" aria-controls="pn-combos" aria-selected="true">Combos</button>
+    <button role="tab" id="ab-monte" aria-controls="pn-monte" aria-selected="false" tabindex="-1">Monte a sua</button>
     <button role="tab" id="ab-pratos" aria-controls="pn-pratos" aria-selected="false" tabindex="-1">Pratos</button>
-    <button role="tab" id="ab-monte" aria-controls="pn-monte" aria-selected="false" tabindex="-1">Monte o seu</button>
   </div>
-  <div class="painel" id="pn-combos" role="tabpanel" aria-labelledby="ab-combos"><p class="intro">Cinco marmitas em cada combo.</p><div class="filtro restr" role="group" aria-label="Filtrar por restrição" hidden></div><div class="lista" id="lCombos"></div></div>
-  <div class="painel" id="pn-pratos" role="tabpanel" aria-labelledby="ab-pratos" hidden><div class="filtro restr" role="group" aria-label="Filtrar por restrição" hidden></div><div class="lista" id="lPratos"></div></div>
+  <p class="tudo-sem"><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Tudo sem glúten e sem lactose</p>
+  <div class="painel" id="pn-combos" role="tabpanel" aria-labelledby="ab-combos"><div class="cinco"><p class="n">5 marmitas em cada combo</p><p>Todas acompanham legumes.</p></div><div class="filtro restr" role="group" aria-label="Filtrar por restrição" hidden></div><div class="lista" id="lCombos"></div></div>
+  <div class="painel" id="pn-pratos" role="tabpanel" aria-labelledby="ab-pratos" hidden><div class="filtro restr" role="group" aria-label="Filtrar por restrição" hidden></div><p class="aviso-lista" id="avPratos" hidden></p><div class="lista" id="lPratos"></div></div>
   <div class="painel" id="pn-monte" role="tabpanel" aria-labelledby="ab-monte" hidden>
     <div id="mPassos">
     <div class="favs" id="favs" hidden><h2>Suas favoritas</h2><ul></ul></div>
     <div class="etapas" id="etapas" role="group" aria-label="Etapas da marmita"><span class="fio" aria-hidden="true"><i></i></span><button type="button" data-vai="h-tam"><em aria-hidden="true"><b>1</b><svg class="icone"><use href="#i-ok"/></svg></em>Tamanho</button><button type="button" data-vai="h-carbo"><em aria-hidden="true"><b>2</b><svg class="icone"><use href="#i-ok"/></svg></em>Carbo</button><button type="button" data-vai="h-prot"><em aria-hidden="true"><b>3</b><svg class="icone"><use href="#i-ok"/></svg></em>Proteína</button><button type="button" data-vai="mResumo"><em aria-hidden="true"><b>4</b><svg class="icone"><use href="#i-ok"/></svg></em>Finalizar</button></div>
-    <div class="palco" id="palco" aria-hidden="true"><div class="bandeja"><span id="fProt">Proteína</span><span id="fCarbo">Carbo</span><span class="tem" style="background-image:url(img/comida/legumes.webp)"></span></div><img class="bol" id="mBol" src="img/bolota/v9/joinha.webp" width="284" height="400" alt=""></div>
+    <div class="palco" id="palco" aria-hidden="true"><div class="bandeja"><span id="fLeg" class="tem">Sem legumes</span><span id="fCarbo">Carboidrato</span><span id="fProt">Proteína</span></div><img class="bol" id="mBol" src="img/bolota/v9/joinha.webp" width="284" height="400" alt=""></div>
     <div class="passo"><h2 class="sec" id="h-tam">Qual tamanho?</h2><div class="tam" role="radiogroup" aria-labelledby="h-tam" id="mTam"></div></div>
     <div class="passo" hidden><h2 class="sec" id="h-carbo">Qual carboidrato?</h2><div class="grade" role="radiogroup" aria-labelledby="h-carbo" id="mCarbo"></div></div>
     <div class="passo" hidden><h2 class="sec" id="h-prot">Qual proteína?</h2><div class="filtro" id="mFiltro" role="group" aria-label="Filtrar proteínas"></div><div class="grade" role="radiogroup" aria-labelledby="h-prot" id="mProt"></div></div>
     <div class="passo" hidden><h2 class="sec" id="h-fim">Tudo certo?</h2>
       <div id="fMonte"></div>
+      <h3 class="sub" id="h-leg">Legumes</h3><div class="extras" role="group" aria-labelledby="h-leg"><label class="extra"><input type="checkbox" id="mSemLeg"><span>Sem legumes</span><small id="mLegG"></small></label></div>
       <h3 class="sub" id="h-ext">Extras <small>opcional</small></h3><div class="extras" role="group" aria-labelledby="h-ext" id="mExt"></div>
+      <fieldset class="cx-box" id="mCxBox" hidden><legend id="h-cx">Qual carbo extra? <small>escolha 1</small></legend><div class="fichas" id="mCx"></div><p class="erro" id="e-cx" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escolha o carbo extra.</p></fieldset>
       <div class="resumo-monte" id="mResumo">
-        <div class="linha" style="display:flex"><div><div class="nome" id="mNome">Sua marmita</div><div class="kc" id="mKcal"></div></div><div class="valor num" id="mValor" aria-live="polite">—</div></div>
-        <div class="linha"><span class="falta">Quantas iguais?</span><div class="qtd"><button id="mMenos" aria-label="Diminuir quantidade" disabled><svg class="icone"><use href="#i-menos"/></svg></button><output id="mQ" class="num" aria-label="Quantidade">1</output><button id="mMais" aria-label="Aumentar quantidade"><svg class="icone"><use href="#i-mais"/></svg></button></div></div>
+        <div class="linha"><div><div class="nome" id="mNome">Sua marmita</div><div class="kc" id="mKcal"></div></div></div>
+        <div class="iguais"><span class="tit-iguais" id="h-q">Quantas iguais?</span><div class="linha"><div class="qtd" role="group" aria-labelledby="h-q"><button id="mMenos" aria-label="Diminuir quantidade" disabled><svg class="icone"><use href="#i-menos"/></svg></button><output id="mQ" class="num" aria-label="Quantidade">1</output><button id="mMais" aria-label="Aumentar quantidade"><svg class="icone"><use href="#i-mais"/></svg></button></div><div class="valor num" id="mValor" aria-live="polite">—</div></div></div>
         <button class="bt prim cheio" id="mAdd">Adicionar à sacola</button>
-        <div class="guardar"><button class="bt leve cheio" id="favAbre" aria-expanded="false" aria-controls="favForm"><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg>Salvar nas favoritas</button><form id="favForm" hidden><label class="sr" for="favNome">Nome da favorita</label><input class="ent" id="favNome" maxlength="24" enterkeyhint="done" placeholder="Ex.: Meu almoço…"><button class="bt" type="submit">Salvar</button></form></div>
       </div>
     </div>
     <div class="nav"><button class="bt leve" id="mVolta" hidden>Voltar</button><button class="bt prim" id="mSegue">Continuar</button></div>
@@ -120,7 +133,8 @@
 <section class="tela" id="ajustar" aria-labelledby="t-ajustar">
   <div class="faixa"><div><h1 id="t-ajustar">Do seu jeito</h1><p id="ajSub"></p></div><img class="bol"  src="img/bolota/v9/chef.webp" width="368" height="400" alt=""></div>
   <div id="ajTam"></div>
-  <p style="color:var(--apoio);margin:16px 0">Toque no que quiser trocar ou tirar. Toda marmita leva também 80 g de legumes.</p>
+  <p style="color:var(--apoio);margin:16px 0">Toque no que quiser trocar ou tirar.</p>
+  <div class="extras" style="margin-bottom:16px"><label class="extra"><input type="checkbox" id="ajSemLeg"><span>Sem legumes nas 5 marmitas</span><small id="ajLegG"></small></label></div>
   <div class="lista" id="ajLista"></div>
 </section>
 
@@ -136,11 +150,11 @@
     <div class="campo"><label for="pQtd">Quantas marmitas? <span class="ajuda">(se já souber)</span></label><input class="ent num" id="pQtd" maxlength="4" enterkeyhint="next" name="quantidade" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Ex.: 20…" aria-describedby="e-pQtd"><p class="erro" id="e-pQtd" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Use só números, a partir de 1. Ou deixe em branco.</p></div>
     <fieldset class="campo"><legend>Para quais refeições?</legend><div class="fichas" id="pRef"></div></fieldset>
     <div class="campo"><label for="pNao">O que você não come?</label><input class="ent" id="pNao" maxlength="200" enterkeyhint="next" name="nao-come" placeholder="Ex.: cebola, peixe…"></div>
-    <div class="campo"><label for="pRest">Restrições ou alergias</label><input class="ent" id="pRest" maxlength="200" enterkeyhint="next" name="restricoes" placeholder="Ex.: sem lactose, sem glúten…"></div>
+    <div class="campo"><label for="pRest">Restrições ou alergias</label><input class="ent" id="pRest" maxlength="200" enterkeyhint="next" name="restricoes" placeholder="Ex.: não como porco, alergia a camarão…"></div>
     <div class="campo"><label for="pNome">Seu nome</label><input class="ent" id="pNome" maxlength="80" enterkeyhint="done" name="name" autocomplete="name" placeholder="Ex.: Ana…" aria-describedby="e-pNome"><p class="erro" id="e-pNome" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva seu nome para o orçamento.</p></div>
     <div class="lembrete"><svg class="des" aria-hidden="true"><use href="#d-prancheta"/></svg><p><b>Sua dieta vai pela conversa</b>Envie a mensagem e depois anexe o PDF ou a foto no WhatsApp.</p></div>
     <button class="bt prim cheio" style="margin-top:24px" type="submit"><svg class="icone" aria-hidden="true"><use href="#i-zap"/></svg>Pedir orçamento no WhatsApp</button>
-    <p class="ajuda priv-nota" style="text-align:center">Seu nome fica guardado neste celular. <button type="button" class="link-bt" data-priv>Privacidade</button></p>
+    <p class="ajuda priv-nota" style="text-align:center">Ao pedir o orçamento, você concorda com os <button type="button" class="link-bt" data-termos>termos</button> e com o <button type="button" class="link-bt" data-priv>uso dos seus dados</button>. Seu nome fica guardado neste celular.</p>
   </form>
 </section>
 
@@ -148,6 +162,7 @@
 <section class="tela" id="pronta" aria-labelledby="t-pronta">
   <div class="faixa verde"><div><h1 id="t-pronta">Chega hoje</h1><span class="selo frio"><svg class="des" aria-hidden="true"><use href="#d-gelo"/></svg>Congeladas</span></div><img class="bol" style="height:112px" src="img/bolota/v9/correndo.webp" width="490" height="400" alt=""></div>
   <p class="sobra" id="prontaFechada" hidden></p>
+  <p class="aviso-lista" id="avPronta" hidden></p>
   <div class="lista" id="lPronta"></div>
 </section>
 
@@ -165,10 +180,11 @@
       <fieldset class="campo"><legend><h2 class="sec" style="margin:24px 0 0">Pagamento</h2></legend><div class="fichas" id="pag"></div><p class="ajuda" id="pagAjuda">3% de desconto no Pix.</p></fieldset>
       <div class="campo"><label for="cupom">Cupom <span class="ajuda">(se tiver)</span></label><input class="ent" id="cupom" maxlength="30" enterkeyhint="done" name="cupom" autocapitalize="characters" placeholder="Ex.: BEMVINDO…"><p class="ajuda">O desconto entra na confirmação, pelo WhatsApp.</p></div>
 
+      <h2 class="sec" id="h-receber">Entrega</h2>
+      <fieldset class="campo" id="tipoBox" style="margin-top:0"><legend class="sr">Entrega ou retirada</legend><div class="fichas" id="tipoEnt"></div><p class="ajuda" id="retInfo" hidden></p></fieldset>
       <div id="blocoEntrega">
-        <h2 class="sec">Entrega</h2>
         <p class="misto" id="avisoMisto" hidden>A pronta entrega vai junto com a encomenda. Para receber hoje, peça só pronta entrega.</p>
-        <fieldset class="campo" id="modoBox" style="margin-top:0"><legend>Como receber</legend><div class="fichas" id="modo"></div></fieldset>
+        <fieldset class="campo" id="modoBox"><legend>Quantos dias</legend><div class="fichas" id="modo"></div></fieldset>
         <div class="cal" id="cal" style="margin-top:16px"></div>
         <p class="datas" id="datas" aria-live="polite"></p>
         <div class="reparte" id="reparte" hidden></div>
@@ -178,7 +194,8 @@
 
       <h2 class="sec">Seus dados</h2>
       <p class="ajuda priv-nota">Ficam guardados só neste celular e vão no pedido pelo WhatsApp. <button type="button" class="link-bt" data-priv>Como usamos seus dados</button></p>
-      <div class="campo"><label for="nome">Nome</label><input class="ent" id="nome" maxlength="80" enterkeyhint="next" name="name" autocomplete="name" aria-describedby="e-nome" placeholder="Ex.: Ana Souza…"><p class="erro" id="e-nome" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva seu nome para a entrega.</p></div>
+      <div class="campo"><label for="nome">Nome</label><input class="ent" id="nome" maxlength="80" enterkeyhint="next" name="name" autocomplete="name" aria-describedby="e-nome" placeholder="Ex.: Ana Souza…"><p class="erro" id="e-nome" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva seu nome para o pedido.</p></div>
+      <div id="blocoEnd">
       <div class="campo cep-box"><label for="cep">CEP</label><div class="cep-linha"><input class="ent num" id="cep" maxlength="9" inputmode="numeric" enterkeyhint="next" name="postal-code" autocomplete="postal-code" aria-describedby="cepMsg e-cep" placeholder="00000-000"><a class="cep-sei" href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener">Não sei meu CEP</a></div><p class="ajuda" id="cepMsg" aria-live="polite">Digite o CEP e a gente preenche o endereço.</p><p class="erro" id="e-cep" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>O CEP tem 8 números.</p></div>
       <div class="campo"><label for="rua">Rua</label><input class="ent" id="rua" maxlength="120" enterkeyhint="next" name="address-line1" autocomplete="address-line1" aria-describedby="e-rua" placeholder="Ex.: Av. Brasil…"><p class="erro" id="e-rua" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva a rua.</p></div>
       <div class="end-duas">
@@ -188,6 +205,7 @@
       <div class="end-duas">
         <div class="campo"><label for="bairro">Bairro</label><input class="ent" id="bairro" maxlength="80" enterkeyhint="next" name="address-level3" autocomplete="address-level3" aria-describedby="e-bairro" placeholder="Ex.: Zona 7…"><p class="erro" id="e-bairro" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva o bairro.</p></div>
         <div class="campo"><label for="cidade">Cidade</label><input class="ent" id="cidade" maxlength="60" enterkeyhint="done" name="address-level2" autocomplete="address-level2" aria-describedby="e-cidade" placeholder="Ex.: Maringá…"><p class="erro" id="e-cidade" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva a cidade.</p></div>
+      </div>
       </div>
       <button type="button" class="apaga" id="apaga" hidden>Apagar meus dados deste celular</button>
       <div class="campo"><label for="obs">Alergia ou observação <span class="ajuda">(opcional)</span></label><textarea class="ent" id="obs" maxlength="300" name="obs" placeholder="Ex.: alergia a camarão, interfone 12…"></textarea></div>
@@ -211,6 +229,7 @@
   <button class="bt prim" id="bAcao">Ver sacola</button>
 </div></div>
 
+<div class="dica" id="dica" popover="manual"></div>
 <div class="sr" id="fala" role="status" aria-live="polite"></div>
 <div class="aviso" id="aviso" role="status" aria-live="polite"><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg><span id="avisoTxt"></span><button id="avisoBt" hidden>Desfazer</button></div>
 
@@ -230,10 +249,12 @@
   <p class="lead" id="confLead">O pedido abre pronto no WhatsApp. É só enviar.</p>
   <div class="bilhete"><div class="papel"><div class="alto"><img src="img/cliente/boneco.webp" width="36" height="36" alt="">Dias de Marmita<span class="num" id="confHoje"></span></div><dl id="confDl"></dl></div></div>
   <ul class="prox">
-    <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Confirmamos o pedido e a taxa de entrega pelo WhatsApp.</li>
+    <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Confirmamos o pedido e o valor final pelo WhatsApp.</li>
     <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg><span id="confChega"></span></li>
+    <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Tudo sem glúten e sem lactose.</li>
   </ul>
   <div class="botoes"><a class="bt prim cheio" id="confZap" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-zap"/></svg>Enviar pedido no WhatsApp</a><button class="bt leve cheio" id="confVolta">Voltar e ajustar</button></div>
+  <p class="ajuda priv-nota concorda">Ao enviar, você concorda com os <button type="button" class="link-bt" data-termos>termos do pedido</button> e com o <button type="button" class="link-bt" data-priv>uso dos seus dados</button>.</p>
 </div></dialog>
 
 <!-- texto de privacidade (LGPD): rascunho para o proprietário revisar -->
@@ -242,17 +263,37 @@
   <h2 id="t-priv">Seus dados</h2>
   <p class="lead">O que acontece com o que você digita aqui.</p>
   <ul class="priv">
-    <li><b>Ficam no seu celular.</b> Nome, endereço, sacola, favoritos e últimos pedidos ficam guardados só neste navegador, para você não digitar tudo de novo. O site não tem cadastro e não guarda nada num servidor.</li>
+    <li><b>Ficam no seu celular.</b> Nome, endereço, sacola, favoritos e últimos pedidos ficam guardados só neste navegador, para você não digitar tudo de novo. O site não tem cadastro de clientes e não guarda esses dados num servidor.</li>
     <li><b>O pedido vai pelo WhatsApp.</b> Ao enviar, a mensagem com nome, endereço e pedido abre no seu WhatsApp e só chega até nós se você mandar. Usamos esses dados para preparar, entregar e cobrar o pedido e para falar com você sobre ele.</li>
-    <li><b>O CEP é consultado no ViaCEP.</b> Para preencher o endereço, só o CEP vai para o ViaCEP, um serviço público de consulta de endereços. As fontes do site vêm do Google Fonts.</li>
+    <li><b>O CEP é consultado no ViaCEP.</b> Para preencher o endereço, só o CEP vai para o ViaCEP, um serviço público de consulta de endereços. O cardápio e os preços vêm do nosso banco de dados (Supabase), sem enviar seu nome, endereço ou pedido para ele. O site não usa cookies nem ferramentas de rastreio ou de anúncios.</li>
     <li><b>Você pode apagar.</b> Na sacola, toque em "Apagar meus dados deste celular" (nome, endereço, observação, favoritas e últimos pedidos), ou limpe os dados do site no navegador. Para pedir que a gente apague a conversa e os dados de um pedido, fale com a gente no WhatsApp.</li>
   </ul>
   <p class="ajuda" id="privEmpresa" hidden></p>
   <button class="bt leve cheio" id="privFecha" style="margin-top:8px">Fechar</button>
 </div></dialog>
 
+<!-- termos do pedido: RASCUNHO. As regras (cancelamento, troca, prazos) são dos sócios e precisam da aprovação deles -->
+<dialog class="folha" id="termos" aria-labelledby="t-termos"><div class="dentro">
+  <div class="pega" aria-hidden="true"></div>
+  <h2 id="t-termos">Termos do pedido</h2>
+  <p class="lead">Como funciona pedir por aqui.</p>
+  <ul class="priv">
+    <li><b>O pedido fecha no WhatsApp.</b> O site monta o pedido e abre a conversa. Ele só vale depois que a gente confirmar por lá, com o valor final.</li>
+    <li><b>Preços e fotos.</b> Os valores do site podem mudar e alguns aparecem como "a confirmar". Vale o que for confirmado na conversa. As fotos são ilustrativas e a montagem pode variar um pouco.</li>
+    <li><b>Alergias e restrições.</b> Avise sempre no campo de observação e na conversa. Todos os nossos pratos são sem glúten e sem lactose. Se você tem doença celíaca ou alergia grave, fale com a gente antes de pedir.</li>
+    <li><b>Mudar ou cancelar.</b> Encomendas podem ser canceladas pelo WhatsApp até as 22h30 do dia anterior à entrega. Depois disso a produção já está organizada. Pronta entrega só pode ser cancelada na hora do pedido.</li>
+    <li><b>Chegou errado ou com problema?</b> Avise pelo WhatsApp no mesmo dia, com uma foto. A gente refaz o item ou devolve o valor dele.</li>
+  </ul>
+  <p class="ajuda" id="termosEmpresa" hidden></p>
+  <button class="bt leve cheio" id="termosFecha" style="margin-top:8px">Fechar</button>
+</div></dialog>
+
 <script src="dados.js"></script>
-<script src="loja.js"></script>
-<script src="app.js"></script>
+<script>
+/* internet lenta: o cardápio espera o banco por até 3,5 s. Um toque nesse tempo fica guardado e abre assim que der */
+window.toqueCedo=null;window.cedo=function(e){var b=e.target.closest("[data-ir]");if(!b)return;e.preventDefault();if(toqueCedo)toqueCedo.removeAttribute("aria-busy");toqueCedo=b;b.setAttribute("aria-busy","true")};
+document.addEventListener("click",cedo);
+</script>
+<script src="loja.js" data-depois="app.js"></script>
 </body>
 </html>

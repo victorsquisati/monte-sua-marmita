@@ -12,8 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Painel DdM">
 <link rel="apple-touch-icon" href="../v9/img/bolota/logo.png">
 <link rel="icon" href="../v9/img/bolota/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">
+<link rel="preload" as="font" type="font/woff2" href="../v9/fontes/lilita-one.woff2" crossorigin>
 <link rel="stylesheet" href="admin.css">
 </head>
 <body>
@@ -38,9 +37,11 @@
   <h1>Painel do Dias de Marmita</h1>
   <p class="lead">Aqui você abre e fecha a loja, muda o cardápio, os preços e os dias de entrega.</p>
   <form id="fEntrar" class="cartao" novalidate>
-    <label class="campo"><span>E-mail</span><input type="email" id="eEmail" autocomplete="username" disabled placeholder="disponível com o banco de dados"></label>
-    <p class="nota">O login com e-mail chega junto com o banco de dados. Enquanto isso, o painel funciona em <b>modo demonstração</b>: o que você salvar fica só neste aparelho.</p>
-    <button class="bt prim cheio" type="submit">Entrar na demonstração</button>
+    <label class="campo"><span>E-mail</span><input type="email" id="eEmail" autocomplete="username" inputmode="email" required></label>
+    <label class="campo" id="eSenhaC"><span>Senha</span><span class="com-olho"><input type="password" id="eSenha" aria-label="Senha" autocomplete="current-password" required><button type="button" class="olho" id="eOlho" aria-pressed="false" aria-label="Mostrar a senha">Mostrar</button></span></label>
+    <p class="nota alerta" id="eErro" role="alert" hidden></p>
+    <button class="bt prim cheio" type="submit" id="eBotao">Entrar</button>
+    <p class="nota" id="eNota">Esqueceu a senha ou precisa de acesso para outra pessoa? Fale com quem cuida do site.</p>
   </form>
 </main>
 
@@ -50,14 +51,17 @@
   <div class="w">
     <b class="marca"><img src="../v9/img/bolota/logo.png" width="32" height="32" alt="">Painel</b>
     <a class="bt leve peq" href="../v9/" target="_blank" rel="noopener"><svg class="icone"><use href="#i-site"/></svg>Ver o site</a>
+    <button class="bt leve peq" id="trocaSenha" type="button" hidden>Senha</button>
     <button class="bt leve peq" id="sair" type="button">Sair</button>
   </div>
 </header>
 <p class="demo w" id="demo" hidden><b>Modo demonstração.</b> O que você salvar aparece só neste aparelho. Para valer para os clientes, falta ligar o banco de dados.</p>
+<p class="salvo w" id="salvo" role="status" hidden></p>
 
 <main class="w">
   <!-- LOJA -->
   <section class="aba" id="a-loja" aria-labelledby="t-loja">
+    <div class="falta" id="falta" hidden><b>Falta preencher</b><p>Isso aparece no site para os clientes.</p><div id="faltaLista"></div></div>
     <h1 id="t-loja" class="sr">Loja</h1>
     <div class="status" id="status">
       <div class="st-tx"><b id="stTitulo"></b><span id="stDetalhe"></span></div>
@@ -98,11 +102,32 @@
       <button role="tab" type="button" data-cat="combos" aria-selected="true">Combos</button>
       <button role="tab" type="button" data-cat="pratos" aria-selected="false">Pratos</button>
       <button role="tab" type="button" data-cat="pronta" aria-selected="false">Pronta entrega</button>
+      <button role="tab" type="button" data-cat="monte" aria-selected="false">Monte a sua</button>
     </div>
     <p class="ajuda" id="prodAjuda"></p>
     <ul class="produtos" id="produtos"></ul>
     <button class="bt prim cheio" id="novo" type="button"><svg class="icone"><use href="#i-mais"/></svg><span></span></button>
-    <p class="ajuda">O “Monte a sua” (carboidratos, proteínas, extras e preços por proteína) ainda é ajustado no arquivo dados.js.</p>
+    <div id="monte" hidden>
+      <div class="cartao">
+        <p class="rot">Preço da marmita pela proteína <small>carboidrato incluso; o acréscimo de cada carboidrato soma por cima</small></p>
+        <div class="mprecos" id="mPrecos"></div>
+        <label class="campo"><span>Carbo extra (R$) <small>porção do P, um por marmita; o cliente escolhe qual. 0 = não oferece</small></span><input type="text" id="mCxPreco" inputmode="decimal"></label>
+        <p class="rot">Proteína a mais, 50 g (R$) <small>preço pelo tipo. 0 = não oferece</small></p>
+        <div class="mprecos dois" id="mProtExtra"></div>
+        <label class="campo"><span>Descrição dos legumes <small>aparece ao tocar no “i”</small></span><textarea id="mDescLeg" rows="3" maxlength="300"></textarea></label>
+        <label class="campo"><span>Calorias dos legumes (kcal) <small>a porção de legumes de cada marmita</small></span><input type="text" id="mLegKcal" inputmode="numeric" placeholder="Vazio = sem valor"></label>
+        <p class="nota">As calorias da marmita aparecem no site enquanto o cliente monta, somando cada ingrediente pelo tamanho. Só aparecem quando todos os itens escolhidos têm valor.</p>
+      </div>
+      <h2 class="mtit">Carboidratos</h2>
+      <ul class="produtos" id="m-carbos"></ul>
+      <button class="bt leve cheio" id="mNovo-carbos" type="button"><svg class="icone"><use href="#i-mais"/></svg>Novo carboidrato</button>
+      <h2 class="mtit">Proteínas</h2>
+      <ul class="produtos" id="m-prots"></ul>
+      <button class="bt leve cheio" id="mNovo-prots" type="button"><svg class="icone"><use href="#i-mais"/></svg>Nova proteína</button>
+      <h2 class="mtit">Extras</h2>
+      <ul class="produtos" id="m-extras"></ul>
+      <button class="bt leve cheio" id="mNovo-extras" type="button"><svg class="icone"><use href="#i-mais"/></svg>Novo extra</button>
+    </div>
   </section>
 
   <!-- ENTREGA -->
@@ -118,7 +143,7 @@
       <p class="nota">Depois desse horário, o primeiro dia de entrega no calendário passa a ser o seguinte.</p>
     </div>
 
-    <h2 class="sec">Datas sem entrega <small>feriados, folgas</small></h2>
+    <h2 class="sec">Datas sem entrega <small>feriados, folgas ou dia lotado</small></h2>
     <div class="cartao">
       <div class="linha-add"><input type="date" id="enData" aria-label="Data sem entrega"><button class="bt leve" type="button" id="enDataAdd">Adicionar</button></div>
       <ul class="lista-x" id="enDatas"></ul>
@@ -135,6 +160,22 @@
       <label class="campo"><span>Máximo de dias de entrega num pedido</span><input type="number" id="enMaxDias" min="1" max="7" inputmode="numeric"></label>
       <label class="campo"><span>Quantos dias para frente o calendário mostra</span><input type="number" id="enJanela" min="7" max="120" inputmode="numeric"></label>
     </div>
+
+    <h2 class="sec">Taxa de entrega <small>cobrada em cada entrega</small></h2>
+    <div class="cartao">
+      <label class="campo"><span>Maringá e região (R$) <small>toda cidade que não estiver na lista abaixo</small></span><input type="text" id="enTaxa" inputmode="decimal"></label>
+      <p class="rot" style="margin-top:12px">Cidades com taxa própria</p>
+      <ul class="lista-x" id="enTaxas"></ul>
+      <div class="linha-add"><input type="text" id="enCid" class="cid" placeholder="Cidade, ex.: Sarandi" aria-label="Cidade" maxlength="40"><input type="text" id="enCidTaxa" placeholder="R$" aria-label="Taxa da cidade" inputmode="decimal" class="curto"><button class="bt leve" type="button" id="enCidAdd">Adicionar</button></div>
+      <p class="nota">O site usa a cidade do endereço do cliente. Pedido em 2 dias paga 2 taxas.</p>
+    </div>
+
+    <h2 class="sec">Retirada no local</h2>
+    <div class="cartao">
+      <label class="chave"><input type="checkbox" id="enRet"><span>Cliente pode retirar, sem taxa</span></label>
+      <label class="campo" id="enRetEndL"><span>Endereço de retirada</span><input type="text" id="enRetEnd" maxlength="200" placeholder="Ex.: Rua X, 123 - Zona 7"></label>
+      <p class="nota" id="enRetNota">Sem endereço, o site diz que ele é combinado pelo WhatsApp.</p>
+    </div>
   </section>
 
   <!-- AJUSTES -->
@@ -143,9 +184,9 @@
     <h2 class="sec">WhatsApp e empresa</h2>
     <div class="cartao">
       <label class="campo"><span>WhatsApp que recebe os pedidos</span><input type="tel" id="ajZap" inputmode="numeric" placeholder="44 99999-9999" autocomplete="off"><small class="erro" id="ajZapErro" hidden>Coloque DDD e número, com 10 ou 11 dígitos.</small></label>
-      <p class="nota alerta" id="ajZapVazio" hidden>Sem o número, o pedido abre no WhatsApp do cliente sem destinatário. Coloque antes de divulgar o site.</p>
+      <p class="nota alerta" id="ajZapVazio" hidden>Sem o número aqui, os pedidos vão para o número padrão do site. Coloque o de vocês.</p>
       <label class="campo"><span>Nome da empresa</span><input type="text" id="ajNome"></label>
-      <div class="duas">
+      <div class="duas junta">
         <label class="campo"><span>CNPJ</span><input type="text" id="ajCnpj" inputmode="numeric"></label>
         <label class="campo"><span>Contato <small>(e-mail ou telefone)</small></span><input type="text" id="ajContato"></label>
       </div>
@@ -167,6 +208,7 @@
     <h2 class="sec">Limites do pedido</h2>
     <div class="cartao">
       <label class="campo"><span>Pedido mínimo (R$) <small>0 = sem mínimo</small></span><input type="text" id="ajMin" inputmode="decimal"></label>
+      <label class="campo"><span>Cardápio “a partir de” (R$) <small>na tela inicial · 0 = calcula pelo menor preço</small></span><input type="text" id="ajAPartir" inputmode="decimal"></label>
       <label class="campo"><span>Máximo de marmitas por pedido <small>acima disso, combinar no WhatsApp</small></span><input type="number" id="ajMax" min="1" inputmode="numeric"></label>
       <label class="campo"><span>Máximo de unidades iguais por item</span><input type="number" id="ajQmax" min="1" max="999" inputmode="numeric"></label>
     </div>
@@ -224,9 +266,9 @@
       </div>
     </div>
     <label class="campo"><span>Nome</span><input type="text" id="edNome" maxlength="60" required><small class="erro" id="edNomeErro" hidden></small></label>
-    <label class="campo" id="edDescL"><span>Descrição</span><input type="text" id="edDesc" maxlength="90"></label>
+    <label class="campo" id="edDescL"><span>Descrição</span><textarea id="edDesc" rows="3" maxlength="300"></textarea></label>
     <fieldset class="campo" id="edItensF"><legend>As 5 marmitas <small>escreva “Carboidrato com proteína”</small></legend><div id="edItens"></div><small class="erro" id="edItensErro" hidden>Escreva cada marmita como “Arroz com frango grelhado”.</small></fieldset>
-    <fieldset class="campo" id="edPrecosF"><legend>Preço</legend>
+    <fieldset class="campo" id="edPrecosF"><legend>Preço <small id="edPrecoDica">deixe vazio o tamanho que não existe</small></legend>
       <div class="tres" id="edPrecos3">
         <label class="campo"><span>P</span><input type="text" id="edPP" inputmode="decimal" placeholder="0,00"></label>
         <label class="campo"><span>M</span><input type="text" id="edPM" inputmode="decimal" placeholder="0,00"></label>
@@ -262,6 +304,28 @@
 </dialog>
 
 
+<dialog class="folha" id="edM" aria-labelledby="emTitulo">
+  <form method="dialog" class="dentro" id="fEdM" novalidate>
+    <header><h2 id="emTitulo"></h2><button type="button" class="fechar" id="emFecha" aria-label="Fechar"><svg class="icone"><use href="#i-x"/></svg></button></header>
+    <div class="foto-ed" id="emFotoF">
+      <div class="moldura" id="emFoto"></div>
+      <div class="botoes">
+        <label class="bt leve"><input type="file" id="emArquivo" accept="image/*" class="sr"><svg class="icone"><use href="#i-foto"/></svg>Trocar foto</label>
+        <button class="bt leve" type="button" id="emSemFoto">Tirar foto</button>
+      </div>
+    </div>
+    <label class="campo"><span>Nome</span><input type="text" id="emNome" maxlength="50"><small class="erro" id="emNomeErro" hidden></small></label>
+    <label class="campo" id="emPrecoL"><span id="emPrecoR"></span><input type="text" id="emPreco" inputmode="decimal" placeholder="0,00"><small class="erro" id="emPrecoErro" hidden>Coloque um valor de 0 em diante.</small></label>
+    <label class="campo" id="emTipoL"><span>Tipo <small>define o preço da marmita e o filtro no site</small></span><select id="emTipo"></select></label>
+    <label class="campo" id="emDescL"><span>Descrição <small>aparece ao segurar o dedo ou tocar no “i” (opcional)</small></span><textarea id="emDesc" rows="3" maxlength="300"></textarea></label>
+    <label class="campo"><span id="emKcalR"></span><input type="text" id="emKcal" inputmode="numeric" placeholder="Ex.: 130"><small class="erro" id="emKcalErro" hidden>Coloque um número de 0 a 5000, ou deixe vazio.</small></label>
+    <label class="chave"><input type="checkbox" id="emMostra"><span>Mostrar no site</span></label>
+    <div class="pe">
+      <button class="bt prim cheio" type="button" id="emSalva">Salvar</button>
+      <button class="bt leve perigo cheio" type="button" id="emApaga">Excluir</button>
+    </div>
+  </form>
+</dialog>
 <dialog class="folha pergunta" id="pergunta" aria-describedby="pgTexto">
   <div class="dentro">
     <p id="pgTexto"></p>
@@ -271,9 +335,24 @@
     </div>
   </div>
 </dialog>
+<dialog class="folha pergunta" id="senha" aria-labelledby="snTitulo">
+  <form class="dentro" id="fSenha" novalidate>
+    <header><h2 id="snTitulo">Trocar senha</h2><button type="button" class="fechar" id="snFecha" aria-label="Fechar"><svg class="icone"><use href="#i-x"/></svg></button></header>
+    <input type="email" id="snEmail" autocomplete="username" hidden>
+    <label class="campo"><span>Nova senha</span><input type="password" id="snNova" autocomplete="new-password" minlength="8" required></label>
+    <label class="campo"><span>Repita a nova senha</span><input type="password" id="snRepete" autocomplete="new-password" required></label>
+    <p class="nota">Use pelo menos 8 letras, números ou símbolos. Depois de trocar, entre com a nova senha em qualquer aparelho.</p>
+    <p class="nota alerta" id="snErro" role="alert" hidden></p>
+    <div class="pe">
+      <button class="bt prim cheio" type="submit" id="snSalva">Trocar senha</button>
+      <button class="bt leve cheio" type="button" id="snCancela">Cancelar</button>
+    </div>
+  </form>
+</dialog>
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
 <script src="../v9/dados.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="../v9/loja.js"></script>
 <script src="admin.js"></script>
 </body>

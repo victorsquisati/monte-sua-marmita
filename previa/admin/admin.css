@@ -1,3 +1,4 @@
+@font-face{font-family:"Lilita One";font-style:normal;font-weight:400;font-display:swap;src:url(../v9/fontes/lilita-one.woff2) format("woff2")}
 /* Dias de Marmita · painel do dono. Mesmas cores e letras do site (v9/estilo.css). */
 :root{
   --creme:#FBF1D6; --papel:#FFFBF0; --branco:#FFFFFF;
@@ -97,8 +98,8 @@ h2.sec small{font-weight:400;font-size:14px;color:var(--apoio);margin-left:4px}
 .excecao button{font-weight:600;color:var(--verde);min-height:36px}
 
 /* abas de produto */
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:rgba(30,23,18,.07)}
-.seg button{min-height:44px;border-radius:10px;font-weight:600;font-size:14px;color:var(--apoio)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:rgba(30,23,18,.07)}
+.seg button{min-height:44px;padding:4px 2px;border-radius:10px;font-weight:600;font-size:14px;line-height:1.15;color:var(--apoio)}
 .seg button[aria-selected=true]{background:var(--papel);color:var(--tinta);box-shadow:var(--anel)}
 .produtos{list-style:none;padding:0;display:grid;gap:8px;margin:12px 0 16px}
 .produtos li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:16px;background:var(--papel);box-shadow:var(--anel)}
@@ -168,3 +169,28 @@ h2.sec small{font-weight:400;font-size:14px;color:var(--apoio);margin-left:4px}
 .pergunta p{font-size:17px;line-height:1.45}
 .bt.prim.perigo{background:var(--erro);color:var(--branco);box-shadow:none}
 .nota.alerta{color:var(--erro);font-weight:500}
+.salvo{margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--erro-fundo);color:var(--erro);font-size:14px;line-height:1.4;font-weight:500}
+@media (max-width:400px){.topo .bt.peq .icone{display:none}}   /* celular estreito: cabem Painel, Ver o site, Senha e Sair */
+/* Monte a sua */
+.mtit{font-size:17px;font-weight:700;margin:22px 0 0}
+.mprecos{display:grid;gap:8px}
+.mprecos .mlinha{display:grid;grid-template-columns:minmax(58px,1fr) repeat(3,minmax(0,76px));gap:6px;align-items:center}
+.mprecos .mcab span{font-size:13px;font-weight:600;color:var(--apoio);text-align:center}
+.mprecos input{width:100%;min-height:44px;padding:8px;border-radius:10px;border:1px solid var(--linha-forte);background:var(--branco);font-size:16px;text-align:center}
+.produtos li.sem-mini{grid-template-columns:minmax(0,1fr) auto}
+.campo select{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--linha-forte);background:var(--branco);font-size:16px}
+.linha-add input.curto{flex:0 0 76px}
+/* título das colunas só na primeira faixa de desconto; nas outras continua para o leitor de tela */
+.faixas li+li label{font-size:0;gap:0}
+/* CNPJ e contato inteiros no celular */
+@media (max-width:520px){.duas.junta{grid-template-columns:1fr}.linha-add:has(.cid){flex-wrap:wrap}.linha-add input.cid{flex:1 0 100%}.linha-add input.cid~.curto{flex:1 1 0}}
+/* mostrar a senha */
+.com-olho{position:relative;display:block}
+.com-olho input{padding-right:96px}
+.olho{position:absolute;right:4px;top:0;height:100%;min-width:44px;padding:0 12px;font-size:14px;font-weight:600;color:var(--verde);border-radius:10px}
+/* o que falta preencher */
+.falta{padding:16px;margin-bottom:16px;border-radius:20px;background:#FBE7AE}
+.falta p{margin:2px 0 12px;font-size:14px;color:var(--apoio)}
+.falta div{display:flex;flex-wrap:wrap;gap:8px}
+.mprecos.dois .mlinha{grid-template-columns:minmax(0,1fr) 96px}
+.campo textarea{width:100%;min-height:88px;padding:10px 14px;border-radius:12px;border:1px solid var(--linha-forte);background:var(--branco);font-size:16px;line-height:1.45;font-family:inherit;color:inherit;resize:vertical}
