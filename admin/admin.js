@@ -106,6 +106,7 @@ async function abreComSessao(){
   }catch(e){mostraEntrar("Não deu para falar com o banco de dados. Confira a internet e tente de novo.");return}
   $("sair").title=session.user.email;mostraPainel();erroEntrar("");if(pendente)envia();
 }
+$("eOlho").onclick=()=>{const v=$("eSenha").type==="password";$("eSenha").type=v?"text":"password";$("eOlho").textContent=v?"Esconder":"Mostrar";$("eOlho").setAttribute("aria-label",v?"Esconder a senha":"Mostrar a senha");$("eOlho").setAttribute("aria-pressed",v);$("eSenha").focus()};
 $("fEntrar").onsubmit=async e=>{
   e.preventDefault();
   if(MODO_DEMO){sessao.poe(true);mostraPainel();return}
@@ -160,6 +161,7 @@ $("fSenha").onsubmit=async e=>{
 /* ---------- abas ---------- */
 const ABAS=["loja","prod","ent","aj"];
 function vaiAba(a){
+  pintaFalta();
   if(!ABAS.includes(a))a="loja";
   ABAS.forEach(x=>$("a-"+x).hidden=x!==a);
   document.querySelectorAll(".abas button").forEach(b=>b.dataset.aba===a?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
@@ -187,7 +189,16 @@ function pintaStatus(){
   const E=$("stExcecao"),ex=s.modo==="horario"&&s.excecao&&s.excecao.data===hoje;E.hidden=!ex;
   if(ex){E.replaceChildren(el("span",{textContent:s.excecao.aberto?"Hoje a loja fica aberta fora do horário.":"Hoje a loja fica fechada o dia todo."}),el("button",{type:"button",textContent:"Voltar ao horário normal",onclick:()=>{s.excecao=null;grava();pintaStatus()}}))}
 }
+/* 5544991234567 → (44) 99123-4567 */
+const fmtZap=z=>{const d=z.startsWith("55")&&z.length>=12?z.slice(2):z,m=/^(\d{2})(\d{4,5})(\d{4})$/.exec(d);return m?`(${m[1]}) ${m[2]}-${m[3]}`:d};
+/* dados que o cliente vê e ainda estão vazios: aparecem na primeira aba, com um toque para ir ao campo */
+function pintaFalta(){
+  const f=[!D.whatsapp&&["WhatsApp","aj","ajZap"],!D.empresa.cnpj&&["CNPJ","aj","ajCnpj"],!D.empresa.contato&&["Contato","aj","ajContato"],D.entrega.retirada&&!D.entrega.endRetirada&&["Endereço de retirada","ent","enRetEnd"]].filter(Boolean);
+  $("falta").hidden=!f.length;
+  $("faltaLista").replaceChildren(...f.map(([n,a,id])=>el("button",{type:"button",className:"bt leve peq",textContent:n,onclick:()=>{vaiAba(a);$(id).scrollIntoView({block:"center"});$(id).focus({preventScroll:true})}})));
+}
 function desenhaLoja(){
+  pintaFalta();
   const s=D.status;
   document.querySelectorAll("[name=modo]").forEach(r=>{r.checked=r.value===(s.modo==="horario"?"horario":"manual");r.onchange=()=>{s.modo=r.value;$("horario").hidden=s.modo!=="horario";grava();pintaStatus()}});
   $("horario").hidden=s.modo!=="horario";
@@ -423,9 +434,9 @@ function numero(id,le,poe,min,max,fator=1){   // campo numérico que salva ao sa
 
 /* ======================= AJUSTES ======================= */
 function desenhaAjustes(){
-  const z=D.whatsapp||"";$("ajZap").value=z.startsWith("55")&&z.length>=12?z.slice(2):z;$("ajZapVazio").hidden=!!z;
+  const z=D.whatsapp||"";$("ajZap").value=fmtZap(z);$("ajZapVazio").hidden=!!z;
   $("ajZap").onchange=()=>{const d=$("ajZap").value.replace(/\D/g,"").replace(/^0+/,"").replace(/^55(?=\d{10,11}$)/,"");const ok=!d||d.length===10||d.length===11;
-    $("ajZap").setAttribute("aria-invalid",!ok);$("ajZapErro").hidden=ok;if(!ok)return;D.whatsapp=d?"55"+d:"";$("ajZapVazio").hidden=!!d;grava(d?"WhatsApp salvo":"WhatsApp apagado")};
+    $("ajZap").setAttribute("aria-invalid",!ok);$("ajZapErro").hidden=ok;if(!ok)return;D.whatsapp=d?"55"+d:"";$("ajZap").value=fmtZap(D.whatsapp);$("ajZapVazio").hidden=!!d;grava(d?"WhatsApp salvo":"WhatsApp apagado")};
   [["ajNome","nome"],["ajCnpj","cnpj"],["ajContato","contato"]].forEach(([id,k])=>{$(id).value=D.empresa[k]||"";$(id).onchange=()=>{D.empresa[k]=$(id).value.trim();if(k==="nome"&&!D.empresa.nome){D.empresa.nome=LOJA_PADRAO.empresa.nome;$(id).value=D.empresa.nome}grava()}});
   const pg=D.pagamento;
   const pintaFormas=()=>$("ajFormas").replaceChildren(...pg.formas.map((f,i)=>{const x=el("button",{type:"button",innerHTML:ic("x"),onclick:()=>{if(pg.formas.length<2){aviso("Deixe pelo menos uma forma de pagamento",true);return}pg.formas.splice(i,1);grava();pintaFormas()}});x.setAttribute("aria-label",`Tirar ${f}`);return el("li",{},f,x)}));

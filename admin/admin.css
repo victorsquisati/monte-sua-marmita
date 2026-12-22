@@ -180,3 +180,15 @@ h2.sec small{font-weight:400;font-size:14px;color:var(--apoio);margin-left:4px}
 .produtos li.sem-mini{grid-template-columns:minmax(0,1fr) auto}
 .campo select{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--linha-forte);background:var(--branco);font-size:16px}
 .linha-add input.curto{flex:0 0 76px}
+/* título das colunas só na primeira faixa de desconto; nas outras continua para o leitor de tela */
+.faixas li+li label{font-size:0;gap:0}
+/* CNPJ e contato inteiros no celular */
+@media (max-width:520px){.duas.junta{grid-template-columns:1fr}.linha-add:has(.cid){flex-wrap:wrap}.linha-add input.cid{flex:1 0 100%}.linha-add input.cid~.curto{flex:1 1 0}}
+/* mostrar a senha */
+.com-olho{position:relative;display:block}
+.com-olho input{padding-right:96px}
+.olho{position:absolute;right:4px;top:0;height:100%;min-width:44px;padding:0 12px;font-size:14px;font-weight:600;color:var(--verde);border-radius:10px}
+/* o que falta preencher */
+.falta{padding:16px;margin-bottom:16px;border-radius:20px;background:#FBE7AE}
+.falta p{margin:2px 0 12px;font-size:14px;color:var(--apoio)}
+.falta div{display:flex;flex-wrap:wrap;gap:8px}

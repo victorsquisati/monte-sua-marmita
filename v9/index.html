@@ -12,8 +12,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dias de Marmita">
-<link rel="apple-touch-icon" href="img/bolota/logo.png">
-<link rel="icon" href="img/bolota/logo.png">
+<!-- cartão que aparece quando o link é mandado no WhatsApp ou no Instagram. Endereço completo: trocar quando o site tiver domínio próprio -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Dias de Marmita · Faça seu pedido">
+<meta property="og:description" content="Marmitas saudáveis em Maringá. Escolha, agende e envie pelo WhatsApp.">
+<meta property="og:url" content="https://victorsquisati.github.io/monte-sua-marmita/v9/">
+<meta property="og:image" content="https://victorsquisati.github.io/monte-sua-marmita/v9/img/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bolota, o mascote da Dias de Marmita, ao lado da frase Seus dias, resolvidos.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="img/icone-180.png">
+<link rel="icon" type="image/png" href="img/icone-64.png">
 <link rel="preload" as="font" type="font/woff2" href="fontes/lilita-one.woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
 </head>
@@ -64,11 +75,11 @@
     <div class="cena" id="cena" aria-hidden="true"><img class="a"  src="img/bolota/v9/treino.webp" width="358" height="400" alt=""><img class="b"  src="img/bolota/v9/forte.webp" width="300" height="400" alt=""></div>
   </div>
   <p class="estado" id="estado" role="status"></p>
-  <ul class="sem" aria-label="Todos os pratos"><li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Sem glúten</li><li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Sem lactose</li></ul>
+  <ul class="da-casa" aria-label="Todos os pratos"><li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Sem glúten</li><li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Sem lactose</li></ul>
   <button class="denovo" hidden></button>
   <div class="entradas">
     <button class="entrada grande" data-ir="padroes">
-      <div><b>Cardápio</b><span>Combos, pratos ou monte o&nbsp;seu.</span></div>
+      <div><b>Cardápio</b><span>Combos, pratos ou monte a&nbsp;sua.</span></div>
       <span class="preco"><span id="aPartir">A partir de R$&nbsp;19,50</span><i aria-hidden="true"><svg class="icone"><use href="#i-avanca"/></svg></i></span>
     </button>
     <button class="entrada menor cinza" data-ir="personal"><div><b>Personalizadas</b><span>Sob medida.</span></div><img class="fig"  src="img/bolota/v9/pensando.webp" width="246" height="400" alt=""><span class="pe">Orçamento<i aria-hidden="true"><svg class="icone"><use href="#i-avanca"/></svg></i></span></button>
@@ -78,6 +89,7 @@
   <ol class="tres" id="tres"><li><svg class="des" aria-hidden="true"><use href="#d-marmita"/></svg><span><b>Escolha suas marmitas</b>Combo, prato ou monte a sua.</span></li><li><svg class="des" aria-hidden="true"><use href="#d-cal"/></svg><span><b>Agende a entrega</b><span id="aPartirDia">Dia e horário, a partir de amanhã.</span></span></li><li><svg class="des" aria-hidden="true"><use href="#d-zap"/></svg><span><b>Envie pelo WhatsApp</b>O pedido já vai escrito para a gente.</span></li></ol>
   <ul class="ganhos" id="ganhos"><li class="txt"><b>Desconto progressivo!</b><span>Quanto mais marmita, mais barato!</span></li><li><b>3%</b><span>Desconto extra pagando no Pix!</span></li></ul>
   </div>
+  <p class="duvida" id="duvida" hidden><a class="bt leve" id="duvidaZap" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-zap"/></svg>Fale com a gente</a></p>
   <p class="rodape"><a href="https://www.instagram.com/diasdemarmita_/" rel="noopener">@diasdemarmita_</a> no Instagram · <button type="button" class="link-bt" data-priv>Privacidade</button> · <button type="button" class="link-bt" data-termos>Termos</button></p>
 </section>
 
@@ -87,15 +99,15 @@
   <div class="abas" role="tablist" aria-label="Tipo de pedido">
     <button role="tab" id="ab-combos" aria-controls="pn-combos" aria-selected="true">Combos</button>
     <button role="tab" id="ab-pratos" aria-controls="pn-pratos" aria-selected="false" tabindex="-1">Pratos</button>
-    <button role="tab" id="ab-monte" aria-controls="pn-monte" aria-selected="false" tabindex="-1">Monte o seu</button>
+    <button role="tab" id="ab-monte" aria-controls="pn-monte" aria-selected="false" tabindex="-1">Monte a sua</button>
   </div>
   <div class="painel" id="pn-combos" role="tabpanel" aria-labelledby="ab-combos"><p class="intro">Cinco marmitas em cada combo.</p><div class="filtro restr" role="group" aria-label="Filtrar por restrição" hidden></div><div class="lista" id="lCombos"></div></div>
-  <div class="painel" id="pn-pratos" role="tabpanel" aria-labelledby="ab-pratos" hidden><div class="filtro restr" role="group" aria-label="Filtrar por restrição" hidden></div><div class="lista" id="lPratos"></div></div>
+  <div class="painel" id="pn-pratos" role="tabpanel" aria-labelledby="ab-pratos" hidden><div class="filtro restr" role="group" aria-label="Filtrar por restrição" hidden></div><p class="aviso-lista" id="avPratos" hidden></p><div class="lista" id="lPratos"></div></div>
   <div class="painel" id="pn-monte" role="tabpanel" aria-labelledby="ab-monte" hidden>
     <div id="mPassos">
     <div class="favs" id="favs" hidden><h2>Suas favoritas</h2><ul></ul></div>
     <div class="etapas" id="etapas" role="group" aria-label="Etapas da marmita"><span class="fio" aria-hidden="true"><i></i></span><button type="button" data-vai="h-tam"><em aria-hidden="true"><b>1</b><svg class="icone"><use href="#i-ok"/></svg></em>Tamanho</button><button type="button" data-vai="h-carbo"><em aria-hidden="true"><b>2</b><svg class="icone"><use href="#i-ok"/></svg></em>Carbo</button><button type="button" data-vai="h-prot"><em aria-hidden="true"><b>3</b><svg class="icone"><use href="#i-ok"/></svg></em>Proteína</button><button type="button" data-vai="mResumo"><em aria-hidden="true"><b>4</b><svg class="icone"><use href="#i-ok"/></svg></em>Finalizar</button></div>
-    <div class="palco" id="palco" aria-hidden="true"><div class="bandeja"><span id="fProt">Proteína</span><span id="fCarbo">Carbo</span><span class="tem" style="background-image:url(img/comida/legumes.webp)"></span></div><img class="bol" id="mBol" src="img/bolota/v9/joinha.webp" width="284" height="400" alt=""></div>
+    <div class="palco" id="palco" aria-hidden="true"><div class="bandeja"><span id="fLeg" class="tem">Sem legumes</span><span id="fCarbo">Carboidrato</span><span id="fProt">Proteína</span></div><img class="bol" id="mBol" src="img/bolota/v9/joinha.webp" width="284" height="400" alt=""></div>
     <div class="passo"><h2 class="sec" id="h-tam">Qual tamanho?</h2><div class="tam" role="radiogroup" aria-labelledby="h-tam" id="mTam"></div></div>
     <div class="passo" hidden><h2 class="sec" id="h-carbo">Qual carboidrato?</h2><div class="grade" role="radiogroup" aria-labelledby="h-carbo" id="mCarbo"></div></div>
     <div class="passo" hidden><h2 class="sec" id="h-prot">Qual proteína?</h2><div class="filtro" id="mFiltro" role="group" aria-label="Filtrar proteínas"></div><div class="grade" role="radiogroup" aria-labelledby="h-prot" id="mProt"></div></div>
@@ -149,6 +161,7 @@
 <section class="tela" id="pronta" aria-labelledby="t-pronta">
   <div class="faixa verde"><div><h1 id="t-pronta">Chega hoje</h1><span class="selo frio"><svg class="des" aria-hidden="true"><use href="#d-gelo"/></svg>Congeladas</span></div><img class="bol" style="height:112px" src="img/bolota/v9/correndo.webp" width="490" height="400" alt=""></div>
   <p class="sobra" id="prontaFechada" hidden></p>
+  <p class="aviso-lista" id="avPronta" hidden></p>
   <div class="lista" id="lPronta"></div>
 </section>
 
@@ -273,6 +286,11 @@
 </div></dialog>
 
 <script src="dados.js"></script>
+<script>
+/* internet lenta: o cardápio espera o banco por até 3,5 s. Um toque nesse tempo fica guardado e abre assim que der */
+window.toqueCedo=null;window.cedo=function(e){var b=e.target.closest("[data-ir]");if(!b)return;e.preventDefault();if(toqueCedo)toqueCedo.removeAttribute("aria-busy");toqueCedo=b;b.setAttribute("aria-busy","true")};
+document.addEventListener("click",cedo);
+</script>
 <script src="loja.js" data-depois="app.js"></script>
 </body>
 </html>

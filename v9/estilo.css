@@ -225,7 +225,7 @@ textarea.ent{min-height:96px;resize:vertical}
 .cal .mes button:disabled{color:var(--linha-forte);pointer-events:none}
 .cal .sem,.cal .dias{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
 .cal .sem span{font-size:12px;font-weight:600;color:var(--apoio);padding:4px 0}
-.cal .dias button{height:44px;border-radius:50%;font-size:15px;font-variant-numeric:tabular-nums;transition:background-color .15s}
+.cal .dias button{height:44px;width:min(100%,44px);justify-self:center;border-radius:var(--r-pill);font-size:15px;font-variant-numeric:tabular-nums;transition:background-color .15s}
 .cal .dias button:disabled{color:rgba(30,23,18,.35);text-decoration:line-through;pointer-events:none}
 .cal .dias button[aria-pressed=true]{background:var(--verde);color:var(--branco);font-weight:600}
 .cal .dias button.ent2{box-shadow:inset 0 0 0 2px var(--verde)}
@@ -287,7 +287,8 @@ dialog.folha[open]::backdrop{opacity:1;pointer-events:auto}
 .link-bt{display:inline;min-height:0;padding:0;font:inherit;color:var(--mata);font-weight:600;text-decoration:underline;text-underline-offset:3px;background:none}
 .rodape .link-bt{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:inherit}
 .priv-nota{margin:-4px 0 12px;font-size:13px;line-height:1.4}
-.priv-nota .link-bt{display:inline-block;min-height:32px;line-height:32px}
+.priv-nota .link-bt{position:relative;line-height:inherit}
+.priv-nota .link-bt::after{content:"";position:absolute;inset:-12px -4px}
 .concorda{margin:12px 0 0;text-align:center}
 .folha .prox .icone{color:var(--verde);margin-top:2px}
 .folha .botoes{display:grid;gap:8px;margin-top:16px}
@@ -578,9 +579,11 @@ html{scroll-padding-top:76px}
 .palco{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;padding:16px 12px 0 16px;border-radius:24px;background:var(--mostarda);margin-bottom:8px}
 .palco::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--rabiscos) 0 -20px/190px;opacity:.07}
 .palco .bol{height:124px;width:112px;object-position:50% 100%;margin-bottom:6px;transition:scale .4s var(--mola);scale:var(--s,1)}
-.bandeja{display:grid;grid-template:1fr 1fr/1.25fr 1fr;gap:5px;height:112px;margin-bottom:16px;padding:7px;border-radius:20px;background:#2B2420;box-shadow:inset 0 0 0 2px #4A403A,0 10px 16px -8px rgba(84,54,10,.6)}
+.bandeja{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr) minmax(0,1.25fr);gap:5px;height:112px;margin-bottom:16px;padding:7px;border-radius:20px;background:#2B2420;box-shadow:inset 0 0 0 2px #4A403A,0 10px 16px -8px rgba(84,54,10,.6)}
 .bandeja span{border-radius:10px;background:#3B332E center/cover;display:grid;place-items:center;color:rgba(251,241,214,.78);font-size:12px;text-align:center;line-height:1.2}
-.bandeja #fProt{grid-row:1/3;border-radius:13px 10px 10px 13px}
+.bandeja #fLeg{border-radius:13px 8px 8px 13px}.bandeja #fProt{border-radius:8px 13px 13px 8px}
+.bandeja #fLeg{font-size:11px}.bandeja #fLeg.tem{font-size:0;background-image:url(img/comida/legumes.webp)}
+@media (max-width:359px){.palco .bol{width:84px;height:94px}.bandeja span{font-size:10px}.bandeja #fLeg:not(.tem){font-size:9px}}
 .bandeja .tem{font-size:0}
 .bandeja .chega{animation:chega .42s var(--ease-out)}
 @keyframes chega{from{opacity:0;transform:scale(.86)}}
@@ -713,9 +716,9 @@ html{scroll-padding-top:76px}
 #lPronta.parada .linha-prod img,#lPronta.parada .linha-prod .sem-foto{filter:grayscale(.7);opacity:.75}
 #avFechado{background:rgba(179,54,31,.10);color:var(--erro);font-weight:500;margin-top:12px}
 /* selos da casa: todo prato é sem glúten e sem lactose (confirmado pelo cliente) */
-.sem{display:flex;gap:8px;margin:0 0 16px;padding:0;list-style:none}
-.sem li{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:var(--r-pill);background:var(--mostarda-clara,#FBE7AE);color:var(--tinta);font:600 14px/1.2 var(--texto)}
-.sem .icone{width:18px;height:18px;color:var(--verde)}
+.da-casa{display:flex;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.da-casa li{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:var(--r-pill);background:var(--mostarda-clara,#FBE7AE);color:var(--tinta);font:600 14px/1.2 var(--texto)}
+.da-casa .icone{width:18px;height:18px;color:var(--verde)}
 /* opção do Monte a sua sem foto (o dono ainda não colocou) */
 .opc .sem-img{display:grid;place-items:center;width:100%;aspect-ratio:4/3;border-radius:10px;background:var(--creme);color:var(--mata)}
 .opc .sem-img .des{width:44%;height:auto;aspect-ratio:1}
@@ -735,3 +738,10 @@ html{scroll-padding-top:76px}
 .it .fav-form .ent{flex:1;min-width:0}
 .fav-ok{display:inline-flex;align-items:center;gap:4px;color:var(--verde);font-weight:600;text-decoration:none;cursor:default}
 .fav-ok .icone{width:16px;height:16px}
+/* um aviso por lista, no lugar de um selo em cada prato */
+.aviso-lista{margin:0 0 12px;font-size:14px;color:var(--apoio)}
+/* dúvida: caminho direto para a conversa */
+.duvida{margin-top:28px;text-align:center}
+.duvida+.rodape{margin-top:8px}
+/* toque guardado enquanto o cardápio chega (internet lenta) */
+[aria-busy=true]{opacity:.72;transition:opacity .15s}

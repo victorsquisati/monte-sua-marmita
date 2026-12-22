@@ -38,7 +38,7 @@
   <p class="lead">Aqui você abre e fecha a loja, muda o cardápio, os preços e os dias de entrega.</p>
   <form id="fEntrar" class="cartao" novalidate>
     <label class="campo"><span>E-mail</span><input type="email" id="eEmail" autocomplete="username" inputmode="email" required></label>
-    <label class="campo" id="eSenhaC"><span>Senha</span><input type="password" id="eSenha" autocomplete="current-password" required></label>
+    <label class="campo" id="eSenhaC"><span>Senha</span><span class="com-olho"><input type="password" id="eSenha" aria-label="Senha" autocomplete="current-password" required><button type="button" class="olho" id="eOlho" aria-pressed="false" aria-label="Mostrar a senha">Mostrar</button></span></label>
     <p class="nota alerta" id="eErro" role="alert" hidden></p>
     <button class="bt prim cheio" type="submit" id="eBotao">Entrar</button>
     <p class="nota" id="eNota">Esqueceu a senha ou precisa de acesso para outra pessoa? Fale com quem cuida do site.</p>
@@ -61,6 +61,7 @@
 <main class="w">
   <!-- LOJA -->
   <section class="aba" id="a-loja" aria-labelledby="t-loja">
+    <div class="falta" id="falta" hidden><b>Falta preencher</b><p>Isso aparece no site para os clientes.</p><div id="faltaLista"></div></div>
     <h1 id="t-loja" class="sr">Loja</h1>
     <div class="status" id="status">
       <div class="st-tx"><b id="stTitulo"></b><span id="stDetalhe"></span></div>
@@ -160,7 +161,7 @@
       <label class="campo"><span>Maringá e região (R$) <small>toda cidade que não estiver na lista abaixo</small></span><input type="text" id="enTaxa" inputmode="decimal"></label>
       <p class="rot" style="margin-top:12px">Cidades com taxa própria</p>
       <ul class="lista-x" id="enTaxas"></ul>
-      <div class="linha-add"><input type="text" id="enCid" placeholder="Cidade, ex.: Sarandi" aria-label="Cidade" maxlength="40"><input type="text" id="enCidTaxa" placeholder="R$" aria-label="Taxa da cidade" inputmode="decimal" class="curto"><button class="bt leve" type="button" id="enCidAdd">Adicionar</button></div>
+      <div class="linha-add"><input type="text" id="enCid" class="cid" placeholder="Cidade, ex.: Sarandi" aria-label="Cidade" maxlength="40"><input type="text" id="enCidTaxa" placeholder="R$" aria-label="Taxa da cidade" inputmode="decimal" class="curto"><button class="bt leve" type="button" id="enCidAdd">Adicionar</button></div>
       <p class="nota">O site usa a cidade do endereço do cliente. Pedido em 2 dias paga 2 taxas.</p>
     </div>
 
@@ -178,9 +179,9 @@
     <h2 class="sec">WhatsApp e empresa</h2>
     <div class="cartao">
       <label class="campo"><span>WhatsApp que recebe os pedidos</span><input type="tel" id="ajZap" inputmode="numeric" placeholder="44 99999-9999" autocomplete="off"><small class="erro" id="ajZapErro" hidden>Coloque DDD e número, com 10 ou 11 dígitos.</small></label>
-      <p class="nota alerta" id="ajZapVazio" hidden>Sem o número, o pedido abre no WhatsApp do cliente sem destinatário. Coloque antes de divulgar o site.</p>
+      <p class="nota alerta" id="ajZapVazio" hidden>Sem o número aqui, os pedidos vão para o número padrão do site. Coloque o de vocês.</p>
       <label class="campo"><span>Nome da empresa</span><input type="text" id="ajNome"></label>
-      <div class="duas">
+      <div class="duas junta">
         <label class="campo"><span>CNPJ</span><input type="text" id="ajCnpj" inputmode="numeric"></label>
         <label class="campo"><span>Contato <small>(e-mail ou telefone)</small></span><input type="text" id="ajContato"></label>
       </div>

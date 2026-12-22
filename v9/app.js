@@ -3,7 +3,7 @@
    Os valores ficam em dados.js (o padrão) e no painel do dono (/admin), juntados em loja.js.
    Aqui só se dá nome a eles. Produto marcado como oculto no painel não aparece no site. */
 const L = LOJA, visivel = p => p && !p.oculto && p.n;
-const WHATSAPP = String(L.whatsapp||"").replace(/\D/g,"");
+const WHATSAPP = String(L.whatsapp||LOJA_PADRAO.whatsapp||"").replace(/\D/g,"");   // vazio no painel: usa o número padrão, para nenhum pedido sair sem destinatário
 const EMPRESA = L.empresa;
 /* faixas de desconto: só as que dão mais que a faixa anterior (mais marmitas nunca dá menos desconto), da maior para a menor */
 const DESC_QTD = (()=>{let mx=0;return L.pagamento.descQtd.filter(f=>f[1]>0).sort((a,b)=>a[0]-b[0]||b[1]-a[1]).filter(f=>f[1]>mx&&(mx=f[1],true)).reverse()})();
@@ -238,8 +238,8 @@ function cartao(p,tipo,marmitas){
   c.innerHTML=`${p.img?`<div class="foto"><img class="capa" src="${foto(p.img)}" width="840" height="504" loading="lazy" alt="">${fx.top?`<span class="selo">${des("estrela")}Mais pedido</span>`:""}</div>`:""}<header><h3>${p.n}</h3>${!p.img&&fx.top?`<span class="selo">${des("estrela")}Mais pedido</span>`:""}</header><p class="nutri" hidden></p>${p.itens?`<ul>${p.itens.map(i=>`<li>${i}</li>`).join("")}</ul><p class="porcao num"></p>`:`<p class="desc">${p.d}</p>`}<p class="aviso-preco" hidden></p>`;
   let t="M";const bt=document.createElement("button");bt.className="bt prim cheio";
   const av=c.querySelector(".aviso-preco"),nu=c.querySelector(".nutri"),po=c.querySelector(".porcao");
-  const rot=()=>{bt.innerHTML=`Adicionar <span class="num">${brl(p.preco[t])}</span>`;av.hidden=!aConfirmar(tipo,t);av.textContent=tipo==="prato"&&PROVISORIO.pratos?"Preços a confirmar":"Preço do tamanho G a confirmar";
-    const kc=p.kcal&&(p.kcal[t]||`<small class="aviso-preco">calorias do ${t} a confirmar</small>`),nut=[kc,fx.prot&&fx.prot+" de proteína"].filter(Boolean).join(" · ");
+  const rot=()=>{bt.innerHTML=`Adicionar <span class="num">${brl(p.preco[t])}</span>`;av.hidden=t!=="G"||!PROVISORIO.tamanhoG||(tipo==="prato"&&PROVISORIO.pratos);av.textContent="Preço do tamanho G a confirmar";
+    const kc=p.kcal?.[t],nut=[kc,fx.prot&&fx.prot+" de proteína"].filter(Boolean).join(" · ");
     nu.hidden=!nut;nu.innerHTML=nut;
     if(po)po.textContent=`Cada marmita ${t}: ${GRAMAS[t]} g de carbo, ${GRAMAS[t]} g de proteína e ${LEGUMES} g de legumes`};
   c.appendChild(seletorTam(p.preco,"M",x=>{t=x;bt.classList.remove("feito");rot()}));rot();
@@ -311,13 +311,13 @@ function salvaAjuste(){
 
 PRONTA.forEach(p=>{
   const c=document.createElement("div");c.className="linha-prod";
-  c.classList.add("com");c.innerHTML=`${p.img?`<img src="${foto(p.img)}" width="72" height="72" loading="lazy" alt="">`:`<span class="sem-foto" aria-hidden="true">${ic(p.naoMarmita?"doce":"raio")}</span>`}<h2>${p.n}</h2><p>${p.d}</p><span class="num">${brl(p.preco)}${aConfirmar("pronta")?` <small class="aviso-preco">a confirmar</small>`:""}</span>`;
+  c.classList.add("com");c.innerHTML=`${p.img?`<img src="${foto(p.img)}" width="72" height="72" loading="lazy" alt="">`:`<span class="sem-foto" aria-hidden="true">${ic(p.naoMarmita?"doce":"raio")}</span>`}<h2>${p.n}</h2><p>${p.d}</p><span class="num">${brl(p.preco)}</span>`;
   const bt=document.createElement("button");bt.setAttribute("aria-label","Adicionar "+p.n);bt.innerHTML=ic("mais");
   bt.onclick=()=>{if(!estado.aberto){aviso("A pronta entrega volta quando a loja abrir",null,"alerta");return}poe({chave:"pronta|"+p.n,tipo:"pronta",nome:p.n,det:"Pronta entrega",un:p.preco,q:1,marmitas:p.naoMarmita?0:1,img:p.img||null})};
   c.appendChild(bt);$("lPronta").appendChild(c);
 });
 
-/* ---------- monte o seu ---------- */
+/* ---------- monte a sua ---------- */
 const m={tam:"M",carbo:null,prot:null,ext:new Set(),cxOn:false,cx:null,sl:false,q:1};   // cx: carbo extra escolhido · sl: sem legumes
 $("mTam").replaceWith(Object.assign(seletorTam(null,"M",t=>{m.tam=t;monte();reageTam()}),{id:"mTam"}));
 const semFoto=`<span class="sem-img" aria-hidden="true"><svg class="des"><use href="#d-marmita"/></svg></span>`;   // opção sem foto no painel
@@ -375,6 +375,7 @@ function monte(chegou){
   const k=u&&KCAL[`${m.tam}|${m.carbo[0]}|${m.prot[0]}`];
   $("mKcal").textContent=(m.sl?`Tamanho ${m.tam}, sem legumes`:k?`Cerca de ${k} kcal, legumes inclusos`:`Tamanho ${m.tam}, legumes inclusos`)+(aConfirmar("monte",m.tam)?" · preço do G a confirmar":"");
   rolar($("mValor"),u?brl(u*m.q):"—");
+  $("fLeg").classList.toggle("tem",!m.sl);   // tirou os legumes: a divisória fica vazia
   [["fCarbo",m.carbo],["fProt",m.prot]].forEach(([id,x])=>{const e=$(id);e.style.backgroundImage=x?`url(${foto(x[1])})`:"";e.classList.toggle("tem",!!x);if(id===chegou){e.classList.remove("chega");void e.offsetWidth;e.classList.add("chega")}});
   rolar($("mQ"),m.q);$("mMenos").disabled=m.q<=1;
   $("mAdd").textContent=`Adicionar ${m.q>1?m.q+" ":""}à sacola`;
@@ -565,8 +566,9 @@ function desenhaCal(){
   const C=$("cal"),ini=new Date(mesVis),fim=new Date(mesVis.getFullYear(),mesVis.getMonth()+1,0),varios=modo==="varios";
   const podeVoltar=mesVis>new Date(amanha.getFullYear(),amanha.getMonth(),1), podeIr=new Date(mesVis.getFullYear(),mesVis.getMonth()+1,1)<=limite;
   let h=`<div class="mes"><button type="button" id="calAnt" aria-label="Mês anterior" ${podeVoltar?"":"disabled"}>${ic("voltar")}</button><b aria-live="polite">${fmtMes.format(mesVis)}</b><button type="button" id="calProx" aria-label="Próximo mês" ${podeIr?"":"disabled"}>${ic("avanca")}</button></div><div class="sem" aria-hidden="true">${["D","S","T","Q","Q","S","S"].map(d=>`<span>${d}</span>`).join("")}</div><div class="dias">`;
-  for(let i=0;i<ini.getDay();i++)h+="<span></span>";
-  for(let d=1;d<=fim.getDate();d++){const dt=new Date(mesVis.getFullYear(),mesVis.getMonth(),d);const off=!dataBoa(dt);const sel=varios?dias.some(x=>mesmoDia(x,dt)):mesmoDia(dt,dataSel);
+  const d0=Math.max(1,hoje.getFullYear()===ini.getFullYear()&&hoje.getMonth()===ini.getMonth()?hoje.getDate()-hoje.getDay():1);   // semanas que já passaram não aparecem
+  if(d0===1)for(let i=0;i<ini.getDay();i++)h+="<span></span>";
+  for(let d=d0;d<=fim.getDate();d++){const dt=new Date(mesVis.getFullYear(),mesVis.getMonth(),d);const off=!dataBoa(dt);const sel=varios?dias.some(x=>mesmoDia(x,dt)):mesmoDia(dt,dataSel);
     h+=`<button type="button" data-d="${dt.getTime()}" aria-label="${fmtLongo.format(dt)}${off?", indisponível":""}" aria-pressed="${sel}" ${off?"disabled":""}>${d}</button>`}
   h+=`</div>${varios?"":`<div class="atalho"><button type="button" id="calAmanha">${Math.round((amanha-hoje)/864e5)===1?"Amanhã":"Primeiro dia livre"}</button></div>`}`;
   C.innerHTML=h;
@@ -649,7 +651,7 @@ function desenhaSacola(){
     I.appendChild(d);
   });
   const c=contas(),prox=[...DESC_QTD].reverse().find(([n])=>c.n<n),falta=prox&&prox[0]-c.n;
-  $("prog").innerHTML=des("desc")+`<p>${prox?`Falta${falta>1?"m":""} <b class="num">${falta}</b> para ganhar ${pct(prox[1])}`:`Você tem o desconto máximo de ${pct(DESC_QTD[0]?.[1]||0)}`}</p>`;
+  $("prog").innerHTML=des("desc")+`<p>${prox?`Falta${falta>1?"m":""} <b class="num">${falta}</b> ${falta>1?"marmitas":"marmita"} para ganhar ${pct(prox[1])}`:`Você tem o desconto máximo de ${pct(DESC_QTD[0]?.[1]||0)}`}</p>`;
   $("prog").hidden=c.n===0||!DESC_QTD.length;
   pintaTipo();const sp=soPronta();$("blocoEntrega").hidden=sp;$("blocoHoje").hidden=!sp;$("avisoMisto").hidden=sp||!sacola.some(i=>i.tipo==="pronta");
   if(nItens()<2)modo="um";
@@ -683,7 +685,7 @@ function composicao(){
   const pl=(q,s,p)=>`${q} ${q===1?s:p}`;
   const partes=[cb&&pl(cb,"combo","combos"),av&&pl(av,cb?"marmita avulsa":"marmita",cb?"marmitas avulsas":"marmitas"),dc&&(cb||av?pl(dc,"outro item","outros itens"):pl(dc,"item","itens"))].filter(Boolean);
   const txt=partes.length>1?partes.slice(0,-1).join(", ")+" e "+partes.at(-1):partes[0]||"";
-  return cb?`${txt} (${pl(n,"marmita","marmitas")} no total)`:txt;
+  return cb?`${txt} (${pl(n,"marmita","marmitas")})`:txt;
 }
 /* validação e envio */
 const VALIDA=["nome","cep","rua","num","bairro","cidade"];  // complemento é opcional; CEP pode ficar vazio, mas se tiver, precisa dos 8 números
@@ -713,7 +715,7 @@ function abreConf(){
   const c=contas(),sp=soPronta(),ds=diasEntrega();
   $("t-conf").textContent="Confira seu pedido";$("confLead").textContent="O pedido abre pronto no WhatsApp. É só enviar.";$("confVolta").textContent="Voltar e ajustar";$("confVolta").onclick=()=>$("conf").close();
   $("confChega").textContent=retira?(sp?"Retire hoje. Combinamos o horário pelo WhatsApp.":"Retire no dia e horário marcados."):sp?"Seu pedido chega hoje. Combinamos o horário pelo WhatsApp.":ds.length>1?"Cada entrega chega no dia marcado, no horário escolhido.":"As marmitas chegam no dia e horário marcados.";
-  const linhas=[["Itens",composicao()],["Total",brl(c.total)],["Pagamento",pag],[retira?"Retirada":"Entrega",sp?"Hoje":ds.length===1?`${fmtCurto.format(ds[0])}, ${hora}`:`${ds.length} dias (${ds.map(d=>fmtCurto.format(d)).join(", ")}), ${hora}`],retira?["Retirar em",END_RETIRADA||"Combinamos pelo WhatsApp"]:["Endereço",endereco()]];
+  const linhas=[["Itens",composicao()],(c.dq||c.dp)&&["Desconto","− "+brl(centavos(c.dq+c.dp))],c.tx.v&&["Taxa de entrega",brl(c.tx.v)],["Total",brl(c.total)],["Pagamento",pag],[retira?"Retirada":"Entrega",sp?"Hoje":ds.length===1?`${fmtCurto.format(ds[0])}, ${hora}`:`${ds.length} dias (${ds.map(d=>fmtCurto.format(d)).join(", ")}), ${hora}`],retira?["Retirar em",END_RETIRADA||"Combinamos pelo WhatsApp"]:["Endereço",endereco()]].filter(Boolean);
   const dl=$("confDl");dl.innerHTML="";linhas.forEach(([a,b])=>{const t=document.createElement("dt");t.textContent=a;const d=document.createElement("dd");d.textContent=b;d.className="num";if(a==="Total"){t.className="tt";d.className="num tt"}dl.append(t,d)});conferido=linhas;
   $("confHoje").hidden=false;$("confHoje").textContent=fmtCurto.format(agoraLoja());$("confZap").href=zap(mensagem());$("conf").showModal();
 }
@@ -782,7 +784,7 @@ function barra(){
   const naAj=tela==="ajustar"&&!!aj;
   if(barra.em!==naAj)$("bTotal")._v=null;barra.em=naAj;contar($("bTotal"),naAj?precoCombo(aj.c,aj.t,aj.mods):tela==="sacola"?c.total:c.itens);   // a taxa só entra na conta na sacola, onde aparece a cidade
   $("tres").hidden=ultimo.length>0;
-  const rq=resumoQtd();$("bInfo").textContent=n?`${rq}${(c.dq||c.dp)&&!rq.includes("+")?", com desconto":""}`:"Sua sacola está vazia";   // com marmitas e outros itens, o texto já é longo
+  const rq=resumoQtd();$("bInfo").textContent=n?`${rq}${rq.includes("+")?"":tela==="sacola"&&c.tx.v?", com a entrega":c.dq||c.dp?", com desconto":""}`:"Sua sacola está vazia";   // com marmitas e outros itens, o texto já é longo
   const naSacola=tela==="sacola";
   $("barra").classList.toggle("fora",tela==="enviado"||(!n&&!naAj));
   $("bAcao").textContent=naSacola?"Revisar e enviar":"Ver sacola";
@@ -795,4 +797,10 @@ const cena=$("cena");if(calmo.matches)cena.classList.add("parado");else Promise.
 /* início */
 pintaEstado();
 const h0=location.hash.slice(1);if(TELAS.includes(h0)&&h0!=="inicio")ir(h0,false);else barra();
+/* aviso único em cada lista com preço ainda não confirmado */
+[["avPratos",PROVISORIO.pratos&&PRATOS.length],["avPronta",PROVISORIO.pronta&&PRONTA.length]].forEach(([id,v])=>{$(id).hidden=!v;$(id).textContent="Preços a confirmar pelo WhatsApp."});
+if(WHATSAPP){$("duvida").hidden=false;$("duvidaZap").href=zap("Olá! Tenho uma dúvida.")}
+/* toque dado antes de o cardápio chegar */
+document.removeEventListener("click",window.cedo);
+if(window.toqueCedo){const b=window.toqueCedo;window.toqueCedo=null;b.removeAttribute("aria-busy");ir(b.dataset.ir)}
 if(saiuDaSacola){guarda.set("sacola",sacola);aviso(saiuDaSacola===1?"1 item da sacola saiu do cardápio":`${saiuDaSacola} itens da sacola saíram do cardápio`,null,"alerta")}
