@@ -69,14 +69,14 @@
   <div class="entradas">
     <button class="entrada grande" data-ir="padroes">
       <div><b>Cardápio</b><span>Combos, pratos ou monte o&nbsp;seu.</span></div>
-      <span class="preco"><span id="aPartir">A partir de R$&nbsp;18</span><i aria-hidden="true"><svg class="icone"><use href="#i-avanca"/></svg></i></span>
+      <span class="preco"><span id="aPartir">A partir de R$&nbsp;19,50</span><i aria-hidden="true"><svg class="icone"><use href="#i-avanca"/></svg></i></span>
     </button>
     <button class="entrada menor cinza" data-ir="personal"><div><b>Personalizadas</b><span>Sob medida.</span></div><img class="fig"  src="img/bolota/v9/pensando.webp" width="246" height="400" alt=""><span class="pe">Orçamento<i aria-hidden="true"><svg class="icone"><use href="#i-avanca"/></svg></i></span></button>
     <button class="entrada menor cor" data-ir="pronta"><div><b>Pronta entrega</b><span>É só aquecer.</span></div><img class="fig"  src="img/bolota/v9/correndo.webp" width="490" height="400" alt=""><span class="pe">Chega hoje<i aria-hidden="true"><svg class="icone"><use href="#i-avanca"/></svg></i></span></button>
   </div>
   <div class="vitrine">
   <ol class="tres" id="tres"><li><svg class="des" aria-hidden="true"><use href="#d-marmita"/></svg><span><b>Escolha suas marmitas</b>Combo, prato ou monte a sua.</span></li><li><svg class="des" aria-hidden="true"><use href="#d-cal"/></svg><span><b>Agende a entrega</b><span id="aPartirDia">Dia e horário, a partir de amanhã.</span></span></li><li><svg class="des" aria-hidden="true"><use href="#d-zap"/></svg><span><b>Envie pelo WhatsApp</b>O pedido já vai escrito para a gente.</span></li></ol>
-  <ul class="ganhos" id="ganhos"><li><b>6%</b><span>de desconto, levando 20 marmitas</span></li><li><b>3%</b><span>de desconto extra, pagando no Pix</span></li></ul>
+  <ul class="ganhos" id="ganhos"><li class="txt"><b>Desconto progressivo!</b><span>Quanto mais marmita, mais barato!</span></li><li><b>3%</b><span>Desconto extra pagando no Pix!</span></li></ul>
   </div>
   <p class="rodape"><a href="https://www.instagram.com/diasdemarmita_/" rel="noopener">@diasdemarmita_</a> no Instagram · <button type="button" class="link-bt" data-priv>Privacidade</button> · <button type="button" class="link-bt" data-termos>Termos</button></p>
 </section>
@@ -101,12 +101,13 @@
     <div class="passo" hidden><h2 class="sec" id="h-prot">Qual proteína?</h2><div class="filtro" id="mFiltro" role="group" aria-label="Filtrar proteínas"></div><div class="grade" role="radiogroup" aria-labelledby="h-prot" id="mProt"></div></div>
     <div class="passo" hidden><h2 class="sec" id="h-fim">Tudo certo?</h2>
       <div id="fMonte"></div>
+      <h3 class="sub" id="h-leg">Legumes</h3><div class="extras" role="group" aria-labelledby="h-leg"><label class="extra"><input type="checkbox" id="mSemLeg"><span>Sem legumes</span><small id="mLegG"></small></label></div>
       <h3 class="sub" id="h-ext">Extras <small>opcional</small></h3><div class="extras" role="group" aria-labelledby="h-ext" id="mExt"></div>
+      <fieldset class="cx-box" id="mCxBox" hidden><legend id="h-cx">Qual carbo extra? <small>escolha 1</small></legend><div class="fichas" id="mCx"></div><p class="erro" id="e-cx" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escolha o carbo extra.</p></fieldset>
       <div class="resumo-monte" id="mResumo">
-        <div class="linha" style="display:flex"><div><div class="nome" id="mNome">Sua marmita</div><div class="kc" id="mKcal"></div></div><div class="valor num" id="mValor" aria-live="polite">—</div></div>
-        <div class="linha"><span class="falta">Quantas iguais?</span><div class="qtd"><button id="mMenos" aria-label="Diminuir quantidade" disabled><svg class="icone"><use href="#i-menos"/></svg></button><output id="mQ" class="num" aria-label="Quantidade">1</output><button id="mMais" aria-label="Aumentar quantidade"><svg class="icone"><use href="#i-mais"/></svg></button></div></div>
+        <div class="linha"><div><div class="nome" id="mNome">Sua marmita</div><div class="kc" id="mKcal"></div></div></div>
+        <div class="iguais"><span class="tit-iguais" id="h-q">Quantas iguais?</span><div class="linha"><div class="qtd" role="group" aria-labelledby="h-q"><button id="mMenos" aria-label="Diminuir quantidade" disabled><svg class="icone"><use href="#i-menos"/></svg></button><output id="mQ" class="num" aria-label="Quantidade">1</output><button id="mMais" aria-label="Aumentar quantidade"><svg class="icone"><use href="#i-mais"/></svg></button></div><div class="valor num" id="mValor" aria-live="polite">—</div></div></div>
         <button class="bt prim cheio" id="mAdd">Adicionar à sacola</button>
-        <div class="guardar"><button class="bt leve cheio" id="favAbre" aria-expanded="false" aria-controls="favForm"><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg>Salvar nas favoritas</button><form id="favForm" hidden><label class="sr" for="favNome">Nome da favorita</label><input class="ent" id="favNome" maxlength="24" enterkeyhint="done" placeholder="Ex.: Meu almoço…"><button class="bt" type="submit">Salvar</button></form></div>
       </div>
     </div>
     <div class="nav"><button class="bt leve" id="mVolta" hidden>Voltar</button><button class="bt prim" id="mSegue">Continuar</button></div>
@@ -119,7 +120,8 @@
 <section class="tela" id="ajustar" aria-labelledby="t-ajustar">
   <div class="faixa"><div><h1 id="t-ajustar">Do seu jeito</h1><p id="ajSub"></p></div><img class="bol"  src="img/bolota/v9/chef.webp" width="368" height="400" alt=""></div>
   <div id="ajTam"></div>
-  <p style="color:var(--apoio);margin:16px 0">Toque no que quiser trocar ou tirar. Toda marmita leva também 80 g de legumes.</p>
+  <p style="color:var(--apoio);margin:16px 0">Toque no que quiser trocar ou tirar.</p>
+  <div class="extras" style="margin-bottom:16px"><label class="extra"><input type="checkbox" id="ajSemLeg"><span>Sem legumes nas 5 marmitas</span><small id="ajLegG"></small></label></div>
   <div class="lista" id="ajLista"></div>
 </section>
 
@@ -161,25 +163,25 @@
     <p class="sobra" id="avFechado" hidden></p>
 
     <form id="fPedido" novalidate>
-      <fieldset class="campo" id="receberBox" hidden><legend><h2 class="sec" style="margin:24px 0 0">Entrega ou retirada</h2></legend><div class="fichas" id="receber"></div><p class="ajuda" id="receberAjuda"></p></fieldset>
       <fieldset class="campo"><legend><h2 class="sec" style="margin:24px 0 0">Pagamento</h2></legend><div class="fichas" id="pag"></div><p class="ajuda" id="pagAjuda">3% de desconto no Pix.</p></fieldset>
       <div class="campo"><label for="cupom">Cupom <span class="ajuda">(se tiver)</span></label><input class="ent" id="cupom" maxlength="30" enterkeyhint="done" name="cupom" autocapitalize="characters" placeholder="Ex.: BEMVINDO…"><p class="ajuda">O desconto entra na confirmação, pelo WhatsApp.</p></div>
 
+      <h2 class="sec" id="h-receber">Entrega</h2>
+      <fieldset class="campo" id="tipoBox" style="margin-top:0"><legend class="sr">Entrega ou retirada</legend><div class="fichas" id="tipoEnt"></div><p class="ajuda" id="retInfo" hidden></p></fieldset>
       <div id="blocoEntrega">
-        <h2 class="sec" id="tEntrega">Entrega</h2>
         <p class="misto" id="avisoMisto" hidden>A pronta entrega vai junto com a encomenda. Para receber hoje, peça só pronta entrega.</p>
-        <fieldset class="campo" id="modoBox" style="margin-top:0"><legend>Como receber</legend><div class="fichas" id="modo"></div></fieldset>
+        <fieldset class="campo" id="modoBox"><legend>Quantos dias</legend><div class="fichas" id="modo"></div></fieldset>
         <div class="cal" id="cal" style="margin-top:16px"></div>
         <p class="datas" id="datas" aria-live="polite"></p>
         <div class="reparte" id="reparte" hidden></div>
-        <fieldset class="campo" id="horaBox"><legend>Horário</legend><div class="fichas" id="hora"></div></fieldset>
+        <fieldset class="campo"><legend>Horário</legend><div class="fichas" id="hora"></div></fieldset>
       </div>
-      <div id="blocoHoje" class="progresso" hidden><p><strong id="hojeTit">Entrega hoje.</strong> Combinamos o horário pelo WhatsApp.</p></div>
+      <div id="blocoHoje" class="progresso" hidden><p><strong>Entrega hoje.</strong> Combinamos o horário pelo WhatsApp.</p></div>
 
       <h2 class="sec">Seus dados</h2>
       <p class="ajuda priv-nota">Ficam guardados só neste celular e vão no pedido pelo WhatsApp. <button type="button" class="link-bt" data-priv>Como usamos seus dados</button></p>
-      <div class="campo"><label for="nome">Nome</label><input class="ent" id="nome" maxlength="80" enterkeyhint="next" name="name" autocomplete="name" aria-describedby="e-nome" placeholder="Ex.: Ana Souza…"><p class="erro" id="e-nome" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva seu nome.</p></div>
-      <div id="blocoEndereco">
+      <div class="campo"><label for="nome">Nome</label><input class="ent" id="nome" maxlength="80" enterkeyhint="next" name="name" autocomplete="name" aria-describedby="e-nome" placeholder="Ex.: Ana Souza…"><p class="erro" id="e-nome" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva seu nome para o pedido.</p></div>
+      <div id="blocoEnd">
       <div class="campo cep-box"><label for="cep">CEP</label><div class="cep-linha"><input class="ent num" id="cep" maxlength="9" inputmode="numeric" enterkeyhint="next" name="postal-code" autocomplete="postal-code" aria-describedby="cepMsg e-cep" placeholder="00000-000"><a class="cep-sei" href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener">Não sei meu CEP</a></div><p class="ajuda" id="cepMsg" aria-live="polite">Digite o CEP e a gente preenche o endereço.</p><p class="erro" id="e-cep" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>O CEP tem 8 números.</p></div>
       <div class="campo"><label for="rua">Rua</label><input class="ent" id="rua" maxlength="120" enterkeyhint="next" name="address-line1" autocomplete="address-line1" aria-describedby="e-rua" placeholder="Ex.: Av. Brasil…"><p class="erro" id="e-rua" hidden><svg class="icone" aria-hidden="true"><use href="#i-alerta"/></svg>Escreva a rua.</p></div>
       <div class="end-duas">
@@ -232,7 +234,7 @@
   <p class="lead" id="confLead">O pedido abre pronto no WhatsApp. É só enviar.</p>
   <div class="bilhete"><div class="papel"><div class="alto"><img src="img/cliente/boneco.webp" width="36" height="36" alt="">Dias de Marmita<span class="num" id="confHoje"></span></div><dl id="confDl"></dl></div></div>
   <ul class="prox">
-    <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg><span id="confTaxa">Confirmamos o pedido e a taxa de entrega pelo WhatsApp.</span></li>
+    <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Confirmamos o pedido e o valor final pelo WhatsApp.</li>
     <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg><span id="confChega"></span></li>
   </ul>
   <div class="botoes"><a class="bt prim cheio" id="confZap" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-zap"/></svg>Enviar pedido no WhatsApp</a><button class="bt leve cheio" id="confVolta">Voltar e ajustar</button></div>
@@ -260,7 +262,7 @@
   <h2 id="t-termos">Termos do pedido</h2>
   <p class="lead">Como funciona pedir por aqui.</p>
   <ul class="priv">
-    <li><b>O pedido fecha no WhatsApp.</b> O site monta o pedido e abre a conversa. Ele só vale depois que a gente confirmar por lá, com o valor final e a taxa de entrega.</li>
+    <li><b>O pedido fecha no WhatsApp.</b> O site monta o pedido e abre a conversa. Ele só vale depois que a gente confirmar por lá, com o valor final.</li>
     <li><b>Preços e fotos.</b> Os valores do site podem mudar e alguns aparecem como "a confirmar". Vale o que for confirmado na conversa. As fotos são ilustrativas e a montagem pode variar um pouco.</li>
     <li><b>Alergias e restrições.</b> Avise sempre no campo de observação e na conversa. Todos os nossos pratos são sem glúten e sem lactose. Se você tem doença celíaca ou alergia grave, fale com a gente antes de pedir.</li>
     <li><b>Mudar ou cancelar.</b> Encomendas podem ser canceladas pelo WhatsApp até as 22h30 do dia anterior à entrega. Depois disso a produção já está organizada. Pronta entrega só pode ser cancelada na hora do pedido.</li>

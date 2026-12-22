@@ -101,11 +101,27 @@
       <button role="tab" type="button" data-cat="combos" aria-selected="true">Combos</button>
       <button role="tab" type="button" data-cat="pratos" aria-selected="false">Pratos</button>
       <button role="tab" type="button" data-cat="pronta" aria-selected="false">Pronta entrega</button>
+      <button role="tab" type="button" data-cat="monte" aria-selected="false">Monte a sua</button>
     </div>
     <p class="ajuda" id="prodAjuda"></p>
     <ul class="produtos" id="produtos"></ul>
     <button class="bt prim cheio" id="novo" type="button"><svg class="icone"><use href="#i-mais"/></svg><span></span></button>
-    <p class="ajuda">O “Monte a sua” (carboidratos, proteínas, extras e preços por proteína) ainda é ajustado no arquivo dados.js.</p>
+    <div id="monte" hidden>
+      <div class="cartao">
+        <p class="rot">Preço da marmita pela proteína <small>carboidrato incluso; o acréscimo de cada carboidrato soma por cima</small></p>
+        <div class="mprecos" id="mPrecos"></div>
+        <label class="campo"><span>Carbo extra (R$) <small>porção do P, um por marmita; o cliente escolhe qual. 0 = não oferece</small></span><input type="text" id="mCxPreco" inputmode="decimal"></label>
+      </div>
+      <h2 class="mtit">Carboidratos</h2>
+      <ul class="produtos" id="m-carbos"></ul>
+      <button class="bt leve cheio" id="mNovo-carbos" type="button"><svg class="icone"><use href="#i-mais"/></svg>Novo carboidrato</button>
+      <h2 class="mtit">Proteínas</h2>
+      <ul class="produtos" id="m-prots"></ul>
+      <button class="bt leve cheio" id="mNovo-prots" type="button"><svg class="icone"><use href="#i-mais"/></svg>Nova proteína</button>
+      <h2 class="mtit">Extras</h2>
+      <ul class="produtos" id="m-extras"></ul>
+      <button class="bt leve cheio" id="mNovo-extras" type="button"><svg class="icone"><use href="#i-mais"/></svg>Novo extra</button>
+    </div>
   </section>
 
   <!-- ENTREGA -->
@@ -138,6 +154,22 @@
       <label class="campo"><span>Máximo de dias de entrega num pedido</span><input type="number" id="enMaxDias" min="1" max="7" inputmode="numeric"></label>
       <label class="campo"><span>Quantos dias para frente o calendário mostra</span><input type="number" id="enJanela" min="7" max="120" inputmode="numeric"></label>
     </div>
+
+    <h2 class="sec">Taxa de entrega <small>cobrada em cada entrega</small></h2>
+    <div class="cartao">
+      <label class="campo"><span>Maringá e região (R$) <small>toda cidade que não estiver na lista abaixo</small></span><input type="text" id="enTaxa" inputmode="decimal"></label>
+      <p class="rot" style="margin-top:12px">Cidades com taxa própria</p>
+      <ul class="lista-x" id="enTaxas"></ul>
+      <div class="linha-add"><input type="text" id="enCid" placeholder="Cidade, ex.: Sarandi" aria-label="Cidade" maxlength="40"><input type="text" id="enCidTaxa" placeholder="R$" aria-label="Taxa da cidade" inputmode="decimal" class="curto"><button class="bt leve" type="button" id="enCidAdd">Adicionar</button></div>
+      <p class="nota">O site usa a cidade do endereço do cliente. Pedido em 2 dias paga 2 taxas.</p>
+    </div>
+
+    <h2 class="sec">Retirada no local</h2>
+    <div class="cartao">
+      <label class="chave"><input type="checkbox" id="enRet"><span>Cliente pode retirar, sem taxa</span></label>
+      <label class="campo" id="enRetEndL"><span>Endereço de retirada</span><input type="text" id="enRetEnd" maxlength="200" placeholder="Ex.: Rua X, 123 - Zona 7"></label>
+      <p class="nota" id="enRetNota">Sem endereço, o site diz que ele é combinado pelo WhatsApp.</p>
+    </div>
   </section>
 
   <!-- AJUSTES -->
@@ -152,7 +184,6 @@
         <label class="campo"><span>CNPJ</span><input type="text" id="ajCnpj" inputmode="numeric"></label>
         <label class="campo"><span>Contato <small>(e-mail ou telefone)</small></span><input type="text" id="ajContato"></label>
       </div>
-      <label class="campo"><span>Endereço para retirada <small>(vazio: só entrega)</small></span><input type="text" id="ajEndereco"></label>
       <p class="nota">CNPJ e contato aparecem no aviso de privacidade do site.</p>
     </div>
 
@@ -171,6 +202,7 @@
     <h2 class="sec">Limites do pedido</h2>
     <div class="cartao">
       <label class="campo"><span>Pedido mínimo (R$) <small>0 = sem mínimo</small></span><input type="text" id="ajMin" inputmode="decimal"></label>
+      <label class="campo"><span>Cardápio “a partir de” (R$) <small>na tela inicial · 0 = calcula pelo menor preço</small></span><input type="text" id="ajAPartir" inputmode="decimal"></label>
       <label class="campo"><span>Máximo de marmitas por pedido <small>acima disso, combinar no WhatsApp</small></span><input type="number" id="ajMax" min="1" inputmode="numeric"></label>
       <label class="campo"><span>Máximo de unidades iguais por item</span><input type="number" id="ajQmax" min="1" max="999" inputmode="numeric"></label>
     </div>
@@ -266,6 +298,26 @@
 </dialog>
 
 
+<dialog class="folha" id="edM" aria-labelledby="emTitulo">
+  <form method="dialog" class="dentro" id="fEdM" novalidate>
+    <header><h2 id="emTitulo"></h2><button type="button" class="fechar" id="emFecha" aria-label="Fechar"><svg class="icone"><use href="#i-x"/></svg></button></header>
+    <div class="foto-ed" id="emFotoF">
+      <div class="moldura" id="emFoto"></div>
+      <div class="botoes">
+        <label class="bt leve"><input type="file" id="emArquivo" accept="image/*" class="sr"><svg class="icone"><use href="#i-foto"/></svg>Trocar foto</label>
+        <button class="bt leve" type="button" id="emSemFoto">Tirar foto</button>
+      </div>
+    </div>
+    <label class="campo"><span>Nome</span><input type="text" id="emNome" maxlength="50"><small class="erro" id="emNomeErro" hidden></small></label>
+    <label class="campo" id="emPrecoL"><span id="emPrecoR"></span><input type="text" id="emPreco" inputmode="decimal" placeholder="0,00"><small class="erro" id="emPrecoErro" hidden>Coloque um valor de 0 em diante.</small></label>
+    <label class="campo" id="emTipoL"><span>Tipo <small>define o preço da marmita e o filtro no site</small></span><select id="emTipo"></select></label>
+    <label class="chave"><input type="checkbox" id="emMostra"><span>Mostrar no site</span></label>
+    <div class="pe">
+      <button class="bt prim cheio" type="button" id="emSalva">Salvar</button>
+      <button class="bt leve perigo cheio" type="button" id="emApaga">Excluir</button>
+    </div>
+  </form>
+</dialog>
 <dialog class="folha pergunta" id="pergunta" aria-describedby="pgTexto">
   <div class="dentro">
     <p id="pgTexto"></p>

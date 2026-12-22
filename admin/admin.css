@@ -98,8 +98,8 @@ h2.sec small{font-weight:400;font-size:14px;color:var(--apoio);margin-left:4px}
 .excecao button{font-weight:600;color:var(--verde);min-height:36px}
 
 /* abas de produto */
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:rgba(30,23,18,.07)}
-.seg button{min-height:44px;border-radius:10px;font-weight:600;font-size:14px;color:var(--apoio)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:rgba(30,23,18,.07)}
+.seg button{min-height:44px;padding:4px 2px;border-radius:10px;font-weight:600;font-size:14px;line-height:1.15;color:var(--apoio)}
 .seg button[aria-selected=true]{background:var(--papel);color:var(--tinta);box-shadow:var(--anel)}
 .produtos{list-style:none;padding:0;display:grid;gap:8px;margin:12px 0 16px}
 .produtos li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:16px;background:var(--papel);box-shadow:var(--anel)}
@@ -171,3 +171,12 @@ h2.sec small{font-weight:400;font-size:14px;color:var(--apoio);margin-left:4px}
 .nota.alerta{color:var(--erro);font-weight:500}
 .salvo{margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--erro-fundo);color:var(--erro);font-size:14px;line-height:1.4;font-weight:500}
 @media (max-width:400px){.topo .bt.peq .icone{display:none}}   /* celular estreito: cabem Painel, Ver o site, Senha e Sair */
+/* Monte a sua */
+.mtit{font-size:17px;font-weight:700;margin:22px 0 0}
+.mprecos{display:grid;gap:8px}
+.mprecos .mlinha{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,76px));gap:6px;align-items:center}
+.mprecos .mcab span{font-size:13px;font-weight:600;color:var(--apoio);text-align:center}
+.mprecos input{width:100%;min-height:44px;padding:8px;border-radius:10px;border:1px solid var(--linha-forte);background:var(--branco);font-size:16px;text-align:center}
+.produtos li.sem-mini{grid-template-columns:minmax(0,1fr) auto}
+.campo select{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--linha-forte);background:var(--branco);font-size:16px}
+.linha-add input.curto{flex:0 0 76px}

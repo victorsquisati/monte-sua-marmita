@@ -29,7 +29,8 @@ npx serve
    - Combos: 4, com 5 marmitas cada, em P, M e G. Cada tamanho leva o mesmo peso de carbo e de proteína (P 100 g, M 150 g, G 200 g) e sempre 80 g de legumes; o card e a tela Personalizar mostram esses gramas.
    - Pratos fechados: omelete, fricassê e 2 escondidinhos.
    - Personalizar combo: tirar ou trocar itens, em uma marmita ou nas cinco.
-   - Monte o seu: um passo por vez (tamanho, carboidrato, proteína e extras), com repetir e favoritas.
+   - Monte o seu: um passo por vez (tamanho, carboidrato, proteína e extras), com carbo extra (um, o cliente escolhe qual), opção sem legumes e favoritas (salvas pela sacola).
+   - Taxa de entrega por cidade, cobrada em cada entrega (padrão: R$ 10 Maringá e região, R$ 15 Sarandi), e retirada no local sem taxa. Valores e endereço de retirada no painel.
 3. **Personalizadas:** para quem já tem dieta do nutri ou personal. Poucas perguntas e mensagem pronta. Não mostra preço: o orçamento é feito no WhatsApp, onde a pessoa anexa a dieta.
 4. **Pronta entrega:** marmitas congeladas e brownie, com entrega no mesmo dia. Com a loja fechada, a lista fica parada e não dá para pôr na sacola.
 5. **Sacola:** itens, entrega, pagamento, cupom, alergias, conferência e envio.
@@ -64,7 +65,7 @@ npx serve
 
 Fluxo completo até a mensagem do WhatsApp, descontos, calendário, divisão de entregas, conferência, "Pedir de novo", personalizar combo, favoritas e layout de 320 a 1280 px. Testado em navegador automatizado.
 
-Painel do dono (com login e banco): abrir e fechar a loja, na mão ou pelo horário; criar, editar, ocultar, ordenar e excluir combos, pratos e itens de pronta entrega, com foto reduzida no próprio celular e guardada no Supabase (na pronta entrega, o dono marca se o item conta como marmita ou não, como um doce ou uma bebida); dias de entrega, horário de corte, datas sem entrega e horários; WhatsApp, empresa, formas de pagamento, Pix, faixas de desconto, limites, gramas e avisos de "a confirmar"; baixar e carregar uma cópia de tudo.
+Painel do dono (com login e banco): abrir e fechar a loja, na mão ou pelo horário; Monte a sua (preço por proteína e tamanho; carboidratos com acréscimo, proteínas e extras, com foto, ocultar, ordem e exclusão); criar, editar, ocultar, ordenar e excluir combos, pratos e itens de pronta entrega, com foto reduzida no próprio celular e guardada no Supabase (na pronta entrega, o dono marca se o item conta como marmita ou não, como um doce ou uma bebida); dias de entrega, horário de corte, datas sem entrega e horários; WhatsApp, empresa, formas de pagamento, Pix, faixas de desconto, limites, gramas e avisos de "a confirmar"; baixar e carregar uma cópia de tudo.
 
 ## Falta
 
@@ -78,7 +79,7 @@ Painel do dono (com login e banco): abrir e fechar a loja, na mão ou pelo horá
 - Fontes da marca e cerca de 10 dietas de exemplo em PDF.
 - Confirmar: pronta entrega junto com encomenda vai na data escolhida (ou no dia em que a pessoa colocar, quando divide)?
 
-- Aprovar: pronta entrega no mesmo dia, troca de itens no combo e retirada no local.
+- Aprovar: pronta entrega no mesmo dia e troca de itens no combo.
 - Quais pratos são sem lactose, sem glúten, vegetarianos ou low carb; proteína de cada um; o mais pedido.
 
 **Para construir**
@@ -87,7 +88,7 @@ Painel do dono (com login e banco): abrir e fechar a loja, na mão ou pelo horá
 - No lançamento: tirar o `noindex` e os rascunhos antigos.
 
 **Em estudo, ainda não combinado com o cliente**
-- Painel do dono: criar as contas dos donos no Supabase e colocar os e-mails na tabela `donos`. Depois: editar o "Monte a sua" pelo painel, "Esqueci a senha" por e-mail (quando o site tiver o endereço definitivo) e, se quiserem, guardar os pedidos.
+- Painel do dono: criar as contas dos donos no Supabase e colocar os e-mails na tabela `donos`. Depois: "Esqueci a senha" por e-mail (quando o site tiver o endereço definitivo) e, se quiserem, guardar os pedidos.
 - Ler o PDF da dieta e já preencher a mensagem.
 - Cartão fidelidade.
 
