@@ -341,7 +341,7 @@ dialog.folha[open]::backdrop{opacity:1;pointer-events:auto}
 .abas,.tam{position:relative;--i:0}
 .abas::before,.tam::before{content:"";position:absolute;background:var(--papel);box-shadow:0 1px 3px rgba(30,23,18,.16);transition:transform .28s var(--ease-out)}
 .abas::before{inset:2px auto 2px 2px;width:calc((100% - 4px)/3);border-radius:10px;transform:translateX(calc(var(--i)*100%))}
-.tam::before{inset:3px auto 3px 3px;width:calc((100% - 12px)/3);border-radius:11px;transform:translateX(calc(var(--i)*(100% + 3px)))}
+.tam::before{inset:3px auto 3px 3px;width:calc((100% - 3px*(var(--n,3) + 1))/var(--n,3));border-radius:11px;transform:translateX(calc(var(--i)*(100% + 3px)))}
 .abas button,.tam label{flex:1 1 0;min-width:0;position:relative}
 .abas button[aria-selected=true],.tam input:checked+span{background:none;box-shadow:none}
 /* o visto se desenha */
@@ -745,3 +745,26 @@ html{scroll-padding-top:76px}
 .duvida+.rodape{margin-top:8px}
 /* toque guardado enquanto o cardápio chega (internet lenta) */
 [aria-busy=true]{opacity:.72;transition:opacity .15s}
+
+/* lista do cliente de 21/12: destaque dos combos, sem glúten no pedido e descrição dos itens */
+.cinco{margin:0 0 16px}
+.cinco .n{font:400 clamp(24px,7.2vw,30px)/1.1 var(--display);color:var(--mata);margin:0 0 4px}
+.cinco p:last-child{margin:0;font-weight:600}
+.tudo-sem{display:flex;align-items:center;gap:6px;margin:0 0 16px;font:600 14px/1.3 var(--texto);color:var(--mata)}
+.tudo-sem .icone{width:18px;height:18px;color:var(--verde);flex:none}
+.opc-w{position:relative}.opc-w[hidden],.extra[hidden]{display:none}
+.opc-w .opc{height:100%}
+.opc-w:has(.info) small{padding-right:36px}
+.info{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--mata);cursor:pointer}
+.info span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;font:700 13px/1 var(--texto)}
+.info:focus-visible{outline:2px solid var(--verde);outline-offset:-4px;border-radius:50%}
+.opc-w .info{position:absolute;right:0;bottom:0;z-index:2}
+.sub .info{vertical-align:middle;margin:-12px 0}
+[data-dica]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.extra:has(input:disabled){opacity:.5}
+.dica{position:fixed;inset:auto;margin:0;box-sizing:border-box;width:max-content;max-width:min(300px,calc(100vw - 24px));padding:12px 16px;border:0;border-radius:14px;background:var(--tinta);color:var(--creme);font:400 14px/1.45 var(--texto);box-shadow:0 12px 28px -8px rgba(30,23,18,.5);z-index:100;pointer-events:none}
+.dica:not(.on){display:none}
+.dica.on{animation:dica .16s var(--ease-out)}
+@keyframes dica{from{opacity:0;transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.dica.on{animation:none}}
+@media (max-width:359px){.iguais{padding-left:12px;padding-right:12px}.iguais .linha{gap:8px}.iguais .valor{font-size:20px;min-width:0}}

@@ -79,14 +79,14 @@
   <button class="denovo" hidden></button>
   <div class="entradas">
     <button class="entrada grande" data-ir="padroes">
-      <div><b>Cardápio</b><span>Combos, pratos ou monte a&nbsp;sua.</span></div>
+      <div><b>Cardápio</b><span>Combos, monte a sua ou&nbsp;pratos.</span></div>
       <span class="preco"><span id="aPartir">A partir de R$&nbsp;19,50</span><i aria-hidden="true"><svg class="icone"><use href="#i-avanca"/></svg></i></span>
     </button>
     <button class="entrada menor cinza" data-ir="personal"><div><b>Personalizadas</b><span>Sob medida.</span></div><img class="fig"  src="img/bolota/v9/pensando.webp" width="246" height="400" alt=""><span class="pe">Orçamento<i aria-hidden="true"><svg class="icone"><use href="#i-avanca"/></svg></i></span></button>
     <button class="entrada menor cor" data-ir="pronta"><div><b>Pronta entrega</b><span>É só aquecer.</span></div><img class="fig"  src="img/bolota/v9/correndo.webp" width="490" height="400" alt=""><span class="pe">Chega hoje<i aria-hidden="true"><svg class="icone"><use href="#i-avanca"/></svg></i></span></button>
   </div>
   <div class="vitrine">
-  <ol class="tres" id="tres"><li><svg class="des" aria-hidden="true"><use href="#d-marmita"/></svg><span><b>Escolha suas marmitas</b>Combo, prato ou monte a sua.</span></li><li><svg class="des" aria-hidden="true"><use href="#d-cal"/></svg><span><b>Agende a entrega</b><span id="aPartirDia">Dia e horário, a partir de amanhã.</span></span></li><li><svg class="des" aria-hidden="true"><use href="#d-zap"/></svg><span><b>Envie pelo WhatsApp</b>O pedido já vai escrito para a gente.</span></li></ol>
+  <ol class="tres" id="tres"><li><svg class="des" aria-hidden="true"><use href="#d-marmita"/></svg><span><b>Escolha suas marmitas</b>Combo, monte a sua ou prato.</span></li><li><svg class="des" aria-hidden="true"><use href="#d-cal"/></svg><span><b>Agende a entrega</b><span id="aPartirDia">Dia e horário, a partir de amanhã.</span></span></li><li><svg class="des" aria-hidden="true"><use href="#d-zap"/></svg><span><b>Envie pelo WhatsApp</b>O pedido já vai escrito para a gente.</span></li></ol>
   <ul class="ganhos" id="ganhos"><li class="txt"><b>Desconto progressivo!</b><span>Quanto mais marmita, mais barato!</span></li><li><b>3%</b><span>Desconto extra pagando no Pix!</span></li></ul>
   </div>
   <p class="duvida" id="duvida" hidden><a class="bt leve" id="duvidaZap" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-zap"/></svg>Fale com a gente</a></p>
@@ -98,10 +98,11 @@
   <div class="cab"><h1 class="sr" id="t-padroes">Cardápio</h1></div>
   <div class="abas" role="tablist" aria-label="Tipo de pedido">
     <button role="tab" id="ab-combos" aria-controls="pn-combos" aria-selected="true">Combos</button>
-    <button role="tab" id="ab-pratos" aria-controls="pn-pratos" aria-selected="false" tabindex="-1">Pratos</button>
     <button role="tab" id="ab-monte" aria-controls="pn-monte" aria-selected="false" tabindex="-1">Monte a sua</button>
+    <button role="tab" id="ab-pratos" aria-controls="pn-pratos" aria-selected="false" tabindex="-1">Pratos</button>
   </div>
-  <div class="painel" id="pn-combos" role="tabpanel" aria-labelledby="ab-combos"><p class="intro">Cinco marmitas em cada combo.</p><div class="filtro restr" role="group" aria-label="Filtrar por restrição" hidden></div><div class="lista" id="lCombos"></div></div>
+  <p class="tudo-sem"><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Tudo sem glúten e sem lactose</p>
+  <div class="painel" id="pn-combos" role="tabpanel" aria-labelledby="ab-combos"><div class="cinco"><p class="n">5 marmitas em cada combo</p><p>Todas acompanham legumes.</p></div><div class="filtro restr" role="group" aria-label="Filtrar por restrição" hidden></div><div class="lista" id="lCombos"></div></div>
   <div class="painel" id="pn-pratos" role="tabpanel" aria-labelledby="ab-pratos" hidden><div class="filtro restr" role="group" aria-label="Filtrar por restrição" hidden></div><p class="aviso-lista" id="avPratos" hidden></p><div class="lista" id="lPratos"></div></div>
   <div class="painel" id="pn-monte" role="tabpanel" aria-labelledby="ab-monte" hidden>
     <div id="mPassos">
@@ -228,6 +229,7 @@
   <button class="bt prim" id="bAcao">Ver sacola</button>
 </div></div>
 
+<div class="dica" id="dica" popover="manual"></div>
 <div class="sr" id="fala" role="status" aria-live="polite"></div>
 <div class="aviso" id="aviso" role="status" aria-live="polite"><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg><span id="avisoTxt"></span><button id="avisoBt" hidden>Desfazer</button></div>
 
@@ -249,6 +251,7 @@
   <ul class="prox">
     <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Confirmamos o pedido e o valor final pelo WhatsApp.</li>
     <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg><span id="confChega"></span></li>
+    <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Tudo sem glúten e sem lactose.</li>
   </ul>
   <div class="botoes"><a class="bt prim cheio" id="confZap" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-zap"/></svg>Enviar pedido no WhatsApp</a><button class="bt leve cheio" id="confVolta">Voltar e ajustar</button></div>
   <p class="ajuda priv-nota concorda">Ao enviar, você concorda com os <button type="button" class="link-bt" data-termos>termos do pedido</button> e com o <button type="button" class="link-bt" data-priv>uso dos seus dados</button>.</p>

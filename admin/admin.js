@@ -217,10 +217,10 @@ setInterval(()=>{if(!$("painel").hidden)pintaStatus()},30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("painel").hidden)pintaStatus()});
 
 /* ======================= PRODUTOS ======================= */
-const CAT={combos:{novo:"Novo combo",nome:"combo",ajuda:"Cada combo tem 5 marmitas, em P, M e G."},pratos:{novo:"Novo prato",nome:"prato",ajuda:"Pratos da casa, em P, M e G."},pronta:{novo:"Novo item",nome:"item",ajuda:"Congelados que chegam no mesmo dia. Só aparecem com a loja aberta."},monte:{ajuda:"O cliente escolhe tamanho, carboidrato, proteína e extras. Item oculto some do site, mas fica guardado aqui."}};
+const CAT={combos:{novo:"Novo combo",nome:"combo",ajuda:"Cada combo tem 5 marmitas, em P, M e G."},pratos:{novo:"Novo prato",nome:"prato",ajuda:"Pratos da casa. Cada um com os tamanhos que tiver."},pronta:{novo:"Novo item",nome:"item",ajuda:"Congelados que chegam no mesmo dia. Só aparecem com a loja aberta."},monte:{ajuda:"O cliente escolhe tamanho, carboidrato, proteína e extras. Item oculto some do site, mas fica guardado aqui."}};
 let cat="combos";
 document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-selected",x===b));desenhaProdutos()});
-const resumoPreco=p=>p.preco&&typeof p.preco==="object"?["P","M","G"].map(t=>`${t} ${brl(+p.preco[t]||0).replace(",00","")}`).join(" · "):brl(+p.preco||0);
+const resumoPreco=p=>p.preco&&typeof p.preco==="object"?["P","M","G"].filter(t=>p.preco[t]>0).map((t,_,a)=>`${a.length>1?t+" ":""}${brl(+p.preco[t]).replace(",00","")}`).join(" · "):brl(+p.preco||0);
 function desenhaProdutos(){
   const monte=cat==="monte";$("produtos").hidden=$("novo").hidden=monte;$("monte").hidden=!monte;$("prodAjuda").textContent=CAT[cat].ajuda;
   if(monte){desenhaMonte();return}
@@ -247,7 +247,7 @@ function abreEditor(i){
   edImg=p.img||null;pintaFoto();
   $("edNome").value=p.n||"";$("edDesc").value=p.d||"";
   const combo=cat==="combos",pronta=cat==="pronta";
-  mostra("edDescL",!combo);mostra("edItensF",combo);mostra("edKcalF",!pronta);mostra("edFichaF",!pronta);mostra("edMarmitaF",pronta);
+  mostra("edDescL",true);mostra("edPrecoDica",cat==="pratos");mostra("edItensF",combo);mostra("edKcalF",!pronta);mostra("edFichaF",!pronta);mostra("edMarmitaF",pronta);
   mostra("edPrecos3",!pronta);mostra("edPrecoUL",pronta);
   const itens=[...(p.itens||[])];while(itens.length<5)itens.push("");
   $("edItens").replaceChildren(...itens.slice(0,5).map((t,k)=>{const x=el("input",{type:"text",value:t,maxLength:70,placeholder:k?"":"Ex.: Arroz com frango grelhado"});x.setAttribute("aria-label",`Marmita ${k+1}`);return x}));
@@ -285,12 +285,12 @@ function leEditor(){
     itens=itens.map(t=>t.replace(/ com /i," com ").replace(/^./,c=>c.toUpperCase()))}
   let preco;
   if(pronta){preco=num($("edPU").value);marca("edPU",!(preco>0))}
-  else{preco={};["P","M","G"].forEach(t=>{preco[t]=num($("edP"+t).value);marca("edP"+t,!(preco[t]>0))})}
-  $("edPrecoErro").hidden=pronta?num($("edPU").value)>0:["P","M","G"].every(t=>num($("edP"+t).value)>0);
+  else{preco={};const um=cat==="pratos";["P","M","G"].forEach(t=>{const s=$("edP"+t).value.trim(),v=num(s);if(um&&!s){marca("edP"+t,false);return}preco[t]=v;marca("edP"+t,!(v>0))});if(um&&!Object.keys(preco).length)marca("edPM",true)}
+  $("edPrecoErro").hidden=pronta?preco>0:Object.keys(preco).length>0&&Object.values(preco).every(v=>v>0);
   if(!ok){primeiro?.focus();return null}
   const antigo=edIdx==null?{}:D[cat][edIdx],p={...antigo,n:nome,preco};
   if(edImg)p.img=edImg;else delete p.img;
-  if(!combo)p.d=$("edDesc").value.replace(/[<>]/g,"").trim();
+  p.d=$("edDesc").value.replace(/[<>]/g,"").trim();
   if(combo)p.itens=itens;
   if(!pronta){const k={};["P","M","G"].forEach(t=>{const v=$("edK"+t).value.replace(/[<>]/g,"").trim();if(v)k[t]=/kcal/i.test(v)?v:v+" kcal"});p.kcal=k}   // combos e pratos
   if(!pronta){const pr=$("edProt").value.trim(),rs=[...$("edRestr").querySelectorAll("input:checked")].map(x=>x.value);
@@ -334,6 +334,11 @@ function desenhaMonte(){
       const x=el("input",{type:"text",inputMode:"decimal",value:fmtNum(M.precos[t][i])});x.setAttribute("aria-label",`${TIPOS[t]}, tamanho ${tm}`);
       x.onchange=()=>{const v=num(x.value);if(!(v>0&&v<1000)){aviso("Coloque um preço maior que zero",true);x.value=fmtNum(M.precos[t][i]);return}M.precos[t][i]=v;x.value=fmtNum(v);grava()};
       return x}))));
+  $("mProtExtra").replaceChildren(...Object.keys(TIPOS).filter(t=>t in M.protExtra).map(t=>{
+    const x=el("input",{type:"text",inputMode:"decimal",value:fmtNum(M.protExtra[t])});
+    x.onchange=()=>{const v=x.value.trim()?num(x.value):0;if(!(v>=0&&v<1000)){aviso("Coloque um valor de 0 em diante",true);x.value=fmtNum(M.protExtra[t]);return}M.protExtra[t]=v;x.value=fmtNum(v);grava()};
+    return el("label",{className:"mlinha"},el("b",{textContent:TIPOS[t]}),x)}));
+  $("mDescLeg").value=M.desc.legumes||"";$("mDescLeg").onchange=()=>{M.desc.legumes=limpaDesc($("mDescLeg").value);grava()};
   for(const k of Object.keys(MONTE)){
     const l=M[k],U=$("m-"+k);
     U.replaceChildren(...l.map((x,i)=>{
@@ -346,6 +351,7 @@ function desenhaMonte(){
     if(!l.length)U.append(el("li",{className:"sem-mini"},el("span",{className:"nota",textContent:"Nenhum ainda."})));
   }
 }
+const limpaDesc=s=>s.replace(/[<>]/g,"").trim().replace(/\s+/g," ");
 function moveM(k,i,d){const l=D.monte[k],[x]=l.splice(i,1);l.splice(i+d,0,x);grava("Ordem salva");desenhaMonte();$("m-"+k).children[i+d]?.querySelectorAll(".ordem button")[d<0?0:1]?.focus()}
 Object.keys(MONTE).forEach(k=>$("mNovo-"+k).onclick=()=>abreM(k,null));
 $("emTipo").replaceChildren(...Object.entries(TIPOS).map(([v,t])=>el("option",{value:v,textContent:t})));
@@ -359,6 +365,7 @@ function abreM(k,i){
   mostra("emPrecoL",k!=="prots");$("emPrecoR").innerHTML=k==="carbos"?"Acréscimo (R$) <small>0 = incluso no preço da marmita</small>":"Preço (R$)";
   $("emPreco").value=k==="carbos"?fmtNum(x?x[2]:0):k==="extras"?fmtNum(x?x[1]:""):"";
   mostra("emTipoL",k==="prots");$("emTipo").value=k==="prots"&&x?x[2]:"frango";
+  mostra("emDescL",k!=="extras");$("emDesc").value=x?D.monte.desc[chaveNome(x[0])]||"":"";
   $("emMostra").checked=!x||!ocultoM(k,x);$("emApaga").hidden=novo;
   ["emNome","emPreco"].forEach(id=>$(id).removeAttribute("aria-invalid"));["emNomeErro","emPrecoErro"].forEach(id=>$(id).hidden=true);
   $("edM").showModal();$("fEdM").scrollTop=0;
@@ -387,7 +394,9 @@ $("emSalva").onclick=async()=>{
   const antes=emIdx==null?null:l[emIdx];
   if(cfg.foto&&antes?.[1]&&antes[1]!==x[1])fotosVelhas.add(antes[1]);
   if(emIdx==null)l.push(x);else l[emIdx]=x;
-  if(!grava(emIdx==null?`${nome} criado`:"Salvo")){if(emIdx==null)l.pop();else l[emIdx]=antes;return}
+  const descAntes={...D.monte.desc};
+  if(k!=="extras"){const d=limpaDesc($("emDesc").value),c=chaveNome(nome);if(antes&&chaveNome(antes[0])!==c)D.monte.desc[chaveNome(antes[0])]="";if(d||c in D.monte.desc)D.monte.desc[c]=d}   // a descrição acompanha o nome
+  if(!grava(emIdx==null?`${nome} criado`:"Salvo")){D.monte.desc=descAntes;if(emIdx==null)l.pop();else l[emIdx]=antes;return}
   $("edM").close();desenhaMonte();
 };
 $("emApaga").onclick=async()=>{

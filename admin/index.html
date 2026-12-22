@@ -112,6 +112,9 @@
         <p class="rot">Preço da marmita pela proteína <small>carboidrato incluso; o acréscimo de cada carboidrato soma por cima</small></p>
         <div class="mprecos" id="mPrecos"></div>
         <label class="campo"><span>Carbo extra (R$) <small>porção do P, um por marmita; o cliente escolhe qual. 0 = não oferece</small></span><input type="text" id="mCxPreco" inputmode="decimal"></label>
+        <p class="rot">Proteína a mais, 50 g (R$) <small>preço pelo tipo. 0 = não oferece</small></p>
+        <div class="mprecos dois" id="mProtExtra"></div>
+        <label class="campo"><span>Descrição dos legumes <small>aparece ao tocar no “i”</small></span><textarea id="mDescLeg" rows="3" maxlength="300"></textarea></label>
       </div>
       <h2 class="mtit">Carboidratos</h2>
       <ul class="produtos" id="m-carbos"></ul>
@@ -261,9 +264,9 @@
       </div>
     </div>
     <label class="campo"><span>Nome</span><input type="text" id="edNome" maxlength="60" required><small class="erro" id="edNomeErro" hidden></small></label>
-    <label class="campo" id="edDescL"><span>Descrição</span><input type="text" id="edDesc" maxlength="90"></label>
+    <label class="campo" id="edDescL"><span>Descrição</span><textarea id="edDesc" rows="3" maxlength="300"></textarea></label>
     <fieldset class="campo" id="edItensF"><legend>As 5 marmitas <small>escreva “Carboidrato com proteína”</small></legend><div id="edItens"></div><small class="erro" id="edItensErro" hidden>Escreva cada marmita como “Arroz com frango grelhado”.</small></fieldset>
-    <fieldset class="campo" id="edPrecosF"><legend>Preço</legend>
+    <fieldset class="campo" id="edPrecosF"><legend>Preço <small id="edPrecoDica">deixe vazio o tamanho que não existe</small></legend>
       <div class="tres" id="edPrecos3">
         <label class="campo"><span>P</span><input type="text" id="edPP" inputmode="decimal" placeholder="0,00"></label>
         <label class="campo"><span>M</span><input type="text" id="edPM" inputmode="decimal" placeholder="0,00"></label>
@@ -312,6 +315,7 @@
     <label class="campo"><span>Nome</span><input type="text" id="emNome" maxlength="50"><small class="erro" id="emNomeErro" hidden></small></label>
     <label class="campo" id="emPrecoL"><span id="emPrecoR"></span><input type="text" id="emPreco" inputmode="decimal" placeholder="0,00"><small class="erro" id="emPrecoErro" hidden>Coloque um valor de 0 em diante.</small></label>
     <label class="campo" id="emTipoL"><span>Tipo <small>define o preço da marmita e o filtro no site</small></span><select id="emTipo"></select></label>
+    <label class="campo" id="emDescL"><span>Descrição <small>aparece ao segurar o dedo ou tocar no “i” (opcional)</small></span><textarea id="emDesc" rows="3" maxlength="300"></textarea></label>
     <label class="chave"><input type="checkbox" id="emMostra"><span>Mostrar no site</span></label>
     <div class="pe">
       <button class="bt prim cheio" type="button" id="emSalva">Salvar</button>

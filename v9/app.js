@@ -24,17 +24,18 @@ const limpaProd = p => ({...p, n:txt(p.n), d:txt(p.d), prot:p.prot&&txt(p.prot),
   itens:p.itens&&p.itens.map(txt), kcal:Object.fromEntries(Object.entries(p.kcal||{}).map(([k,v])=>[k,txt(v)]).filter(([,v])=>v)),
   img:typeof p.img==="string"&&/^(data:image\/[\w+.-]+;base64,[\w+/=]+|https:\/\/[^\s"'<>()]+|[\w\/-]+)$/.test(p.img)?p.img:null});
 const COMBOS = L.combos.filter(visivel).map(limpaProd);
-const PRATOS = L.pratos.filter(visivel).map(limpaProd);
+const PRATOS = L.pratos.filter(visivel).map(limpaProd).map(p=>({...p,preco:Object.fromEntries(Object.entries(p.preco).filter(([,v])=>v>0))}));   // só os tamanhos que o prato tem
 const PRONTA = L.pronta.filter(visivel).map(limpaProd);
 const PRECOS = L.monte.precos, KCAL = L.monte.kcal||{};
 const noSite = x => x[x.length-1]!==true;   // item do Monte a sua oculto pelo dono termina com true
 const CARBOS_TODOS = L.monte.carbos, CARBOS = CARBOS_TODOS.filter(noSite), PROTS = L.monte.prots.filter(noSite), EXTRAS = L.monte.extras.filter(noSite);
 const CARBO_EXTRA = L.monte.carboExtra||0;   // preço do carbo extra (0 = não oferece)
+const PROT_EXTRA = L.monte.protExtra||{};   // 50 g de proteína a mais, preço pelo tipo
 const TAXA = L.entrega.taxa, TAXAS = L.entrega.taxas, RETIRADA = L.entrega.retirada, END_RETIRADA = L.entrega.endRetirada;   // taxa por entrega; cidades com taxa própria
 /* ficha de cada combo ou prato: restrições, proteína e selo Mais pedido, como o dono marcou */
 const FICHA = Object.fromEntries([...COMBOS,...PRATOS].filter(p=>p.top||p.restr?.length||p.prot).map(p=>[p.n,{restr:p.restr||[],prot:p.prot||"",top:!!p.top}]));
 const EXEMPLO = new URLSearchParams(location.search).has("exemplo");   // ?exemplo no link mostra como fica preenchido
-if(EXEMPLO)Object.assign(FICHA,{"Low Carb Lovers":{restr:["Low carb"],prot:"25 a 32 g"},"Energize-se":{prot:"28 a 35 g",top:true},"Queridinhos do Chef":{prot:"26 a 34 g"},"Bem-Estar":{restr:["Sem lactose"],prot:"24 a 30 g"},"Omelete":{restr:["Vegetariano","Sem glúten"],prot:"18 g"},"Fricassê de frango":{prot:"30 g",top:true},"Escondidinho de carne moída":{restr:["Sem glúten"],prot:"27 g"}});
+if(EXEMPLO)Object.assign(FICHA,{"Leve":{restr:["Low carb"],prot:"25 a 32 g"},"Energia":{prot:"28 a 35 g",top:true},"Os Preferidos":{prot:"26 a 34 g"},"Caseiro":{prot:"24 a 30 g"},"Omelete de frango":{prot:"18 g"},"Fricassê de frango":{prot:"30 g",top:true},"Escondidinho de carne moída":{restr:["Sem glúten"],prot:"27 g"}});
 const PROVISORIO = L.provisorio;   // preços ainda não confirmados: mostram "a confirmar"
 /* ============================================================================================== */
 
@@ -126,11 +127,16 @@ abas.forEach((b,i)=>{b.onclick=()=>abaAtiva(b);b.onkeydown=e=>{const d=e.key==="
 /* ---------- sacola ---------- */
 const limpa=l=>(Array.isArray(l)?l:[]).filter(i=>i&&typeof i.chave==="string"&&typeof i.nome==="string"&&+i.q>0).map(i=>({...i,q:Math.min(QMAX,Math.floor(+i.q)),marmitas:+i.marmitas||0}));
 let sacola = limpa(guarda.get("sacola"));
+/* nomes curtos usados nos combos e o item do Monte a sua a que correspondem */
+const APELIDO={"arroz":"arroz branco","macarrao":"penne sem gluten","ragu":"carne de panela (ragu)","tilapia":"file de tilapia","suino barbecue":"file suino","porquinho no barbecue":"file suino","almondegas ao molho":"almondegas","carne moida":"patinho moido"};
+const canon=n=>{const k=chaveNome(n);return APELIDO[k]||k};
+const DESC=L.monte.desc||{},descDe=n=>DESC[canon(n)]||"";
+const nomeCombo=n=>/^os? /i.test(n)?n:"Combo "+n;
 /* partes de cada marmita do combo: nome, tipo e o que já está pago */
 const fim=t=>t[0].toUpperCase()+t.slice(1);
 function partesDe(frase){
   const k=frase.indexOf(" com "),a=frase.slice(0,k),resto=frase.slice(k+5).split(" e ");
-  return [{n:a,tipo:"carbo",base:CARBOS_TODOS.find(c=>c[0]===a)?.[2]||0},...resto.map(x=>/feijão/.test(x)?{n:fim(x),tipo:"acomp"}:{n:fim(x),tipo:"prot",cat:/frango/.test(x)?"frango":/porquinho/.test(x)?"suino":"carne"})];
+  return [{n:a,tipo:"carbo",base:CARBOS_TODOS.find(c=>c[0]===a)?.[2]||0},...resto.map(x=>/feijão/.test(x)?{n:fim(x),tipo:"acomp"}:{n:fim(x),tipo:"prot",cat:L.monte.prots.find(p=>canon(p[0])===canon(x))?.[2]||(/frango/.test(x)?"frango":/porquinho|suíno/.test(x)?"suino":/tilápia|peixe/.test(x)?"tilapia":"carne")})];
 }
 COMBOS.forEach(c=>c.partes=c.itens.map(partesDe));
 /* mudanças viajam na chave do item: "0.1>Filé de tilápia;2.0-" = troca e retirada · "L-" = sem legumes nas cinco */
@@ -157,13 +163,14 @@ function mudancas(chave){
   return [...geral,...[...mods].map(([k,v])=>{const [a,b]=k.split("."),p=c.partes[a]?.[b];return p?`Marmita ${+a+1}: ${v?v+" no lugar de "+p.n.toLowerCase():"sem "+p.n.toLowerCase()}`:""})].filter(Boolean);
 }
 function precoAtual(i){
-  const [tp,a,b,c,e,cx]=i.chave.split("|");
+  const [tp,a,b,c,e,cx,fl]=i.chave.split("|");
   if(tp==="combo")return precoCombo(COMBOS.find(x=>x.n===a),b,leMods(c));
   if(tp==="prato")return PRATOS.find(x=>x.n===a)?.preco[b];
   if(tp==="pronta")return PRONTA.find(x=>x.n===a)?.preco;
   const ca=CARBOS.find(x=>x[0]===b),pr=PROTS.find(x=>x[0]===c),ex=(e?e.split(","):[]).map(n=>EXTRAS.find(x=>x[0]===n));
   const extra=cx?(CARBO_EXTRA&&CARBOS.some(x=>x[0]===cx)?CARBO_EXTRA:undefined):0;   // carbo extra que saiu do cardápio tira o item
-  return ca&&pr&&ex.every(Boolean)&&extra!=null?PRECOS[pr[2]][TAM.indexOf(a)]+ca[2]+ex.reduce((t,x)=>t+x[1],0)+extra:undefined;
+  const pe=/p/.test(fl||"")?(pr&&PROT_EXTRA[pr[2]])||undefined:0;
+  return ca&&pr&&ex.every(Boolean)&&extra!=null&&pe!=null?PRECOS[pr[2]][TAM.indexOf(a)]+ca[2]+ex.reduce((t,x)=>t+x[1],0)+extra+pe:undefined;
 }
 const naSacolaAntes=sacola.length;
 sacola=sacola.map(i=>({...i,un:precoAtual(i)})).filter(i=>i.un!=null);   // preço sempre o do cardápio de agora
@@ -223,11 +230,41 @@ function aviso(txt,desfaz,icone="ok"){
   $("aviso").classList.add("on");clearTimeout(avisoT);avisoT=setTimeout(()=>$("aviso").classList.remove("on"),desfaz?5000:2200);
 }
 
+/* ---------- descrição do item: segurar o dedo, parar o mouse em cima ou tocar no "i" ---------- */
+const dica=$("dica");let dicaDe=null,dicaT,dicaXY,comeClique=false;
+function botaoDica(n){const b=document.createElement("button");b.type="button";b.className="info";b.dataset.dicaBt=canon(n);b.setAttribute("aria-label","Sobre "+n.toLowerCase());b.innerHTML="<span aria-hidden=\"true\">i</span>";return b}
+function mostraDica(el,k){
+  if(!DESC[k])return;dicaDe=el;dica.textContent=DESC[k];
+  if(dica.showPopover){try{dica.hidePopover()}catch{}dica.showPopover()}   // por cima das folhas abertas
+  dica.classList.add("on");
+  const r=el.getBoundingClientRect(),w=dica.offsetWidth,h=dica.offsetHeight,cima=r.top-h-8;
+  dica.style.left=Math.max(12,Math.min(document.documentElement.clientWidth-w-12,r.left+r.width/2-w/2))+"px";
+  dica.style.top=(cima>=8?cima:Math.min(innerHeight-h-8,r.bottom+8))+"px";
+}
+function fechaDica(){clearTimeout(dicaT);if(!dicaDe)return;dicaDe=null;dica.classList.remove("on");try{dica.hidePopover?.()}catch{}}
+document.addEventListener("pointerdown",e=>{
+  comeClique=false;clearTimeout(dicaT);if(e.target.closest("[data-dica-bt]"))return;fechaDica();
+  const el=e.target.closest("[data-dica]");if(!el||e.pointerType==="mouse")return;
+  dicaXY=[e.clientX,e.clientY];dicaT=setTimeout(()=>{comeClique=true;mostraDica(el,el.dataset.dica)},450);
+});
+document.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"&&dicaXY&&Math.hypot(e.clientX-dicaXY[0],e.clientY-dicaXY[1])>10&&!comeClique)clearTimeout(dicaT)});
+["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,e=>{if(e.pointerType!=="mouse"&&!comeClique)clearTimeout(dicaT)}));
+document.addEventListener("click",e=>{   // depois de segurar, soltar não escolhe o item
+  if(comeClique){comeClique=false;e.preventDefault();e.stopPropagation();return}
+  const b=e.target.closest("[data-dica-bt]");if(!b)return;e.preventDefault();
+  if(dicaDe===b)fechaDica();else{mostraDica(b,b.dataset.dicaBt);$("fala").textContent="";setTimeout(()=>$("fala").textContent=dica.textContent,60)}
+},true);
+document.addEventListener("contextmenu",e=>{if(e.target.closest("[data-dica]")&&(comeClique||matchMedia("(hover:none)").matches))e.preventDefault()});
+document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const el=e.target.closest("[data-dica]");if(!el||el===dicaDe||el.contains(e.relatedTarget))return;clearTimeout(dicaT);dicaT=setTimeout(()=>mostraDica(el,el.dataset.dica),600)});
+document.addEventListener("pointerout",e=>{if(e.pointerType!=="mouse")return;const el=e.target.closest("[data-dica]");if(!el||el.contains(e.relatedTarget))return;clearTimeout(dicaT);if(dicaDe===el)fechaDica()});
+addEventListener("scroll",fechaDica,{passive:true,capture:true});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&dicaDe){e.preventDefault();fechaDica()}},true);
+
 /* ---------- seletor de tamanho reutilizável ---------- */
 let uid=0;
 function seletorTam(precos,padrao="M",aoMudar){
-  const g="t"+(uid++), box=document.createElement("div");box.className="tam";box.setAttribute("role","radiogroup");box.setAttribute("aria-label","Tamanho");box.style.setProperty("--i",TAM.indexOf(padrao));
-  TAM.forEach(t=>{const l=document.createElement("label");l.innerHTML=`<input type="radio" name="${g}" value="${t}" ${t===padrao?"checked":""}><span><b>${t}</b><span class="num">${precos?brl(precos[t]):GRAMAS[t]+" g"}</span></span>`;l.querySelector("input").onchange=()=>{box.style.setProperty("--i",TAM.indexOf(t));aoMudar&&aoMudar(t)};box.appendChild(l)});
+  const ts=precos?TAM.filter(t=>precos[t]!=null):TAM,g="t"+(uid++), box=document.createElement("div");box.className="tam";box.setAttribute("role","radiogroup");box.setAttribute("aria-label","Tamanho");box.style.setProperty("--i",ts.indexOf(padrao));box.style.setProperty("--n",ts.length);
+  ts.forEach(t=>{const l=document.createElement("label");l.innerHTML=`<input type="radio" name="${g}" value="${t}" ${t===padrao?"checked":""}><span><b>${t}</b><span class="num">${precos?brl(precos[t]):GRAMAS[t]+" g"}</span></span>`;l.querySelector("input").onchange=()=>{box.style.setProperty("--i",ts.indexOf(t));aoMudar&&aoMudar(t)};box.appendChild(l)});
   return box;
 }
 
@@ -235,15 +272,16 @@ function seletorTam(precos,padrao="M",aoMudar){
 function cartao(p,tipo,marmitas){
   const c=document.createElement("article");c.className="prod";
   const fx=FICHA[p.n]||{};c._restr=fx.restr||[];
-  c.innerHTML=`${p.img?`<div class="foto"><img class="capa" src="${foto(p.img)}" width="840" height="504" loading="lazy" alt="">${fx.top?`<span class="selo">${des("estrela")}Mais pedido</span>`:""}</div>`:""}<header><h3>${p.n}</h3>${!p.img&&fx.top?`<span class="selo">${des("estrela")}Mais pedido</span>`:""}</header><p class="nutri" hidden></p>${p.itens?`<ul>${p.itens.map(i=>`<li>${i}</li>`).join("")}</ul><p class="porcao num"></p>`:`<p class="desc">${p.d}</p>`}<p class="aviso-preco" hidden></p>`;
-  let t="M";const bt=document.createElement("button");bt.className="bt prim cheio";
+  c.innerHTML=`${p.img?`<div class="foto"><img class="capa" src="${foto(p.img)}" width="840" height="504" loading="lazy" alt="">${fx.top?`<span class="selo">${des("estrela")}Mais pedido</span>`:""}</div>`:""}<header><h3>${p.n}</h3>${!p.img&&fx.top?`<span class="selo">${des("estrela")}Mais pedido</span>`:""}</header><p class="nutri" hidden></p>${p.itens?`${p.d?`<p class="desc">${p.d}</p>`:""}<ul>${p.itens.map((i,k)=>{const q=p.partes[k].find(x=>x.tipo==="prot"&&descDe(x.n));return `<li${q?` data-dica="${canon(q.n)}"`:""}><span>${i}</span></li>`}).join("")}</ul><p class="porcao num"></p>`:`<p class="desc">${p.d}</p>`}<p class="aviso-preco" hidden></p>`;
+  const ts=TAM.filter(x=>p.preco[x]!=null),um=ts.length===1;
+  let t=ts.includes("M")?"M":ts[0];const bt=document.createElement("button");bt.className="bt prim cheio";
   const av=c.querySelector(".aviso-preco"),nu=c.querySelector(".nutri"),po=c.querySelector(".porcao");
   const rot=()=>{bt.innerHTML=`Adicionar <span class="num">${brl(p.preco[t])}</span>`;av.hidden=t!=="G"||!PROVISORIO.tamanhoG||(tipo==="prato"&&PROVISORIO.pratos);av.textContent="Preço do tamanho G a confirmar";
     const kc=p.kcal?.[t],nut=[kc,fx.prot&&fx.prot+" de proteína"].filter(Boolean).join(" · ");
     nu.hidden=!nut;nu.innerHTML=nut;
     if(po)po.textContent=`Cada marmita ${t}: ${GRAMAS[t]} g de carbo, ${GRAMAS[t]} g de proteína e ${LEGUMES} g de legumes`};
-  c.appendChild(seletorTam(p.preco,"M",x=>{t=x;bt.classList.remove("feito");rot()}));rot();
-  let volta;bt.onclick=()=>{if(!poe({chave:`${tipo}|${p.n}|${t}`,tipo,nome:`${tipo==="combo"?"Combo ":""}${p.n}`,det:tipo==="combo"?`Tamanho ${t}, 5 marmitas`:`Tamanho ${t}`,un:p.preco[t],q:1,marmitas,img:p.img||null},true))return;bt.classList.add("feito");bt.innerHTML=ic("ok")+"Adicionado";clearTimeout(volta);volta=setTimeout(()=>{bt.classList.remove("feito");rot()},1400)};
+  if(!um)c.appendChild(seletorTam(p.preco,t,x=>{t=x;bt.classList.remove("feito");rot()}));rot();
+  let volta;bt.onclick=()=>{if(!poe({chave:`${tipo}|${p.n}|${t}`,tipo,nome:tipo==="combo"?nomeCombo(p.n):p.n,det:tipo==="combo"?`Tamanho ${t}, 5 marmitas`:um?"Tamanho único":`Tamanho ${t}`,un:p.preco[t],q:1,marmitas,img:p.img||null},true))return;bt.classList.add("feito");bt.innerHTML=ic("ok")+"Adicionado";clearTimeout(volta);volta=setTimeout(()=>{bt.classList.remove("feito");rot()},1400)};
   const pe=document.createElement("div");pe.className="duplo";pe.appendChild(bt);
   if(tipo==="combo"){const pz=document.createElement("button");pz.className="bt leve cheio";pz.innerHTML=ic("troca")+"Personalizar";pz.setAttribute("aria-label","Personalizar "+p.n);pz.onclick=()=>abreAjuste(p,t);pe.appendChild(pz)}
   c.appendChild(pe);return c;
@@ -286,7 +324,7 @@ function abreTroca(a,b){
     let negou=0;
     aj.c.partes.forEach((ps,i)=>ps.forEach((x,j)=>{
       if($("trTodas").checked?x.tipo!==p.tipo:(i!==a||j!==b))return;const q=i+"."+j;
-      if(v===undefined||(v&&v===x.n))aj.mods.delete(q);
+      if(v===undefined||(v&&canon(v)===canon(x.n)))aj.mods.delete(q);
       else if(v===null&&ps.every((_,z)=>z===j||aj.mods.get(i+"."+z)===null))negou++;
       else aj.mods.set(q,v)}));
     $("troca").close();desenhaAjuste();barra();$("ajLista").querySelector(`[data-k="${k}"]`).focus({preventScroll:true});
@@ -294,15 +332,15 @@ function abreTroca(a,b){
   };
   $("trTira").onclick=()=>aplica(null);$("trOrig").onclick=()=>aplica(undefined);
   const L=$("trLista");L.innerHTML="";
-  const lista=p.tipo==="carbo"?CARBOS:p.tipo==="prot"?PROTS:[],igual=n=>n===p.n||(p.n==="Arroz"&&n==="Arroz branco");
-  lista.filter(o=>!igual(o[0])).forEach(o=>{const d=difere(p,aj.t,o[0]),x=document.createElement("button");x.setAttribute("aria-pressed",atual===o[0]);x.innerHTML=`${o[1]?`<img src="${foto(o[1])}" width="44" height="44" loading="lazy" alt="">`:`<span class="sem-img" aria-hidden="true"></span>`}<span>${o[0]}</span><small class="num">${d?"+ "+brl(d):"mesmo preço"}</small>`;x.onclick=()=>aplica(o[0]);L.appendChild(x)});
+  const lista=p.tipo==="carbo"?CARBOS:p.tipo==="prot"?PROTS:[],igual=n=>canon(n)===canon(p.n);
+  lista.filter(o=>!igual(o[0])).forEach(o=>{const d=difere(p,aj.t,o[0]),x=document.createElement("button");x.setAttribute("aria-pressed",atual===o[0]);if(descDe(o[0]))x.dataset.dica=canon(o[0]);x.innerHTML=`${o[1]?`<img src="${foto(o[1])}" width="44" height="44" loading="lazy" alt="">`:`<span class="sem-img" aria-hidden="true"></span>`}<span>${o[0]}</span><small class="num">${d?"+ "+brl(d):"mesmo preço"}</small>`;x.onclick=()=>aplica(o[0]);L.appendChild(x)});
   $("troca").showModal();$("troca").querySelector(".dentro").scrollTop=0;
 }
 $("trFecha").onclick=()=>$("troca").close();
 $("troca").addEventListener("click",e=>{if(e.target===$("troca"))$("troca").close()});
 function salvaAjuste(){
   const {c,t,mods,chave}=aj,md=escreveMods(mods),nova=`combo|${c.n}|${t}${md?"|"+md:""}`;
-  const it={chave:nova,tipo:"combo",nome:"Combo "+c.n,det:`Tamanho ${t}, 5 marmitas`,un:precoCombo(c,t,mods),q:1,marmitas:5,img:c.img};
+  const it={chave:nova,tipo:"combo",nome:nomeCombo(c.n),det:`Tamanho ${t}, 5 marmitas`,un:precoCombo(c,t,mods),q:1,marmitas:5,img:c.img};
   const i=chave?sacola.findIndex(x=>x.chave===chave):-1;
   if(i>=0){it.q=sacola[i].q;const j=sacola.findIndex((x,z)=>z!==i&&x.chave===nova);if(j>=0){sacola[j].q=Math.min(QMAX,sacola[j].q+it.q);sacola.splice(i,1)}else sacola[i]=it;salvaSacola();aviso("Combo atualizado")}
   else poe(it);
@@ -318,33 +356,39 @@ PRONTA.forEach(p=>{
 });
 
 /* ---------- monte a sua ---------- */
-const m={tam:"M",carbo:null,prot:null,ext:new Set(),cxOn:false,cx:null,sl:false,q:1};   // cx: carbo extra escolhido · sl: sem legumes
+const m={tam:"M",carbo:null,prot:null,ext:new Set(),cxOn:false,cx:null,sl:false,pe:false,q:1};   // cx: carbo extra escolhido · sl: sem legumes · pe: proteína a mais
 $("mTam").replaceWith(Object.assign(seletorTam(null,"M",t=>{m.tam=t;monte();reageTam()}),{id:"mTam"}));
 const semFoto=`<span class="sem-img" aria-hidden="true"><svg class="des"><use href="#d-marmita"/></svg></span>`;   // opção sem foto no painel
 function opcao(box,nome,valor,img,sub,aoEscolher){
-  const l=document.createElement("label");l.className="opc";
+  const w=document.createElement("div"),l=document.createElement("label");w.className="opc-w";l.className="opc";w.append(l);
   l.innerHTML=`<input type="radio" name="${box.id}" value="${valor}"><span class="cx">${img?`<img src="${foto(img)}" width="300" height="225" loading="lazy" alt="">`:semFoto}<b>${nome}</b><small class="num">${sub}</small></span><span class="ok" aria-hidden="true">${ic("ok")}</span>`;
-  l.querySelector("input").onchange=aoEscolher;box.appendChild(l);return l;
+  l.querySelector("input").onchange=aoEscolher;
+  if(descDe(nome)){l.dataset.dica=canon(nome);w.append(botaoDica(nome))}
+  box.appendChild(w);return w;
 }
 CARBOS.forEach((c,i)=>opcao($("mCarbo"),c[0],i,c[1],c[2]?"+ "+brl(c[2]):"Incluso",()=>{m.carbo=c;monte("fCarbo");avanca()}));
 const protSub=[];
 PROTS.forEach((p,i)=>{const l=opcao($("mProt"),p[0],i,p[1],"",()=>{m.prot=p;monte("fProt");reageProt();avanca()});protSub.push([l.querySelector("small"),p,l])});
-[["Todas",null],["Frango",["frango"]],["Carne",["carne"]],["Suíno e peixe",["suino","tilapia"]],["Vegetal",["vegetal"]]].filter(([,t])=>!t||PROTS.some(p=>t.includes(p[2]))).forEach(([n,tipos],i)=>{
+[["Todas",null],["Frango",["frango"]],["Carne",["carne"]],["Suíno",["suino"]],["Peixe",["tilapia"]],["Vegetal",["vegetal"]]].filter(([,t])=>!t||PROTS.some(p=>t.includes(p[2]))).forEach(([n,tipos],i)=>{
   const b=document.createElement("button");b.textContent=n;b.setAttribute("aria-pressed",!i);
   b.onclick=()=>{$("mFiltro").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));protSub.forEach(([,p,l])=>l.hidden=!!tipos&&!tipos.includes(p[2]))};
   $("mFiltro").appendChild(b)});
 /* extras, carbo extra (um só, o cliente escolhe qual) e sem legumes */
 const extraBox=(nome,preco,aoMudar)=>{const l=document.createElement("label");l.className="extra";l.innerHTML=`<input type="checkbox"><span></span><small class="num">+ ${brl(preco)}</small>`;l.querySelector("span").textContent=nome;l.querySelector("input").onchange=aoMudar;$("mExt").appendChild(l);return l};
 EXTRAS.forEach(e=>extraBox(e[0],e[1],ev=>{ev.target.checked?m.ext.add(e):m.ext.delete(e);monte()}));
+const peLabel=Object.values(PROT_EXTRA).some(v=>v>0)?extraBox("Proteína a mais (50 g)",0,ev=>{m.pe=ev.target.checked;monte()}):null;
+if(peLabel)peLabel.querySelector("input").id="mPeOn";
 const cxLabel=CARBO_EXTRA?extraBox(`Carbo extra (${GRAMAS.P} g)`,CARBO_EXTRA,ev=>{m.cxOn=ev.target.checked;if(!m.cxOn)m.cx=null;pintaCx();monte();if(m.cxOn)$("mCxBox").scrollIntoView({block:"nearest",behavior:"smooth"})}):null;
 if(cxLabel)cxLabel.querySelector("input").id="mCxOn";
-$("h-ext").hidden=$("mExt").hidden=!EXTRAS.length&&!CARBO_EXTRA;   // sem extras no painel, some a pergunta
+$("h-ext").hidden=$("mExt").hidden=!EXTRAS.length&&!CARBO_EXTRA&&!peLabel;   // sem extras no painel, some a pergunta
 function pintaCx(){
   $("mCxBox").hidden=!m.cxOn;$("e-cx").hidden=true;$("mCxBox").classList.remove("erro-box");
   if(m.cxOn)fichas($("mCx"),"cx",CARBOS.map(c=>c[0]),m.cx?.[0],v=>{m.cx=CARBOS.find(c=>c[0]===v);$("e-cx").hidden=true;$("mCxBox").classList.remove("erro-box");monte()});
 }
 $("mLegG").textContent=`${LEGUMES} g inclusos`;
-$("mSemLeg").onchange=e=>{m.sl=e.target.checked;monte()};
+const EXTRA_LEG=EXTRAS.find(e=>/legumes/i.test(e[0]));   // sem legumes e legumes a mais não combinam
+$("mSemLeg").onchange=e=>{m.sl=e.target.checked;if(m.sl&&EXTRA_LEG)m.ext.delete(EXTRA_LEG);monte()};
+if(descDe("Legumes"))$("h-leg").append(botaoDica("Legumes"));
 const passos=[...document.querySelectorAll("#mPassos .passo")];let passo=0,volta3=false,avT;
 const POSE_TAM={P:["apontando",.8],M:["joinha",.92],G:["forte",1.06]},POSE_PROT={frango:"joinha",carne:"forte",suino:"comendo",tilapia:"pulando",vegetal:"relaxado"};
 const reageTam=()=>pose($("mBol"),...POSE_TAM[m.tam]),reageProt=()=>pose($("mBol"),POSE_PROT[m.prot[2]]);
@@ -367,9 +411,12 @@ function etapas(){
   $("etapas").querySelectorAll("button").forEach((b,i)=>{b.classList.toggle("ok",ok[i]);i===passo?b.setAttribute("aria-current","step"):b.removeAttribute("aria-current");b.setAttribute("aria-label",nomes[i]+(ok[i]?", feito":""))});
   $("etapas").querySelector(".fio i").style.transform=`scaleX(${passo/3})`;
 }
-function unit(){return m.carbo&&m.prot?PRECOS[m.prot[2]][TAM.indexOf(m.tam)]+m.carbo[2]+[...m.ext].reduce((a,e)=>a+e[1],0)+(m.cxOn&&m.cx?CARBO_EXTRA:0):null}
+function unit(){return m.carbo&&m.prot?PRECOS[m.prot[2]][TAM.indexOf(m.tam)]+m.carbo[2]+[...m.ext].reduce((a,e)=>a+e[1],0)+(m.cxOn&&m.cx?CARBO_EXTRA:0)+(m.pe?PROT_EXTRA[m.prot[2]]||0:0):null}
 function monte(chegou){
   protSub.forEach(([s,p])=>s.textContent=brl(PRECOS[p[2]][TAM.indexOf(m.tam)]));
+  const pePreco=m.prot&&PROT_EXTRA[m.prot[2]]||0;if(!pePreco)m.pe=false;
+  if(peLabel){peLabel.hidden=!pePreco;peLabel.querySelector("small").textContent="+ "+brl(pePreco);$("mPeOn").checked=m.pe}
+  if(EXTRA_LEG){const x=$("mExt").children[EXTRAS.indexOf(EXTRA_LEG)].querySelector("input");x.checked=m.ext.has(EXTRA_LEG);x.disabled=m.sl}
   const u=unit();etapas();
   $("mNome").textContent=u?`${m.carbo[0]} com ${m.prot[0].toLowerCase()}`:"Sua marmita";
   const k=u&&KCAL[`${m.tam}|${m.carbo[0]}|${m.prot[0]}`];
@@ -384,28 +431,28 @@ function monte(chegou){
 $("mMenos").onclick=()=>{if(m.q>1){m.q--;monte()}};
 $("mMais").onclick=()=>{if(m.q<QMAX){m.q++;monte()}};
 let ultimaM=null;
-/* a marmita montada viaja na chave do item: monte|tamanho|carbo|proteína|extras|carbo extra|s (sem legumes) */
-const copiaM=()=>({tam:m.tam,carbo:m.carbo[0],prot:m.prot[0],ext:[...m.ext].map(e=>e[0]),cx:m.cxOn&&m.cx?m.cx[0]:"",sl:m.sl});
-const chaveM=x=>`monte|${x.tam}|${x.carbo}|${x.prot}|${x.ext.join(",")}${x.cx||x.sl?`|${x.cx||""}|${x.sl?"s":""}`:""}`;
-const deChaveM=k=>{const [,tam,carbo,prot,e,cx,sl]=k.split("|");return {tam,carbo,prot,ext:e?e.split(","):[],cx:cx||"",sl:sl==="s"}};
+/* a marmita montada viaja na chave do item: monte|tamanho|carbo|proteína|extras|carbo extra|s (sem legumes) e p (proteína a mais) */
+const copiaM=()=>({tam:m.tam,carbo:m.carbo[0],prot:m.prot[0],ext:[...m.ext].map(e=>e[0]),cx:m.cxOn&&m.cx?m.cx[0]:"",sl:m.sl,pe:m.pe});
+const chaveM=x=>`monte|${x.tam}|${x.carbo}|${x.prot}|${x.ext.join(",")}${x.cx||x.sl||x.pe?`|${x.cx||""}|${x.sl?"s":""}${x.pe?"p":""}`:""}`;
+const deChaveM=k=>{const [,tam,carbo,prot,e,cx,sl]=k.split("|");return {tam,carbo,prot,ext:e?e.split(","):[],cx:cx||"",sl:/s/.test(sl||""),pe:/p/.test(sl||"")}};
 function marca(){   // deixa as opções na tela iguais ao que está em m
   $("mTam").querySelector(`[value="${m.tam}"]`).checked=true;$("mTam").style.setProperty("--i",TAM.indexOf(m.tam));
   document.querySelectorAll("#mCarbo input").forEach((i,n)=>i.checked=CARBOS[n]===m.carbo);document.querySelectorAll("#mProt input").forEach((i,n)=>i.checked=PROTS[n]===m.prot);
-  document.querySelectorAll("#mExt input:not(#mCxOn)").forEach((i,n)=>i.checked=m.ext.has(EXTRAS[n]));if(cxLabel)$("mCxOn").checked=m.cxOn;pintaCx();
+  document.querySelectorAll("#mExt input:not(#mCxOn):not(#mPeOn)").forEach((i,n)=>i.checked=m.ext.has(EXTRAS[n]));if(cxLabel)$("mCxOn").checked=m.cxOn;pintaCx();
   $("mSemLeg").checked=m.sl;$("mFiltro").firstElementChild.click();
 }
 function carrega(x){
   const ca=CARBOS.find(c=>c[0]===x.carbo),pr=PROTS.find(p=>p[0]===x.prot),cx=x.cx?CARBOS.find(c=>c[0]===x.cx):null;
   if(!ca||!pr||!TAM.includes(x.tam)||(x.cx&&(!cx||!CARBO_EXTRA))){aviso("Esta marmita saiu do cardápio",null,"alerta");return}
-  Object.assign(m,{tam:x.tam,carbo:ca,prot:pr,q:1,ext:new Set(EXTRAS.filter(e=>x.ext.includes(e[0]))),cxOn:!!cx,cx,sl:!!x.sl});marca();monte();
+  Object.assign(m,{tam:x.tam,carbo:ca,prot:pr,q:1,ext:new Set(EXTRAS.filter(e=>x.ext.includes(e[0]))),cxOn:!!cx,cx,sl:!!x.sl,pe:!!x.pe});marca();monte();
   $("mBol").style.setProperty("--s",POSE_TAM[m.tam][1]);vaiPasso(3);reageProt();
 }
-function zera(){Object.assign(m,{carbo:null,prot:null,ext:new Set(),cxOn:false,cx:null,sl:false,q:1});volta3=false;marca();monte();vaiPasso(0);reageTam()}
+function zera(){Object.assign(m,{carbo:null,prot:null,ext:new Set(),cxOn:false,cx:null,sl:false,pe:false,q:1});volta3=false;marca();monte();vaiPasso(0);reageTam()}
 $("mAdd").onclick=()=>{
   const u=unit();if(!u){vaiPasso(3);return}
   if(m.cxOn&&!m.cx){$("e-cx").hidden=false;$("mCxBox").classList.add("erro-box");$("mCxBox").scrollIntoView({block:"center",behavior:"smooth"});aviso("Escolha o carbo extra",null,"alerta");return}
   const x=copiaM();ultimaM=x;
-  const det=[`Tamanho ${m.tam}`,m.sl?"sem legumes":"legumes",...x.ext.map(e=>e.toLowerCase()),x.cx&&"carbo extra: "+x.cx.toLowerCase()].filter(Boolean).join(", ");
+  const det=[`Tamanho ${m.tam}`,m.sl?"sem legumes":"legumes",...x.ext.map(e=>e.toLowerCase()),x.pe&&"proteína a mais (50 g)",x.cx&&"carbo extra: "+x.cx.toLowerCase()].filter(Boolean).join(", ");
   if(!poe({chave:chaveM(x),tipo:"monte",nome:`${m.carbo[0]} com ${m.prot[0].toLowerCase()}`,det,un:u,q:m.q,marmitas:1,img:m.prot[1]||null},true))return;
   $("mPassos").hidden=true;$("mFeito").hidden=false;pose($("mFeito").querySelector("img"),"comemorando");window.scrollTo({top:0});$("mFeito").querySelector("h2").focus({preventScroll:true});
 };
@@ -641,7 +688,7 @@ function desenhaSacola(){
   const I=$("itens");I.innerHTML="";
   sacola.forEach((it,idx)=>{
     const d=document.createElement("div");d.className="it";
-    d.innerHTML=`${it.img?`<img class="mini" src="${foto(it.img)}" width="56" height="56" alt="">`:`<span class="mini sem" aria-hidden="true">${it.tipo==="pronta"?ic(it.marmitas===0?"doce":"raio"):`<b>${it.chave.split("|")[2]}</b>`}</span>`}<span class="nm">${it.nome}</span><span class="vl num">${brl(it.un*it.q)}</span><span class="dt">${it.det}${aConfirmar(it.tipo,tamanhoDe(it))?` <small class="aviso-preco">preço a confirmar</small>`:""}</span>${mudancas(it.chave).length?`<ul class="muda">${mudancas(it.chave).map(x=>`<li>${x}</li>`).join("")}</ul>`:""}<div class="acoes"><div class="qtd"><button aria-label="Diminuir ${it.nome}" ${it.q<=1?"disabled":""}>${ic("menos")}</button><output class="num">${it.q}</output><button aria-label="Aumentar ${it.nome}">${ic("mais")}</button></div>${it.tipo==="monte"?(ehFav(it.chave)?`<span class="remover fav-ok">${ic("ok")}Favorita</span>`:`<button class="remover rep fav">Favoritar</button>`):it.tipo==="combo"?`<button class="remover rep">Mudar</button>`:""}<button class="remover tirar">Remover</button></div>`;
+    d.innerHTML=`${it.img?`<img class="mini" src="${foto(it.img)}" width="56" height="56" alt="">`:`<span class="mini sem" aria-hidden="true">${it.tipo==="pronta"?ic(it.marmitas===0?"doce":"raio"):it.det==="Tamanho único"?des("marmita"):`<b>${it.chave.split("|")[2]}</b>`}</span>`}<span class="nm">${it.nome}</span><span class="vl num">${brl(it.un*it.q)}</span><span class="dt">${it.det}${aConfirmar(it.tipo,tamanhoDe(it))?` <small class="aviso-preco">preço a confirmar</small>`:""}</span>${mudancas(it.chave).length?`<ul class="muda">${mudancas(it.chave).map(x=>`<li>${x}</li>`).join("")}</ul>`:""}<div class="acoes"><div class="qtd"><button aria-label="Diminuir ${it.nome}" ${it.q<=1?"disabled":""}>${ic("menos")}</button><output class="num">${it.q}</output><button aria-label="Aumentar ${it.nome}">${ic("mais")}</button></div>${it.tipo==="monte"?(ehFav(it.chave)?`<span class="remover fav-ok">${ic("ok")}Favorita</span>`:`<button class="remover rep fav">Favoritar</button>`):it.tipo==="combo"?`<button class="remover rep">Mudar</button>`:""}<button class="remover tirar">Remover</button></div>`;
     d.dataset.i=idx;const rep=d.querySelector(".rep");if(rep)rep.onclick=()=>{if(it.tipo==="monte")return favorita(it,d);const [,n,t]=it.chave.split("|");abreAjuste(COMBOS.find(c=>c.n===n),t,it.chave)};
     const [menos,mais]=d.querySelectorAll(".qtd button");
     menos.onclick=()=>{if(it.q>1){it.q--;salvaSacola();desenhaSacola();barra();foca(idx,0);giraItem(idx,-1)}};
@@ -764,7 +811,7 @@ setInterval(pintaEstado,60000);
 /* textos da tela inicial que dependem do cardápio, dos descontos e da entrega */
 {
   const sem0=v=>brl(v).replace(",00","");
-  const porMarmita=[...PRATOS.map(p=>p.preco.P),...COMBOS.map(c=>c.preco.P/5),...[...new Set(PROTS.map(p=>p[2]))].map(t=>PRECOS[t][0]+Math.min(...CARBOS.map(c=>c[2]))),...PRONTA.filter(p=>!p.naoMarmita).map(p=>p.preco)].filter(v=>v>0);
+  const porMarmita=[...PRATOS.map(p=>Math.min(...Object.values(p.preco))),...COMBOS.map(c=>c.preco.P/5),...[...new Set(PROTS.map(p=>p[2]))].map(t=>PRECOS[t][0]+Math.min(...CARBOS.map(c=>c[2]))),...PRONTA.filter(p=>!p.naoMarmita).map(p=>p.preco)].filter(v=>v>0);
   if(LOJA.aPartir>0)$("aPartir").textContent=`A partir de ${sem0(LOJA.aPartir)}`;   // valor escolhido no painel
   else if(porMarmita.length)$("aPartir").textContent=`A partir de ${sem0(Math.floor(Math.min(...porMarmita)))}`;
   const G=$("ganhos"),top=DESC_QTD[0];G.replaceChildren();
