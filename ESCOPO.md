@@ -1,11 +1,13 @@
 # Dias de Marmita · Site de pedidos
 
-Escopo para quem vai ajudar a construir. Situação em 17/12/2026.
+Escopo para quem vai ajudar a construir. Situação em 18/12/2026.
 
 - **Ver no ar (atual):** https://victorsquisati.github.io/monte-sua-marmita/v9/
 - **Ver com dados de exemplo:** https://victorsquisati.github.io/monte-sua-marmita/v9/?exemplo (filtros, proteína e "Mais pedido" com dados inventados)
-- **Código:** `v9/index.html` (HTML, CSS e JavaScript num arquivo só, sem framework e sem build)
-- As outras páginas do repositório (`index.html`, `v2/`, `versao-anterior.html`) são rascunhos antigos. A base é a V9; a V8 fica em `v8/` para comparar.
+- **Código:** em `v9/`, sem framework e sem build: `index.html` (as telas), `estilo.css` (a aparência), `dados.js` (cardápio, preços e regras padrão), `loja.js` (lê o que o painel salvou e calcula aberto/fechado e dias de entrega) e `app.js` (a lógica)
+- **Painel do dono:** em `admin/` (`index.html`, `admin.css`, `admin.js`). Hoje em modo demonstração: sem login de verdade, e o que se salva fica só no aparelho de quem mexeu.
+- O `index.html` da raiz só redireciona para `v9/` (quem abre o endereço principal cai na versão atual).
+- As outras páginas do repositório (`rascunho-inicial.html`, que era a página da raiz, `v2/`, `versao-anterior.html`) são rascunhos antigos. A base é a V9; a V8 fica em `v8/` para comparar.
 
 ## O que é
 
@@ -21,33 +23,36 @@ npx serve
 
 ## Telas
 
-1. **Início:** Cardápio, Personalizadas, Pronta entrega e "Pedir de novo" (só depois do primeiro pedido naquele celular).
+1. **Início:** aviso "Aberto agora" ou "Fechado agora" (com a próxima abertura ou o recado do dono), Cardápio, Personalizadas, Pronta entrega e "Pedir de novo" (só depois do primeiro pedido naquele celular).
 2. **Cardápio:**
-   - Combos: 4, com 5 marmitas cada, em P, M e G.
+   - Combos: 4, com 5 marmitas cada, em P, M e G. Cada tamanho leva o mesmo peso de carbo e de proteína (P 100 g, M 150 g, G 200 g) e sempre 80 g de legumes; o card e a tela Personalizar mostram esses gramas.
    - Pratos fechados: omelete, fricassê e 2 escondidinhos.
    - Personalizar combo: tirar ou trocar itens, em uma marmita ou nas cinco.
    - Monte o seu: um passo por vez (tamanho, carboidrato, proteína e extras), com repetir e favoritas.
 3. **Personalizadas:** para quem já tem dieta do nutri ou personal. Poucas perguntas e mensagem pronta. Não mostra preço: o orçamento é feito no WhatsApp, onde a pessoa anexa a dieta.
-4. **Pronta entrega:** marmitas congeladas e brownie, com entrega no mesmo dia.
+4. **Pronta entrega:** marmitas congeladas e brownie, com entrega no mesmo dia. Com a loja fechada, a lista fica parada e não dá para pôr na sacola.
 5. **Sacola:** itens, entrega, pagamento, cupom, alergias, conferência e envio.
 6. **Depois do envio:** resumo do pedido e botão para abrir o WhatsApp de novo.
 
 ## Regras do pedido
 
+- Os valores abaixo são o padrão de `dados.js`; o dono muda pelo painel.
 - **Desconto por quantidade de marmitas:** 10 = 2%, 15 = 4%, 20 = 6%.
 - **Pix:** mais 3%, calculado depois do desconto por quantidade.
 - **Troca no combo:** tirar não muda o preço; trocar soma a diferença. Regra provisória, falta o cliente aprovar.
 - **Cupom:** só vai escrito na mensagem. O site não valida.
 - **Pagamento:** Pix, crédito, débito, VR, Alelo, Coop Certo e Ticket. É só informado, ninguém paga pelo site.
-- **Encomenda:** entrega a partir do dia seguinte, das 12h às 14h ou das 18h30 às 20h.
-- **Pedido grande:** pode ser dividido em entregas semanais (2 a 4), com a quantidade de cada uma.
+- **Encomenda:** entrega a partir do dia seguinte, das 12h às 14h ou das 18h30 às 20h. Se o dono marcar um horário de corte, depois dele a primeira data passa a ser o outro dia. Só aparecem os dias da semana com entrega, e as datas sem entrega (feriados, folgas) ficam bloqueadas.
+- **Loja aberta ou fechada:** o dono escolhe no painel entre abrir e fechar na mão, todo dia, ou pelo horário (dias da semana e hora de abrir e de fechar, com "fechar por hoje" e "abrir hoje" para exceções). Com a loja fechada, ele escolhe se o site deixa agendar para os próximos dias ou não aceita pedido nenhum.
+- **Em dias diferentes:** a pessoa marca no calendário os dias que quiser (até `MAX_DIAS`, hoje 4) e escolhe quantas unidades de cada item vão em cada dia. Combo vai inteiro. Só deixa enviar quando todo item tem dia e nenhum dia fica vazio. A mensagem lista o que chega em cada data.
 - **Máximo:** 99 unidades iguais por item.
 
 ## Onde mexer
 
-- No começo do `<script>` há um bloco **CONFIGURAÇÃO** com WhatsApp, descontos, horários, cardápio, preços e extras. `PROVISORIO = true` marca os preços ainda não confirmados.
+- Cardápio, preços, WhatsApp, descontos, horários e regras ficam em `dados.js` (`LOJA_PADRAO`). O painel salva por cima disso, e `loja.js` junta os dois (`juntaLoja`) no objeto `LOJA`, que o `app.js` lê no começo, no bloco **CONFIGURAÇÃO**. Produto com `oculto: true` não aparece no site. `PROVISORIO` marca os preços ainda não confirmados (pratos, pronta entrega e tamanho G), que aparecem com "a confirmar". `EMPRESA` (CNPJ e contato) aparece no aviso de privacidade quando for preenchido. `MAX_PEDIDO` (150 marmitas, a confirmar) é o teto de um pedido pelo site; `PEDIDO_MINIMO` (R$, hoje 0 = sem mínimo) bloqueia pedidos abaixo do valor.
 - `contas()` calcula o total. `mensagem()` monta o texto do WhatsApp.
-- Os dados ficam só no aparelho da pessoa, em `localStorage`, com o prefixo `ddm.` (sacola, último pedido, nome, entrega, pagamento). Não há servidor nem banco.
+- Os dados ficam só no aparelho da pessoa, em `localStorage`, com o prefixo `ddm.` (sacola, último pedido, nome, endereço, entrega, pagamento). Não há servidor nem banco ainda. Em modo demonstração, o painel grava em `ddm.loja`, no aparelho de quem mexeu. O aviso "Privacidade" (rodapé, sacola e Personalizadas) explica isso para o cliente; o texto é rascunho e precisa da revisão dos sócios.
+- Endereço na sacola: CEP em destaque, depois rua, número, complemento (opcional), bairro e cidade. Ao digitar os 8 números do CEP, `buscaCep()` consulta o ViaCEP (viacep.com.br, gratuito e sem chave) e preenche rua, bairro e cidade. Se o CEP não existir ou a consulta falhar, a pessoa preenche à mão. `endereco()` junta tudo numa linha para a conferência e o WhatsApp.
 - Fotos: `img/cliente/` são as reais; `img/comida/` são ilustrativas, a trocar quando chegarem as reais.
 
 - `FICHA` guarda restrições, proteína e "Mais pedido". Está vazia até o cliente confirmar, e sem ela essas partes não aparecem. Não preencher por suposição: erro sobre glúten ou lactose pode fazer mal.
@@ -58,15 +63,19 @@ npx serve
 
 Fluxo completo até a mensagem do WhatsApp, descontos, calendário, divisão de entregas, conferência, "Pedir de novo", personalizar combo, favoritas e layout de 320 a 1280 px. Testado em navegador automatizado.
 
+Painel do dono (modo demonstração): abrir e fechar a loja, na mão ou pelo horário; criar, editar, ocultar, ordenar e excluir combos, pratos e itens de pronta entrega, com foto reduzida no próprio celular (na pronta entrega, o dono marca se o item conta como marmita ou não, como um doce ou uma bebida); dias de entrega, horário de corte, datas sem entrega e horários; WhatsApp, empresa, formas de pagamento, Pix, faixas de desconto, limites, gramas e avisos de "a confirmar"; baixar e carregar uma cópia de tudo.
+
 ## Falta
 
 **Depende do cliente**
 - Número do WhatsApp. Hoje está vazio, então o envio abre sem destinatário.
 - Preços finais. Os do tamanho G, dos pratos fechados e da pronta entrega são provisórios.
+- Calorias de cada combo em P, M e G. Hoje só existe uma faixa por combo, posta no M; P e G mostram "calorias a confirmar".
+- Foto do brownie (hoje aparece um ícone no lugar).
 - Calorias das marmitas montadas.
 - Fotos de omelete, escondidinhos, brownie e parte dos ingredientes. Confirmar se as fotos do combo Bem-Estar e do fricassê são dos pratos certos.
 - Fontes da marca e cerca de 10 dietas de exemplo em PDF.
-- Confirmar: sacola com pronta entrega e encomenda chega toda na data escolhida?
+- Confirmar: pronta entrega junto com encomenda vai na data escolhida (ou no dia em que a pessoa colocar, quando divide)?
 
 - Aprovar: pronta entrega no mesmo dia, troca de itens no combo e retirada no local.
 - Quais pratos são sem lactose, sem glúten, vegetarianos ou low carb; proteína de cada um; o mais pedido.
@@ -77,7 +86,7 @@ Fluxo completo até a mensagem do WhatsApp, descontos, calendário, divisão de 
 - No lançamento: tirar o `noindex` e os rascunhos antigos.
 
 **Em estudo, ainda não combinado com o cliente**
-- Painel para os sócios mudarem preços e cardápio sozinhos. Precisaria de servidor e login.
+- Painel do dono: falta o banco (Supabase), que os sócios vão criar. Com ele entram o login só do dono, a gravação que vale para todos os clientes, as fotos guardadas no servidor e a hora do servidor para aberto/fechado e corte. Depois: editar o "Monte a sua" pelo painel e, se quiserem, guardar os pedidos.
 - Ler o PDF da dieta e já preencher a mensagem.
 - Cartão fidelidade.
 
