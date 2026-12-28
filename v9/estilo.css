@@ -716,9 +716,14 @@ html{scroll-padding-top:76px}
 #lPronta.parada .linha-prod img,#lPronta.parada .linha-prod .sem-foto{filter:grayscale(.7);opacity:.75}
 #avFechado{background:rgba(179,54,31,.10);color:var(--erro);font-weight:500;margin-top:12px}
 /* selos da casa: todo prato é sem glúten e sem lactose (confirmado pelo cliente) */
-.da-casa{display:flex;gap:8px;margin:0 0 16px;padding:0;list-style:none}
-.da-casa li{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:var(--r-pill);background:var(--mostarda-clara,#FBE7AE);color:var(--tinta);font:600 14px/1.2 var(--texto)}
-.da-casa .icone{width:18px;height:18px;color:var(--verde)}
+.da-casa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px;padding:0;list-style:none}
+.da-casa li{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px 10px 10px;border-radius:var(--r-card);background:var(--papel);box-shadow:var(--anel);font:600 14px/1.1 var(--texto);color:var(--apoio)}
+.da-casa .des{stroke-width:1.5;width:44px;height:44px;padding:6px;border-radius:14px;background:var(--mostarda-fundo)}
+.da-casa b{display:block;margin-top:2px;font:400 clamp(20px,5.8vw,24px)/1 var(--display);letter-spacing:-.01em;color:var(--mata)}
+@media (max-width:359px){.da-casa{gap:8px}.da-casa li{gap:8px;padding:8px}.da-casa .des{width:38px;height:38px;padding:6px}}
+/* o cardápio chega fresco; só a pronta entrega é congelada */
+.entrada.grande .fresco{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:6px 14px 6px 8px;border-radius:var(--r-pill);background:var(--mostarda);color:var(--tinta);font:600 15px/1.2 var(--texto)}
+.fresco .des{width:22px;height:22px}
 /* opção do Monte a sua sem foto (o dono ainda não colocou) */
 .opc .sem-img{display:grid;place-items:center;width:100%;aspect-ratio:4/3;border-radius:10px;background:var(--creme);color:var(--mata)}
 .opc .sem-img .des{width:44%;height:auto;aspect-ratio:1}
@@ -750,8 +755,27 @@ html{scroll-padding-top:76px}
 .cinco{margin:0 0 16px}
 .cinco .n{font:400 clamp(24px,7.2vw,30px)/1.1 var(--display);color:var(--mata);margin:0 0 4px}
 .cinco p:last-child{margin:0;font-weight:600}
-.tudo-sem{display:flex;align-items:center;gap:6px;margin:0 0 16px;font:600 14px/1.3 var(--texto);color:var(--mata)}
-.tudo-sem .icone{width:18px;height:18px;color:var(--verde);flex:none}
+.tudo-sem{display:flex;align-items:center;gap:12px;margin:0 0 20px;padding:12px 16px 12px 12px;border-radius:var(--r-card);background:var(--mostarda-fundo)}
+.tudo-sem .des{width:44px;height:44px;padding:8px;border-radius:14px;background:var(--papel)}
+.tudo-sem p{font-size:clamp(13.5px,3.9vw,15px);line-height:1.35;color:var(--tinta)}
+.tudo-sem b{display:block;font:400 clamp(17px,5.1vw,20px)/1.15 var(--display);letter-spacing:-.01em;color:var(--mata)}
+/* docinhos na sacola */
+#sacolaCheia{overflow-anchor:none}
+.doces{margin-top:20px}
+.doces h2{font-size:22px}
+.doces-l{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(112px,1fr);gap:10px;margin:12px -16px 0;padding:2px 16px 10px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.doces-l::-webkit-scrollbar{display:none}
+.doce{position:relative;display:flex;flex-direction:column;gap:2px;padding:8px 8px 12px;border-radius:18px;background:var(--papel);box-shadow:var(--anel);text-align:left;transition:transform .14s var(--ease-out)}
+.doce:active{transform:scale(.97)}
+.doce .fig{position:relative;display:block;margin-bottom:8px}
+.doce img,.doce .sem-foto{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px}
+.doce .sem-foto{display:grid;place-items:center;color:var(--verde);background:var(--verde-fundo)}
+.doce .nm{padding-inline:2px;font:600 14px/1.25 var(--texto)}
+.doce .num{margin-top:auto;padding:2px 2px 0;font-size:14px;color:var(--apoio)}
+.doce i{position:absolute;bottom:6px;right:6px;display:grid;place-items:center;min-width:32px;height:32px;padding:0 6px;border-radius:var(--r-pill);background:var(--verde);color:var(--branco);font:700 15px/1 var(--texto);box-shadow:0 2px 6px rgba(6,40,27,.35)}
+.doce.tem i{background:var(--mata)}
+.doce i .icone{width:18px;height:18px}
+@media (prefers-reduced-motion:reduce){.doce{transition:none}.doce:active{transform:none}}
 .opc-w{position:relative}.opc-w[hidden],.extra[hidden]{display:none}
 .opc-w .opc{height:100%}
 .opc-w:has(.info) small{padding-right:36px}
