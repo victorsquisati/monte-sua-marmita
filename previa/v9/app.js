@@ -36,7 +36,7 @@ const TAXA = L.entrega.taxa, TAXAS = L.entrega.taxas, RETIRADA = L.entrega.retir
 /* ficha de cada combo ou prato: restrições, proteína e selo Mais pedido, como o dono marcou */
 const FICHA = Object.fromEntries([...COMBOS,...PRATOS].filter(p=>p.top||p.restr?.length||p.prot).map(p=>[p.n,{restr:p.restr||[],prot:p.prot||"",top:!!p.top}]));
 const EXEMPLO = new URLSearchParams(location.search).has("exemplo");   // ?exemplo no link mostra como fica preenchido
-if(EXEMPLO)Object.assign(FICHA,{"Leve":{restr:["Low carb"],prot:"25 a 32 g"},"Energia":{prot:"28 a 35 g",top:true},"Os Preferidos":{prot:"26 a 34 g"},"Caseiro":{prot:"24 a 30 g"},"Omelete de frango":{prot:"18 g"},"Fricassê de frango":{prot:"30 g",top:true},"Escondidinho de carne moída":{restr:["Sem glúten"],prot:"27 g"}});
+if(EXEMPLO)Object.assign(FICHA,{"Leve":{restr:["Low carb"],prot:"25 a 32 g"},"Energia":{prot:"28 a 35 g",top:true},"Os Preferidos do Chef":{prot:"26 a 34 g"},"Caseiro":{prot:"24 a 30 g"},"Omelete de frango":{prot:"18 g"},"Fricassê de frango":{prot:"30 g",top:true},"Escondidinho de carne moída":{restr:["Sem glúten"],prot:"27 g"}});
 const PROVISORIO = L.provisorio;   // preços ainda não confirmados: mostram "a confirmar"
 /* ============================================================================================== */
 
@@ -348,13 +348,26 @@ function salvaAjuste(){
   history.state?.i?history.back():ir(chave?"sacola":"padroes");
 }
 
+/* doce, bebida e salgado (naoMarmita) vão junto com qualquer pedido; marmita congelada é a pronta entrega de hoje */
+const itemPronta=p=>({chave:"pronta|"+p.n,tipo:"pronta",nome:p.n,det:p.naoMarmita?"Unidade":"Pronta entrega",un:p.preco,q:1,marmitas:p.naoMarmita?0:1,img:p.img||null});
 PRONTA.forEach(p=>{
   const c=document.createElement("div");c.className="linha-prod";
   c.classList.add("com");c.innerHTML=`${p.img?`<img src="${foto(p.img)}" width="72" height="72" loading="lazy" alt="">`:`<span class="sem-foto" aria-hidden="true">${ic(p.naoMarmita?"doce":"raio")}</span>`}<h2>${p.n}</h2><p>${p.d}</p><span class="num">${brl(p.preco)}</span>`;
   const bt=document.createElement("button");bt.setAttribute("aria-label","Adicionar "+p.n);bt.innerHTML=ic("mais");
-  bt.onclick=()=>{if(!estado.aberto){aviso("A pronta entrega volta quando a loja abrir",null,"alerta");return}poe({chave:"pronta|"+p.n,tipo:"pronta",nome:p.n,det:"Pronta entrega",un:p.preco,q:1,marmitas:p.naoMarmita?0:1,img:p.img||null})};
+  bt.onclick=()=>{if(!estado.aberto){aviso("A pronta entrega volta quando a loja abrir",null,"alerta");return}poe(itemPronta(p))};
   c.appendChild(bt);$("lPronta").appendChild(c);
 });
+/* docinhos oferecidos dentro da sacola: um toque coloca no pedido, e o número mostra quantos já foram */
+const DOCES=PRONTA.filter(p=>p.naoMarmita).map(p=>{
+  const b=document.createElement("button");b.type="button";b.className="doce";
+  b.innerHTML=`<span class="fig">${p.img?`<img src="${foto(p.img)}" width="120" height="120" loading="lazy" alt="">`:`<span class="sem-foto" aria-hidden="true">${ic("doce")}</span>`}<i aria-hidden="true"></i></span><span class="nm">${p.n}</span><span class="num">${brl(p.preco)}</span>`;
+  b.onclick=()=>{const y=b.getBoundingClientRect().top;if(!poe(itemPronta(p),true))return;desenhaSacola();scrollBy({top:b.getBoundingClientRect().top-y,behavior:"instant"})};   // a lista cresce em cima: segura a tela no lugar
+  $("lDoces").appendChild(b);return {p,b};
+});
+function pintaDoces(){
+  $("doces").hidden=!DOCES.length||bloqueia();
+  DOCES.forEach(({p,b})=>{const q=sacola.find(i=>i.chave==="pronta|"+p.n)?.q||0,i=b.querySelector("i");b.classList.toggle("tem",q>0);if(q)i.textContent=q;else i.innerHTML=ic("mais");b.setAttribute("aria-label",`Adicionar ${p.n}, ${brl(p.preco)}${q?`. ${q} na sacola`:""}`)});
+}
 
 /* ---------- monte a sua ---------- */
 const m={tam:"M",carbo:null,prot:null,ext:new Set(),cxOn:false,cx:null,sl:false,pe:false,q:1};   // cx: carbo extra escolhido · sl: sem legumes · pe: proteína a mais
@@ -423,7 +436,7 @@ function monte(chegou){
   const u=unit();etapas();
   $("mNome").textContent=u?`${m.carbo[0]} com ${m.prot[0].toLowerCase()}`:"Sua marmita";
   const k=u&&kcalM(copiaM());
-  $("mKcal").textContent=`${k?`Cerca de ${k} kcal · `:""}Tamanho ${m.tam}, ${m.sl?"sem legumes":"legumes inclusos"}`+(aConfirmar("monte",m.tam)?" · preço do G a confirmar":"");
+  $("mKcal").textContent=`${k?`Cerca de ${k} · `:""}Tamanho ${m.tam}, ${m.sl?"sem legumes":"legumes inclusos"}`+(aConfirmar("monte",m.tam)?" · preço do G a confirmar":"");
   rolar($("mValor"),u?brl(u*m.q):"—");
   $("fLeg").classList.toggle("tem",!m.sl);   // tirou os legumes: a divisória fica vazia
   [["fCarbo",m.carbo],["fProt",m.prot]].forEach(([id,x])=>{const e=$(id);e.style.backgroundImage=x?`url(${foto(x[1])})`:"";e.classList.toggle("tem",!!x);if(id===chegou){e.classList.remove("chega");void e.offsetWidth;e.classList.add("chega")}});
@@ -438,12 +451,15 @@ let ultimaM=null;
 const copiaM=()=>({tam:m.tam,carbo:m.carbo[0],prot:m.prot[0],ext:[...m.ext].map(e=>e[0]),cx:m.cxOn&&m.cx?m.cx[0]:"",sl:m.sl,pe:m.pe});
 const chaveM=x=>`monte|${x.tam}|${x.carbo}|${x.prot}|${x.ext.join(",")}${x.cx||x.sl||x.pe?`|${x.cx||""}|${x.sl?"s":""}${x.pe?"p":""}`:""}`;
 const deChaveM=k=>{const [,tam,carbo,prot,e,cx,sl]=k.split("|");return {tam,carbo,prot,ext:e?e.split(","):[],cx:cx||"",sl:/s/.test(sl||""),pe:/p/.test(sl||"")}};
-/* calorias da marmita montada: carbo e proteína pelo peso do tamanho (e a proteína a mais), extras e legumes pela porção. null se falta algum valor */
+/* calorias da marmita montada: carbo e proteína pelo peso do tamanho (e a proteína a mais), extras e legumes pela porção.
+   "" se falta o carbo ou a proteína; se falta só o resto, soma o que tem e diz o que ficou fora. Ex.: "480 kcal, sem contar os legumes" */
 function kcalM(x){
   const v=k=>KCAL[k]>0?KCAL[k]:null,g=GRAMAS[x.tam]/100;
-  const partes=[v("c:"+x.carbo)*g,v("p:"+x.prot)*g,x.sl?0:v("legumes"),x.cx?v("c:"+x.cx)*GRAMAS.P/100:0,x.pe?v("p:"+x.prot)*PROT_MAIS/100:0,...x.ext.map(n=>v("e:"+n))];
-  if(!v("c:"+x.carbo)||!v("p:"+x.prot)||(x.cx&&!v("c:"+x.cx))||partes.some(p=>p==null))return null;
-  return Math.round(partes.reduce((a,b)=>a+b,0)/5)*5;
+  if(!v("c:"+x.carbo)||!v("p:"+x.prot))return "";
+  const cx=x.cx?v("c:"+x.cx):0,leg=x.sl?0:v("legumes"),ext=x.ext.map(n=>v("e:"+n));
+  const soma=v("c:"+x.carbo)*g+v("p:"+x.prot)*g+(cx||0)*GRAMAS.P/100+(x.pe?v("p:"+x.prot)*PROT_MAIS/100:0)+(leg||0)+ext.reduce((a,b)=>a+(b||0),0);
+  const fora=[leg==null&&"os legumes",ext.includes(null)&&"os extras",cx==null&&"o carbo extra"].filter(Boolean);
+  return `${Math.round(soma/5)*5} kcal${fora.length?`, sem contar ${fora.join(" e ")}`:""}`;
 }
 function marca(){   // deixa as opções na tela iguais ao que está em m
   $("mTam").querySelector(`[value="${m.tam}"]`).checked=true;$("mTam").style.setProperty("--i",TAM.indexOf(m.tam));
@@ -462,7 +478,7 @@ $("mAdd").onclick=()=>{
   const u=unit();if(!u){vaiPasso(3);return}
   if(m.cxOn&&!m.cx){$("e-cx").hidden=false;$("mCxBox").classList.add("erro-box");$("mCxBox").scrollIntoView({block:"center",behavior:"smooth"});aviso("Escolha o carbo extra",null,"alerta");return}
   const x=copiaM();ultimaM=x;
-  const kc=kcalM(x),det=[`Tamanho ${m.tam}`,m.sl?"sem legumes":"legumes",...x.ext.map(e=>e.toLowerCase()),x.pe&&`proteína a mais (${PROT_MAIS} g)`,x.cx&&"carbo extra: "+x.cx.toLowerCase(),kc&&`cerca de ${kc} kcal`].filter(Boolean).join(", ");
+  const kc=kcalM(x),det=[`Tamanho ${m.tam}`,m.sl?"sem legumes":"legumes",...x.ext.map(e=>e.toLowerCase()),x.pe&&`proteína a mais (${PROT_MAIS} g)`,x.cx&&"carbo extra: "+x.cx.toLowerCase(),kc&&`cerca de ${kc}`].filter(Boolean).join(", ");
   if(!poe({chave:chaveM(x),tipo:"monte",nome:`${m.carbo[0]} com ${m.prot[0].toLowerCase()}`,det,un:u,q:m.q,marmitas:1,img:m.prot[1]||null},true))return;
   $("mPassos").hidden=true;$("mFeito").hidden=false;pose($("mFeito").querySelector("img"),"comemorando");window.scrollTo({top:0});$("mFeito").querySelector("h2").focus({preventScroll:true});
 };
@@ -707,10 +723,11 @@ function desenhaSacola(){
     d.querySelector(".tirar").onclick=()=>{const tirado=sacola.splice(idx,1)[0];salvaSacola();desenhaSacola();barra();aviso("Item removido",()=>{sacola.splice(idx,0,tirado);salvaSacola();desenhaSacola();barra()})};
     I.appendChild(d);
   });
+  pintaDoces();
   const c=contas(),prox=[...DESC_QTD].reverse().find(([n])=>c.n<n),falta=prox&&prox[0]-c.n;
   $("prog").innerHTML=des("desc")+`<p>${prox?`Falta${falta>1?"m":""} <b class="num">${falta}</b> ${falta>1?"marmitas":"marmita"} para ganhar ${pct(prox[1])}`:`Você tem o desconto máximo de ${pct(DESC_QTD[0]?.[1]||0)}`}</p>`;
   $("prog").hidden=c.n===0||!DESC_QTD.length;
-  pintaTipo();const sp=soPronta();$("blocoEntrega").hidden=sp;$("blocoHoje").hidden=!sp;$("avisoMisto").hidden=sp||!sacola.some(i=>i.tipo==="pronta");
+  pintaTipo();const sp=soPronta();$("blocoEntrega").hidden=sp;$("blocoHoje").hidden=!sp;$("avisoMisto").hidden=sp||!sacola.some(i=>i.tipo==="pronta"&&i.marmitas);
   if(nItens()<2)modo="um";
   if(dias.length>maxDias()){dias=dias.slice(0,maxDias());redistribui()}
   acerta();distribui();salvaEnt();
@@ -794,7 +811,7 @@ $("envCopia").onclick=async()=>{
 /* ---------- loja aberta ou fechada (o dono controla no painel; regra em loja.js) ---------- */
 let estado=estadoLoja();
 const bloqueia=()=>!estado.aberto&&LOJA.status.quandoFechada==="bloquear";
-const temPronta=()=>sacola.some(i=>i.tipo==="pronta");
+const temPronta=()=>soPronta()||sacola.some(i=>i.tipo==="pronta"&&i.marmitas);   // docinho junto de uma encomenda não conta: vai no dia dela
 function motivoFechado(){   // por que o pedido não pode sair agora, ou "" se pode
   if(estado.aberto)return "";
   if(bloqueia())return "A loja está fechada e não está recebendo pedidos agora";

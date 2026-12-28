@@ -34,7 +34,7 @@ const LOJA_PADRAO = {
   combos: [
     {n:"Leve",img:"cliente/combo-bem-estar",d:"Pratos menos calóricos.",kcal:{M:"250 a 320 kcal"},preco:{P:115,M:130,G:150},itens:["Purê de cabotiá com frango grelhado","Purê de cabotiá com ragu","Purê de batata com tilápia","Arroz integral com frango desfiado","Purê de mandioquinha com patinho moído"]},
     {n:"Energia",img:"cliente/combo-energize",d:"Refeição para seus dias mais puxados.",kcal:{M:"355 a 430 kcal"},preco:{P:120,M:135,G:155},itens:["Arroz com feijão e ragu","Arroz com feijão e frango desfiado","Macarrão com patinho moído","Purê de mandioca com strogonoff de carne","Batata assada com suíno barbecue"]},
-    {n:"Os Preferidos",img:"cliente/combo-queridinhos",d:"As combinações mais queridas da casa.",kcal:{},preco:{P:110,M:125,G:145},itens:["Arroz com patinho moído","Purê de batata com frango grelhado","Arroz com strogonoff de frango","Purê de mandioquinha com ragu","Arroz com frango ao creme de milho"]},
+    {n:"Os Preferidos do Chef",img:"cliente/combo-queridinhos",d:"As combinações mais queridas da casa.",kcal:{},preco:{P:110,M:125,G:145},itens:["Arroz com patinho moído","Purê de batata com frango grelhado","Arroz com strogonoff de frango","Purê de mandioquinha com ragu","Arroz com frango ao creme de milho"]},
     {n:"Caseiro",img:"cliente/combo-low-carb",d:"Os que agradam a todos!",kcal:{M:"280 a 370 kcal"},preco:{P:110,M:125,G:145},itens:["Macarrão com frango desfiado","Purê de batata com frango grelhado","Batata assada com ragu","Arroz com almôndegas ao molho","Arroz com strogonoff de frango"]}],
   pratos: [   // preco: só os tamanhos que existem; com um só, o site mostra "Tamanho único"
     {n:"Fricassê de frango",img:"cliente/prato-fricasse",d:"Frango desfiado envolvido em um creme de milho especial sem lactose, cremoso e bem temperado. Coberto com mussarela sem lactose. Conforto em forma de marmita.",preco:{M:25.5,G:28.5}},
@@ -47,7 +47,9 @@ const LOJA_PADRAO = {
     {n:"Macarrão com patinho moído",img:"cliente/pronta-macarrao",d:"Tamanho M",preco:30},
     {n:"Arroz com ragu",img:"cliente/ragu",d:"Carne desfiada, tamanho M",preco:30},
     {n:"Purê de mandioca com frango desfiado",img:"comida/frango-desfiado",d:"Tamanho M",preco:25.5},
-    {n:"Brownie",img:"cliente/pronta-brownie",d:"Para depois do almoço.",preco:12.5,naoMarmita:true}],
+    {n:"Brownie",img:"cliente/brownie",d:"Para depois do almoço.",preco:12.5,naoMarmita:true},
+    {n:"Açaizinho tradicional",img:"cliente/acaizinho-tradicional",d:"70 ml, com banana e guaraná. Pode conter soja.",preco:4,naoMarmita:true},
+    {n:"Açaizinho zero açúcar",img:"cliente/acaizinho-zero",d:"70 ml, com banana e guaraná. Só 41 kcal. Pode conter soja.",preco:4.5,naoMarmita:true}],
 
   /* monte a sua · precos: por tipo de proteína [P, M, G] · carbos: [nome, foto, acréscimo] · prots: [nome, foto, tipo] · extras: [nome, preço]
      kcal: calorias de cada ingrediente, preenchidas pelo dono no painel. "c:Nome" carboidrato e "p:Nome" proteína em kcal a cada 100 g;
@@ -55,11 +57,14 @@ const LOJA_PADRAO = {
   monte: {
     precos: {frango:[22.5,24.5,27.5],vegetal:[22.5,24.5,27.5],carne:[25,30,35.5],suino:[23.5,25.5,28.5],tilapia:[26,32,38]},
     carbos: [["Arroz branco","arroz-branco",0],["Arroz integral","arroz-integral",0],["Penne sem glúten","penne",0],["Purê de mandioquinha","pure-mandioquinha",3],["Purê de batata","pure",0],["Purê de cabotiá","pure-cabotia",0],["Purê de mandioca","pure-mandioca",0],["Batata assada","",0]],
-    prots: [["Frango desfiado","frango-desfiado","frango"],["Frango grelhado","frango-grelhado","frango"],["Frango ao creme de milho","frango-creme-milho","frango"],["Strogonoff de frango","strogonoff-frango","frango"],["Strogonoff de carne","strogonoff-carne","carne"],["Carne de panela (ragu)","ragu","carne"],["Patinho moído","carne-moida","carne"],["Almôndegas","almondegas","carne"],["Tiras de carne","","carne"],["Filé mignon suíno","file-suino","suino"],["Filé de tilápia","tilapia","tilapia"],["Grão-de-bico","grao-de-bico","vegetal"],["Strogonoff de grão-de-bico","strogonoff-grao","vegetal"],["Lentilha","lentilha","vegetal"]],
+    prots: [["Frango desfiado","frango-desfiado","frango"],["Frango grelhado","frango-grelhado","frango"],["Frango ao creme de milho","frango-creme-milho","frango"],["Strogonoff de frango","strogonoff-frango","frango"],["Strogonoff de carne","strogonoff-carne","carne"],["Carne de panela (ragu)","ragu","carne"],["Patinho moído","carne-moida","carne"],["Almôndegas","almondegas","carne"],["Tiras de carne","cliente/tiras-de-carne","carne"],["Filé mignon suíno","file-suino","suino"],["Filé de tilápia","tilapia","tilapia"],["Grão-de-bico","grao-de-bico","vegetal"],["Strogonoff de grão-de-bico","strogonoff-grao","vegetal"],["Lentilha","lentilha","vegetal"]],
     extras: [["Fatia de mussarela",3.5],["Legumes a mais (50 g)",2],["Grão-de-bico (60 g)",2.5],["Feijão (100 g)",2],["Lentilha",2.5]],
     carboExtra: 2.5,   // preço do carbo extra (porção do P, um só por marmita, o cliente escolhe qual) · 0 = não oferece
-    protExtra: {frango:2,suino:2.5,carne:4.5,tilapia:5.5,vegetal:0},   // 50 g de proteína a mais, pelo tipo · 0 = não oferece
-    kcal: {},
+    protExtra: {frango:2,suino:2.5,carne:4.5,tilapia:5.5,vegetal:2},   // 50 g de proteína a mais, pelo tipo · 0 = não oferece
+    kcal: {
+      "c:Arroz branco":128,"c:Arroz integral":124,"c:Penne sem glúten":150,"c:Purê de mandioquinha":90,"c:Purê de batata":85,"c:Batata assada":105,"c:Purê de cabotiá":55,"c:Purê de mandioca":130,
+      "p:Frango grelhado":159,"p:Strogonoff de frango":157,"p:Frango desfiado":163,"p:Frango ao creme de milho":140,"p:Patinho moído":210,"p:Strogonoff de carne":173,"p:Carne de panela (ragu)":200,"p:Almôndegas":190,"p:Tiras de carne":215,"p:Filé mignon suíno":170,"p:Filé de tilápia":128,"p:Lentilha":93,"p:Grão-de-bico":164,
+      "e:Grão-de-bico (60 g)":98},
     /* descrição que aparece ao segurar o dedo, passar o mouse ou tocar no "i" · chave: o nome sem acento e em minúsculas */
     desc: {
       "legumes":"Mix de legumes frescos, refogado em temperos naturais e ervas, sem adição de gorduras ou conservantes. Acompanha: abóbora cabotiá, batata-doce crispy, batata inglesa assada, cenoura e cabotiá assado.",
