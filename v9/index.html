@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="img/icone-180.png">
 <link rel="icon" type="image/png" href="img/icone-64.png">
 <link rel="preload" as="font" type="font/woff2" href="fontes/lilita-one.woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v=3112">
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -78,7 +78,7 @@
     <div class="cena" id="cena" aria-hidden="true"><img class="a"  src="img/bolota/v9/treino.webp" width="358" height="400" alt=""><img class="b"  src="img/bolota/v9/forte.webp" width="300" height="400" alt=""></div>
   </div>
   <p class="estado" id="estado" role="status"></p>
-  <ul class="da-casa" aria-label="Todo o cardápio"><li><svg class="des" aria-hidden="true"><use href="#d-gluten"/></svg><span>Sem <b>glúten</b></span></li><li><svg class="des" aria-hidden="true"><use href="#d-lactose"/></svg><span>Sem <b>lactose</b></span></li></ul>
+  <ul class="da-casa" aria-label="Marmitas"><li><svg class="des" aria-hidden="true"><use href="#d-gluten"/></svg><span>Sem <b>glúten</b></span></li><li><svg class="des" aria-hidden="true"><use href="#d-lactose"/></svg><span>Sem <b>lactose</b></span></li></ul>
   <button class="denovo" hidden></button>
   <div class="entradas">
     <button class="entrada grande" data-ir="padroes">
@@ -104,7 +104,7 @@
     <button role="tab" id="ab-monte" aria-controls="pn-monte" aria-selected="false" tabindex="-1">Monte a sua</button>
     <button role="tab" id="ab-pratos" aria-controls="pn-pratos" aria-selected="false" tabindex="-1">Pratos</button>
   </div>
-  <div class="tudo-sem"><svg class="des" aria-hidden="true"><use href="#d-fresco"/></svg><p><b>Sua marmita chega fresca</b>Tudo sem glúten e sem lactose.</p></div>
+  <div class="tudo-sem"><svg class="des" aria-hidden="true"><use href="#d-fresco"/></svg><p><b>Sua marmita chega fresca</b>Marmitas sem glúten e sem lactose.</p></div>
   <div class="painel" id="pn-combos" role="tabpanel" aria-labelledby="ab-combos"><div class="cinco"><p class="n">5 marmitas em cada combo</p><p>Todas acompanham legumes.</p></div><div class="filtro restr" role="group" aria-label="Filtrar por restrição" hidden></div><div class="lista" id="lCombos"></div></div>
   <div class="painel" id="pn-pratos" role="tabpanel" aria-labelledby="ab-pratos" hidden><div class="filtro restr" role="group" aria-label="Filtrar por restrição" hidden></div><p class="aviso-lista" id="avPratos" hidden></p><div class="lista" id="lPratos"></div></div>
   <div class="painel" id="pn-monte" role="tabpanel" aria-labelledby="ab-monte" hidden>
@@ -255,10 +255,10 @@
   <ul class="prox">
     <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Confirmamos o pedido e o valor final pelo WhatsApp.</li>
     <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg><span id="confChega"></span></li>
-    <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Tudo sem glúten e sem lactose.</li>
+    <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Todas as marmitas são sem glúten e sem lactose.</li>
   </ul>
-  <div class="botoes"><a class="bt prim cheio" id="confZap" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-zap"/></svg>Enviar pedido no WhatsApp</a><button class="bt leve cheio" id="confVolta">Voltar e ajustar</button></div>
-  <p class="ajuda priv-nota concorda">Ao enviar, você concorda com os <button type="button" class="link-bt" data-termos>termos do pedido</button> e com o <button type="button" class="link-bt" data-priv>uso dos seus dados</button>.</p>
+  <div class="botoes"><a class="bt prim cheio" id="confZap" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-zap"/></svg>Enviar pedido no WhatsApp</a><p class="ajuda priv-nota concorda">Ao enviar, você concorda com os <button type="button" class="link-bt" data-termos>termos do pedido</button> e com o <button type="button" class="link-bt" data-priv>uso dos seus dados</button>.</p></div>
+  <button class="bt leve cheio" id="confVolta">Voltar e ajustar</button>
 </div></dialog>
 
 <!-- texto de privacidade (LGPD): rascunho para o proprietário revisar -->
@@ -270,9 +270,10 @@
     <li><b>Ficam no seu celular.</b> Nome, endereço, sacola, favoritos e últimos pedidos ficam guardados só neste navegador, para você não digitar tudo de novo. O site não tem cadastro de clientes e não guarda esses dados num servidor.</li>
     <li><b>O pedido vai pelo WhatsApp.</b> Ao enviar, a mensagem com nome, endereço e pedido abre no seu WhatsApp e só chega até nós se você mandar. Usamos esses dados para preparar, entregar e cobrar o pedido e para falar com você sobre ele.</li>
     <li><b>O CEP é consultado no ViaCEP.</b> Para preencher o endereço, só o CEP vai para o ViaCEP, um serviço público de consulta de endereços. O cardápio e os preços vêm do nosso banco de dados (Supabase), sem enviar seu nome, endereço ou pedido para ele. O site não usa cookies nem ferramentas de rastreio ou de anúncios.</li>
-    <li><b>Você pode apagar.</b> Na sacola, toque em "Apagar meus dados deste celular" (nome, endereço, observação, favoritas e últimos pedidos), ou limpe os dados do site no navegador. Para pedir que a gente apague a conversa e os dados de um pedido, fale com a gente no WhatsApp.</li>
+    <li><b>Você pode apagar.</b> Toque em "Apagar meus dados deste celular", aqui embaixo (nome, endereço, observação, favoritas e últimos pedidos), ou limpe os dados do site no navegador. Para pedir que a gente apague a conversa e os dados de um pedido, fale com a gente no WhatsApp.</li>
   </ul>
   <p class="ajuda" id="privEmpresa" hidden></p>
+  <button type="button" class="bt cheio" id="privApaga" style="margin-top:12px">Apagar meus dados deste celular</button>
   <button class="bt leve cheio" id="privFecha" style="margin-top:8px">Fechar</button>
 </div></dialog>
 
@@ -284,7 +285,7 @@
   <ul class="priv">
     <li><b>O pedido fecha no WhatsApp.</b> O site monta o pedido e abre a conversa. Ele só vale depois que a gente confirmar por lá, com o valor final.</li>
     <li><b>Preços e fotos.</b> Os valores do site podem mudar e alguns aparecem como "a confirmar". Vale o que for confirmado na conversa. As fotos são ilustrativas e a montagem pode variar um pouco.</li>
-    <li><b>Alergias e restrições.</b> Avise sempre no campo de observação e na conversa. Todos os nossos pratos são sem glúten e sem lactose. Se você tem doença celíaca ou alergia grave, fale com a gente antes de pedir.</li>
+    <li><b>Alergias e restrições.</b> Avise sempre no campo de observação e na conversa. Todas as nossas marmitas são sem glúten e sem lactose. Se você tem doença celíaca ou alergia grave, fale com a gente antes de pedir.</li>
     <li><b>Mudar ou cancelar.</b> Encomendas podem ser canceladas pelo WhatsApp até as 22h30 do dia anterior à entrega. Depois disso a produção já está organizada. Pronta entrega só pode ser cancelada na hora do pedido.</li>
     <li><b>Chegou errado ou com problema?</b> Avise pelo WhatsApp no mesmo dia, com uma foto. A gente refaz o item ou devolve o valor dele.</li>
   </ul>
@@ -292,12 +293,16 @@
   <button class="bt leve cheio" id="termosFecha" style="margin-top:8px">Fechar</button>
 </div></dialog>
 
-<script src="dados.js"></script>
+<!-- ?v= muda a cada publicação, aqui e no admin/index.html, para o celular não misturar arquivo novo com velho -->
 <script>
 /* internet lenta: o cardápio espera o banco por até 3,5 s. Um toque nesse tempo fica guardado e abre assim que der */
 window.toqueCedo=null;window.cedo=function(e){var b=e.target.closest("[data-ir]");if(!b)return;e.preventDefault();if(toqueCedo)toqueCedo.removeAttribute("aria-busy");toqueCedo=b;b.setAttribute("aria-busy","true")};
 document.addEventListener("click",cedo);
+/* arquivo que não chegou, ou celular antigo (iPhone antes do iOS 15.4): avisa, em vez de deixar os botões mortos.
+   app.js liga window.abriu na última linha. Vem antes do dados.js, para valer mesmo se ele travar. JavaScript antigo de propósito */
+var voltas=0;setTimeout(function avisa(){if(window.abriu)return;var e=document.getElementById("estado"),n=typeof LOJA_PADRAO==="object"?LOJA_PADRAO.whatsapp:"";if(!n&&!window.structuredClone&&++voltas<8){setTimeout(avisa,1200);return}e.className="estado fechado";e.innerHTML='<span><b>O cardápio não abriu.</b> <a href="">Tentar de novo</a>'+(n?' ou <a href="https://wa.me/'+n+'">pedir pelo WhatsApp</a>':"")+"</span>";scrollTo(0,0)},window.structuredClone?10000:1500);
 </script>
-<script src="loja.js" data-depois="app.js"></script>
+<script src="dados.js?v=3112"></script>
+<script src="loja.js?v=3112" data-depois="app.js?v=3112"></script>
 </body>
 </html>
