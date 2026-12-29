@@ -266,14 +266,14 @@ textarea.ent{min-height:96px;resize:vertical}
 .aviso .icone{color:var(--mostarda)}
 .aviso button{min-height:36px;padding:0 14px;border-radius:var(--r-pill);background:rgba(251,241,214,.14);color:var(--mostarda);font-weight:600;font-size:14px}
 .aviso button[hidden]{display:none}
-dialog.folha{position:fixed;inset:auto 0 0 0;margin:0 auto;width:min(600px,100%);max-width:none;max-height:88dvh;border:0;padding:0;border-radius:28px 28px 0 0;background:var(--creme);color:var(--tinta);overscroll-behavior:contain;box-shadow:0 -12px 40px -12px rgba(30,23,18,.35)}
+dialog.folha{position:fixed;inset:auto 0 0 0;margin:0 auto;width:min(600px,100%);max-width:none;max-height:88vh;max-height:88dvh;border:0;padding:0;border-radius:28px 28px 0 0;background:var(--creme);color:var(--tinta);overscroll-behavior:contain;box-shadow:0 -12px 40px -12px rgba(30,23,18,.35)}
 dialog.folha{transform:translateY(100%);pointer-events:none;transition:transform .26s var(--ease-drawer),display .26s allow-discrete,overlay .26s allow-discrete}
 dialog.folha[open]{transform:none;pointer-events:auto;transition-duration:.42s}
 @starting-style{dialog.folha[open]{transform:translateY(100%)}}
 dialog.folha::backdrop{background:rgba(30,23,18,.4);opacity:0;pointer-events:none;transition:opacity .26s var(--ease-out),display .26s allow-discrete,overlay .26s allow-discrete}
 dialog.folha[open]::backdrop{opacity:1;pointer-events:auto}
 @starting-style{dialog.folha[open]::backdrop{opacity:0}}
-.folha .dentro{padding:8px 20px calc(20px + env(safe-area-inset-bottom));overflow:auto;max-height:88dvh}
+.folha .dentro{padding:8px 20px calc(20px + env(safe-area-inset-bottom));overflow:auto;max-height:88vh;max-height:88dvh}
 .folha .pega{width:40px;height:5px;border-radius:3px;background:rgba(30,23,18,.2);margin:4px auto 16px}
 .folha h2{font-size:30px}
 .folha .lead{color:var(--apoio);margin:8px 0 16px}
@@ -292,6 +292,9 @@ dialog.folha[open]::backdrop{opacity:1;pointer-events:auto}
 .concorda{margin:12px 0 0;text-align:center}
 .folha .prox .icone{color:var(--verde);margin-top:2px}
 .folha .botoes{display:grid;gap:8px;margin-top:16px}
+/* conferência: o botão de enviar fica preso no pé da folha, à vista em qualquer celular */
+#conf .botoes{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));z-index:1;margin:16px -20px 0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--creme);box-shadow:0 -8px 12px var(--creme)}
+#conf .botoes .concorda{margin:4px 0 0}
 .folha .bt.leve{background:transparent;box-shadow:none;color:var(--apoio)}
 
 @media (prefers-reduced-motion:reduce){

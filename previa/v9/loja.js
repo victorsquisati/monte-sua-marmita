@@ -28,7 +28,7 @@ function confere(p, s){
   return tipoDe(s)===tp&&(tp!=="number"||isFinite(s))?s:p;
 }
 const textos = o => tipoDe(o)==="object"?Object.fromEntries(Object.entries(o).filter(([,v])=>typeof v==="string")):{};
-const semTags = s => s.replace(/[<>]/g,"");
+const semTags = s => s.replace(/[<>|]/g,"").replace(/"/g,"”");   // aspas e | também saem: o nome entra em atributo e na chave do item
 const chaveNome = s => String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();   // "Almôndegas" vira "almondegas": acha a descrição pelo nome
 const precoOk = (v, cat) => cat==="pronta" ? typeof v==="number"&&v>0 : tipoDe(v)==="object"&&["P","M","G"][cat==="pratos"?"some":"every"](t=>typeof v[t]==="number"&&v[t]>0);   // prato pode não ter todos os tamanhos
 function confereProdutos(lista, cat){   // tira o produto sem nome ou sem preço válido; o resto dele é limpo campo a campo
@@ -44,7 +44,7 @@ function confereProdutos(lista, cat){   // tira o produto sem nome ou sem preço
 }
 /* Monte a sua: carboidrato [nome, foto, acréscimo], proteína [nome, foto, tipo], extra [nome, preço].
    Um true no fim do item = oculto no site. Nome sem | , ; > porque o site usa esses sinais para montar o pedido. */
-const nomeMonte = s => typeof s==="string" ? s.replace(/[<>|,;]/g,"").trim().replace(/\s+/g," ").slice(0,50) : "";
+const nomeMonte = s => typeof s==="string" ? s.replace(/[<>|,;]/g,"").replace(/"/g,"”").trim().replace(/\s+/g," ").slice(0,50) : "";
 const fotoMonte = a => typeof a==="string"&&/^(data:image\/[\w+.-]+;base64,[\w+/=]+|https:\/\/[^\s"'<>()]+|[\w\/-]+)$/.test(a) ? a : "";
 const REAIS = new Set(["almondegas","carne-moida","frango-creme-milho","frango-grelhado","grao-de-bico","ragu","strogonoff-frango"]);   // fotos do cliente em img/cliente; as outras em img/comida
 function confereMonte(p, s){
@@ -114,11 +114,11 @@ async function carregaLoja(){
   LOJA=juntaLoja(LOJA_PADRAO,j.dados);salvaLoja(j.dados);return true;
 }
 /* com o site aberto: o dono pode ter aberto ou fechado a loja. Só o estado muda na hora;
-   cardápio e preços novos valem quando a página for aberta de novo */
+   cardápio e preços novos valem quando a página abrir de novo: LOJA_MUDOU faz a sacola recarregar antes de enviar (app.js) */
 async function atualizaEstado(){
   if(MODO_DEMO){const d=lojaSalva();if(!d)return false;LOJA.status=juntaLoja(LOJA_PADRAO,d).status;return true}   // demonstração: o painel grava neste aparelho
   const j=await lojaDoBanco(4000);if(!j)return false;
-  const novo=juntaLoja(LOJA_PADRAO,j.dados);LOJA.status=novo.status;salvaLoja(j.dados);return true;
+  const novo=juntaLoja(LOJA_PADRAO,j.dados),sem=o=>JSON.stringify({...o,status:0});window.LOJA_MUDOU=sem(novo)!==sem(LOJA);LOJA.status=novo.status;salvaLoja(j.dados);return true;
 }
 /* hora de Maringá pelo relógio do servidor, mesmo que o celular esteja com a hora ou o fuso errados.
    As contas de dia e hora usam getHours/getDate, então a data devolvida já vem "no fuso" de Brasília (UTC−3) */
@@ -129,7 +129,7 @@ function agoraLoja(){
 
 /* páginas que dependem dos dados carregam depois deles: <script src="loja.js" data-depois="app.js"> */
 (()=>{const s=document.currentScript,depois=s&&s.dataset.depois;if(!depois)return;
-  const vai=()=>{const x=document.createElement("script");x.src=depois;document.body.append(x)};
+  const vai=()=>{const x=document.createElement("script");x.src=depois;x.onerror=()=>setTimeout(vai,2000);document.body.append(x)};
   if(s.dataset.espera==="nao")vai();else carregaLoja().finally(vai);
 })();
 

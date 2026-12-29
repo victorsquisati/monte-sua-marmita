@@ -169,7 +169,8 @@ h2.sec small{font-weight:400;font-size:14px;color:var(--apoio);margin-left:4px}
 .pergunta p{font-size:17px;line-height:1.45}
 .bt.prim.perigo{background:var(--erro);color:var(--branco);box-shadow:none}
 .nota.alerta{color:var(--erro);font-weight:500}
-.salvo{margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--erro-fundo);color:var(--erro);font-size:14px;line-height:1.4;font-weight:500}
+html:has(#salvo:not([hidden])){scroll-padding:160px 0 90px}   /* o campo em foco não fica atrás da faixa */
+.salvo{position:sticky;top:72px;z-index:19;margin-top:12px;padding:10px 14px;border-radius:14px;background:#F5E0C6;color:var(--erro);font-size:14px;line-height:1.4;font-weight:500}
 @media (max-width:400px){.topo .bt.peq .icone{display:none}}   /* celular estreito: cabem Painel, Ver o site, Senha e Sair */
 /* Monte a sua */
 .mtit{font-size:17px;font-weight:700;margin:22px 0 0}
