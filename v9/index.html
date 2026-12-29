@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="img/icone-180.png">
 <link rel="icon" type="image/png" href="img/icone-64.png">
 <link rel="preload" as="font" type="font/woff2" href="fontes/lilita-one.woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=3112">
+<link rel="stylesheet" href="estilo.css?v=3113">
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -82,7 +82,7 @@
   <button class="denovo" hidden></button>
   <div class="entradas">
     <button class="entrada grande" data-ir="padroes">
-      <div><b>Cardápio</b><span>Combos, monte a sua ou&nbsp;pratos.</span><span class="fresco"><svg class="des" aria-hidden="true"><use href="#d-fresco"/></svg>Tudo chega fresco</span></div>
+      <div><b>Cardápio</b><span id="oQueTem">Combos, monte a sua, pratos e&nbsp;doces.</span><span class="fresco"><svg class="des" aria-hidden="true"><use href="#d-fresco"/></svg>Tudo chega fresco</span></div>
       <span class="preco"><span id="aPartir">A partir de R$&nbsp;19,50</span><i aria-hidden="true"><svg class="icone"><use href="#i-avanca"/></svg></i></span>
     </button>
     <button class="entrada menor cinza" data-ir="personal"><div><b>Personalizadas</b><span>Sob medida.</span></div><img class="fig"  src="img/bolota/v9/pensando.webp" width="246" height="400" alt=""><span class="pe">Orçamento<i aria-hidden="true"><svg class="icone"><use href="#i-avanca"/></svg></i></span></button>
@@ -103,10 +103,12 @@
     <button role="tab" id="ab-combos" aria-controls="pn-combos" aria-selected="true">Combos</button>
     <button role="tab" id="ab-monte" aria-controls="pn-monte" aria-selected="false" tabindex="-1">Monte a sua</button>
     <button role="tab" id="ab-pratos" aria-controls="pn-pratos" aria-selected="false" tabindex="-1">Pratos</button>
+    <button role="tab" id="ab-doces" aria-controls="pn-doces" aria-selected="false" tabindex="-1">Doces fit</button>
   </div>
-  <div class="tudo-sem"><svg class="des" aria-hidden="true"><use href="#d-fresco"/></svg><p><b>Sua marmita chega fresca</b>Marmitas sem glúten e sem lactose.</p></div>
+  <div class="tudo-sem" id="tudoSem"><svg class="des" aria-hidden="true"><use href="#d-fresco"/></svg><p><b>Sua marmita chega fresca</b>Marmitas sem glúten e sem lactose.</p></div>
   <div class="painel" id="pn-combos" role="tabpanel" aria-labelledby="ab-combos"><div class="cinco"><p class="n">5 marmitas em cada combo</p><p>Todas acompanham legumes.</p></div><div class="filtro restr" role="group" aria-label="Filtrar por restrição" hidden></div><div class="lista" id="lCombos"></div></div>
   <div class="painel" id="pn-pratos" role="tabpanel" aria-labelledby="ab-pratos" hidden><div class="filtro restr" role="group" aria-label="Filtrar por restrição" hidden></div><p class="aviso-lista" id="avPratos" hidden></p><div class="lista" id="lPratos"></div></div>
+  <div class="painel" id="pn-doces" role="tabpanel" aria-labelledby="ab-doces" hidden><p class="aviso-lista" id="avDoces" hidden></p><div class="doces-g" id="gDoces"></div></div>
   <div class="painel" id="pn-monte" role="tabpanel" aria-labelledby="ab-monte" hidden>
     <div id="mPassos">
     <div class="favs" id="favs" hidden><h2>Suas favoritas</h2><ul></ul></div>
@@ -302,7 +304,7 @@ document.addEventListener("click",cedo);
    app.js liga window.abriu na última linha. Vem antes do dados.js, para valer mesmo se ele travar. JavaScript antigo de propósito */
 var voltas=0;setTimeout(function avisa(){if(window.abriu)return;var e=document.getElementById("estado"),n=typeof LOJA_PADRAO==="object"?LOJA_PADRAO.whatsapp:"";if(!n&&!window.structuredClone&&++voltas<8){setTimeout(avisa,1200);return}e.className="estado fechado";e.innerHTML='<span><b>O cardápio não abriu.</b> <a href="">Tentar de novo</a>'+(n?' ou <a href="https://wa.me/'+n+'">pedir pelo WhatsApp</a>':"")+"</span>";scrollTo(0,0)},window.structuredClone?10000:1500);
 </script>
-<script src="dados.js?v=3112"></script>
-<script src="loja.js?v=3112" data-depois="app.js?v=3112"></script>
+<script src="dados.js?v=3113"></script>
+<script src="loja.js?v=3113" data-depois="app.js?v=3113"></script>
 </body>
 </html>

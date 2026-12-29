@@ -123,7 +123,7 @@ function festa(p){const f=$("festa"),t=`${pct(p)} de desconto`;f.querySelector("
 const nivel=()=>contas().faixa?.[1]||0;
 /* abas acessíveis */
 const abas=[...document.querySelectorAll('[role=tab]')];
-function abaAtiva(b){b.parentElement.style.setProperty("--i",abas.indexOf(b));abas.forEach(x=>{const on=x===b;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$(x.getAttribute("aria-controls")).hidden=!on})}
+function abaAtiva(b){b.parentElement.style.setProperty("--i",abas.indexOf(b));abas.forEach(x=>{const on=x===b;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$(x.getAttribute("aria-controls")).hidden=!on});$("tudoSem").hidden=b.id==="ab-doces"}   // a frase sem glúten e sem lactose fala das marmitas, não dos doces
 abas.forEach((b,i)=>{b.onclick=()=>abaAtiva(b);b.onkeydown=e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d){const n=abas[(i+d+abas.length)%abas.length];abaAtiva(n);n.focus()}}});
 
 /* ---------- sacola ---------- */
@@ -175,9 +175,12 @@ function precoAtual(i){
   const pe=/p/.test(fl||"")?(pr&&PROT_EXTRA[pr[2]])||undefined:0;
   return ca&&pr&&ex.every(Boolean)&&extra!=null&&pe!=null?PRECOS[pr[2]][TAM.indexOf(a)]+ca[2]+ex.reduce((t,x)=>t+x[1],0)+extra+pe:undefined;
 }
+const itemPronta=p=>({chave:"pronta|"+p.n,tipo:"pronta",nome:p.n,det:p.naoMarmita?"Unidade":"Pronta entrega",un:p.preco,q:1,marmitas:p.naoMarmita?0:1,img:p.img||null});
+/* item guardado no celular com os dados do cardápio de agora; na pronta entrega, também se conta como marmita */
+const atualiza=i=>{const p=i.tipo==="pronta"&&PRONTA.find(x=>"pronta|"+x.n===i.chave);return p?{...itemPronta(p),q:i.q}:{...i,un:precoAtual(i)}};
 const naSacolaAntes=sacola.length;
 const precoMudou=sacola.some(i=>{const n=precoAtual(i);return n!=null&&i.un!=null&&Math.abs(n-i.un)>.004});   // o dono mudou o preço desde a última visita
-sacola=sacola.map(i=>({...i,un:precoAtual(i)})).filter(i=>i.un!=null);   // preço sempre o do cardápio de agora
+sacola=sacola.map(atualiza).filter(i=>i.un!=null);   // preço sempre o do cardápio de agora
 const saiuDaSacola=naSacolaAntes-sacola.length;   // itens que o dono tirou, escondeu ou renomeou desde a última visita
 const salvaSacola=()=>{guarda.set("sacola",sacola);guarda.set("enviado",null)};   // mexeu na sacola depois de enviar: já é outro pedido
 /* pedido enviado e sem mexer há mais de 12 horas: a sacola se esvazia, para o próximo pedido não sair somado a ele */
@@ -197,7 +200,7 @@ function pintaDeNovo(){
   });
 }
 function pedeDeNovo(){
-  const novos=ultimo.map(i=>({...i,un:precoAtual(i)})).filter(i=>i.un!=null),fora=ultimo.length-novos.length,mudou=novos.some(n=>n.un!==ultimo.find(u=>u.chave===n.chave).un);
+  const novos=ultimo.map(atualiza).filter(i=>i.un!=null),fora=ultimo.length-novos.length,mudou=novos.some(n=>n.un!==ultimo.find(u=>u.chave===n.chave).un);
   sacola=novos;salvaSacola();ir("sacola");
   if(fora)aviso(fora===1?"1 item saiu do cardápio":`${fora} itens saíram do cardápio`,null,"alerta");
   else aviso(mudou?"Pedido montado, com preços atualizados":"Pedido montado");
@@ -357,7 +360,6 @@ function salvaAjuste(){
 }
 
 /* doce, bebida e salgado (naoMarmita) vão junto com qualquer pedido; marmita congelada é a pronta entrega de hoje */
-const itemPronta=p=>({chave:"pronta|"+p.n,tipo:"pronta",nome:p.n,det:p.naoMarmita?"Unidade":"Pronta entrega",un:p.preco,q:1,marmitas:p.naoMarmita?0:1,img:p.img||null});
 PRONTA.forEach(p=>{
   const c=document.createElement("div");c.className="linha-prod";
   c.classList.add("com");c.innerHTML=`${p.img?`<img src="${foto(p.img)}" width="72" height="72" loading="lazy" alt="">`:`<span class="sem-foto" aria-hidden="true">${ic(p.naoMarmita?"doce":"raio")}</span>`}<h2>${p.n}</h2><p>${p.d}</p><span class="num">${brl(p.preco)}</span>`;
@@ -365,16 +367,24 @@ PRONTA.forEach(p=>{
   bt.onclick=()=>{if(!estado.aberto){aviso("A pronta entrega volta quando a loja abrir",null,"alerta");return}poe(itemPronta(p))};
   c.appendChild(bt);$("lPronta").appendChild(c);
 });
-/* docinhos oferecidos dentro da sacola: um toque coloca no pedido, e o número mostra quantos já foram */
-const DOCES=PRONTA.filter(p=>p.naoMarmita).map(p=>{
+/* docinhos na aba Doces fit do cardápio e dentro da sacola: um toque coloca no pedido, e o número mostra quantos já foram */
+const DOCES=PRONTA.filter(p=>p.naoMarmita);
+function botaoDoce(p,desc){
   const b=document.createElement("button");b.type="button";b.className="doce";
-  b.innerHTML=`<span class="fig">${p.img?`<img src="${foto(p.img)}" width="120" height="120" loading="lazy" alt="">`:`<span class="sem-foto" aria-hidden="true">${ic("doce")}</span>`}<i aria-hidden="true"></i></span><span class="nm">${p.n}</span><span class="num">${brl(p.preco)}</span>`;
-  b.onclick=()=>{const y=b.getBoundingClientRect().top;if(!poe(itemPronta(p),true))return;desenhaSacola();scrollBy({top:b.getBoundingClientRect().top-y,behavior:"instant"})};   // a lista cresce em cima: segura a tela no lugar
-  $("lDoces").appendChild(b);return {p,b};
+  b.innerHTML=`<span class="fig">${p.img?`<img src="${foto(p.img)}" width="120" height="120" loading="lazy" alt="">`:`<span class="sem-foto" aria-hidden="true">${ic("doce")}</span>`}<i aria-hidden="true"></i></span><span class="nm">${p.n}</span>${desc&&p.d?`<span class="ds" id="${desc}">${p.d}</span>`:""}<span class="num">${brl(p.preco)}</span>`;
+  if(desc&&p.d)b.setAttribute("aria-describedby",desc);
+  return {p,b};
+}
+const BOTOES_DOCE=DOCES.flatMap((p,n)=>{
+  const s=botaoDoce(p),c=botaoDoce(p,"ds"+n);
+  s.b.onclick=()=>{const y=s.b.getBoundingClientRect().top;if(!poe(itemPronta(p),true))return;desenhaSacola();scrollBy({top:s.b.getBoundingClientRect().top-y,behavior:"instant"})};   // a lista cresce em cima: segura a tela no lugar
+  c.b.onclick=()=>poe(itemPronta(p),true);
+  $("lDoces").appendChild(s.b);$("gDoces").appendChild(c.b);return [s,c];
 });
+if(!DOCES.length){$("ab-doces").remove();abas.pop();$("pn-doces").remove();$("oQueTem").textContent="Combos, monte a sua ou\u00a0pratos."}   // sem doces no painel, some a aba
+document.querySelector("#padroes .abas").style.setProperty("--n",abas.length);
 function pintaDoces(){
-  $("doces").hidden=!DOCES.length||bloqueia();
-  DOCES.forEach(({p,b})=>{const q=sacola.find(i=>i.chave==="pronta|"+p.n)?.q||0,i=b.querySelector("i");b.classList.toggle("tem",q>0);if(q)i.textContent=q;else i.innerHTML=ic("mais");b.setAttribute("aria-label",`Adicionar ${p.n}, ${brl(p.preco)}${q?`. ${q} na sacola`:""}`)});
+  BOTOES_DOCE.forEach(({p,b})=>{const q=sacola.find(i=>i.chave==="pronta|"+p.n)?.q||0,i=b.querySelector("i");b.classList.toggle("tem",q>0);if(q)i.textContent=q;else i.innerHTML=ic("mais");b.setAttribute("aria-label",`Adicionar ${p.n}, ${brl(p.preco)}${q?`. ${q} na sacola`:""}`)});
 }
 
 /* ---------- monte a sua ---------- */
@@ -731,14 +741,13 @@ function desenhaSacola(){
     menos.onclick=()=>{if(it.q>1){it.q--;salvaSacola();desenhaSacola();barra();foca(idx,0);giraItem(idx,-1)}};
     const noTeto=it.q>=QMAX||cabeMarm(it.marmitas)<1;mais.setAttribute("aria-disabled",noTeto);mais.classList.toggle("teto",noTeto);
     mais.onclick=()=>{if(it.q>=QMAX){aviso(`O máximo deste item é ${QMAX}`,null,"alerta");return}if(cabeMarm(it.marmitas)<1){aviso(MSG_TETO,null,"alerta");return}const nv=nivel();it.q++;if(nivel()>nv)festa(nivel());salvaSacola();desenhaSacola();barra();foca(idx,1);giraItem(idx,1)};
-    d.querySelector(".tirar").onclick=()=>{const tirado=sacola.splice(idx,1)[0];salvaSacola();desenhaSacola();barra();aviso("Item removido",()=>{sacola.splice(idx,0,tirado);salvaSacola();desenhaSacola();barra()})};
+    d.querySelector(".tirar").onclick=()=>{const tirado=sacola.splice(idx,1)[0];salvaSacola();desenhaSacola();barra();aviso("Item removido",()=>{const j=sacola.find(x=>x.chave===tirado.chave);if(j)j.q=Math.min(QMAX,j.q+tirado.q);else sacola.splice(idx,0,tirado);salvaSacola();desenhaSacola();barra()})};
     I.appendChild(d);
   });
-  pintaDoces();
   const c=contas(),prox=[...DESC_QTD].reverse().find(([n])=>c.n<n),falta=prox&&prox[0]-c.n;
   $("prog").innerHTML=des("desc")+`<p>${prox?`Falta${falta>1?"m":""} <b class="num">${falta}</b> ${falta>1?"marmitas":"marmita"} para ganhar ${pct(prox[1])}`:`Você tem o desconto máximo de ${pct(DESC_QTD[0]?.[1]||0)}`}</p>`;
   $("prog").hidden=c.n===0||!DESC_QTD.length;
-  pintaTipo();const sp=soPronta();$("blocoEntrega").hidden=sp;$("blocoHoje").hidden=!sp;$("avisoMisto").hidden=sp||!sacola.some(i=>i.tipo==="pronta"&&i.marmitas);
+  pintaTipo();const sp=soPronta();$("blocoEntrega").hidden=sp;$("avisoMisto").hidden=sp||!sacola.some(i=>i.tipo==="pronta"&&i.marmitas);
   if(nItens()<2)modo="um";
   if(dias.length>maxDias()){dias=dias.slice(0,maxDias());redistribui()}
   acerta();distribui();salvaEnt();
@@ -827,10 +836,11 @@ $("envCopia").onclick=async()=>{
 /* ---------- loja aberta ou fechada (o dono controla no painel; regra em loja.js) ---------- */
 let estado=estadoLoja();
 const bloqueia=()=>!estado.aberto&&LOJA.status.quandoFechada==="bloquear";
-const temPronta=()=>soPronta()||sacola.some(i=>i.tipo==="pronta"&&i.marmitas);   // docinho junto de uma encomenda não conta: vai no dia dela
+const temPronta=()=>sacola.some(i=>i.tipo==="pronta"&&i.marmitas);   // docinho junto de uma encomenda não conta: vai no dia dela
 function motivoFechado(){   // por que o pedido não pode sair agora, ou "" se pode
   if(estado.aberto)return "";
   if(bloqueia())return "A loja está fechada e não está recebendo pedidos agora";
+  if(soPronta())return nMarm()?"A pronta entrega só funciona com a loja aberta":"Sem marmita no pedido, a entrega é só com a loja aberta. Junte uma marmita para agendar tudo";
   if(temPronta())return "A pronta entrega só funciona com a loja aberta. Tire esses itens para agendar o resto";
   return "";
 }
@@ -843,6 +853,7 @@ function pintaEstado(){
   if(tela==="sacola")pintaFechado();
 }
 function pintaFechado(){
+  $("doces").hidden=!DOCES.length||bloqueia();$("blocoHoje").hidden=!soPronta()||!estado.aberto;
   const A=$("avFechado"),m=motivoFechado();A.hidden=!m;if(m){const t=textoEstado(estado);A.textContent=`${m}. ${t.detalhe}.`}
 }
 /* o dono pode abrir ou fechar a loja com o site aberto: confere no banco ao voltar para a página e a cada 3 minutos */
@@ -869,7 +880,7 @@ setInterval(pintaEstado,60000);
 /* barra de baixo */
 function barra(){
   const c=contas(),n=nItens();
-  pintaDeNovo();
+  pintaDeNovo();pintaDoces();
   $("nSacola").hidden=!n;$("nSacola").textContent=n>99?"99+":n;$("abreSacola").setAttribute("aria-label",n?`Sacola, ${n} ${n===1?"item":"itens"}`:"Sacola, vazia");
   const naAj=tela==="ajustar"&&!!aj;
   if(barra.em!==naAj)$("bTotal")._v=null;barra.em=naAj;contar($("bTotal"),naAj?precoCombo(aj.c,aj.t,aj.mods):tela==="sacola"?c.total:c.itens);   // a taxa só entra na conta na sacola, onde aparece a cidade
@@ -898,7 +909,7 @@ if(venceu()){fimPedido();limpou=true;if(h0==="enviado"||h0==="sacola")h0=""}
 else if(h0==="sacola"&&guarda.get("enviado")?.em)h0="enviado";
 if(TELAS.includes(h0)&&h0!=="inicio")ir(h0,false);else barra();
 /* aviso único em cada lista com preço ainda não confirmado */
-[["avPratos",PROVISORIO.pratos&&PRATOS.length],["avPronta",PROVISORIO.pronta&&PRONTA.length]].forEach(([id,v])=>{$(id).hidden=!v;$(id).textContent="Preços a confirmar pelo WhatsApp."});
+[["avPratos",PROVISORIO.pratos&&PRATOS.length],["avPronta",PROVISORIO.pronta&&PRONTA.length],["avDoces",PROVISORIO.pronta&&DOCES.length]].forEach(([id,v])=>{if(!$(id))return;$(id).hidden=!v;$(id).textContent="Preços a confirmar pelo WhatsApp."});
 if(WHATSAPP){$("duvida").hidden=false;$("duvidaZap").href=zap("Olá! Tenho uma dúvida.")}
 /* toque dado antes de o cardápio chegar */
 document.removeEventListener("click",window.cedo);
