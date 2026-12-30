@@ -243,14 +243,14 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("paine
 const CAT={combos:{novo:"Novo combo",nome:"combo",ajuda:"Cada combo tem 5 marmitas, em P, M e G."},pratos:{novo:"Novo prato",nome:"prato",ajuda:"Pratos da casa. Cada um com os tamanhos que tiver."},pronta:{novo:"Novo item",nome:"item",ajuda:"Congelados que chegam no mesmo dia. Só aparecem com a loja aberta."},monte:{ajuda:"O cliente escolhe tamanho, carboidrato, proteína e extras. Item oculto some do site, mas fica guardado aqui."}};
 let cat="combos";
 document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-selected",x===b));desenhaProdutos()});
-const resumoPreco=p=>p.preco&&typeof p.preco==="object"?["P","M","G"].filter(t=>p.preco[t]>0).map((t,_,a)=>`${a.length>1?t+" ":""}${brl(+p.preco[t]).replace(",00","")}`).join(" · "):brl(+p.preco||0);
+const resumoPreco=p=>p.preco&&typeof p.preco==="object"?["P","M","G"].filter(t=>p.preco[t]>0).map((t,_,a)=>`${a.length>1?t+" ":""}${brl(+p.preco[t]).replace(",00","")}`).join(" · "):p.preco>0?brl(+p.preco):"Sem preço";
 function desenhaProdutos(){
   const monte=cat==="monte";$("produtos").hidden=$("novo").hidden=monte;$("monte").hidden=!monte;$("prodAjuda").textContent=CAT[cat].ajuda;
   if(monte){desenhaMonte();return}
   const lista=D[cat],U=$("produtos");$("novo").querySelector("span").textContent=CAT[cat].novo;
   U.replaceChildren(...lista.map((p,i)=>{
     const f=fotoAdm(p.img),mini=f?el("img",{className:"mini",src:f,width:56,height:56,alt:"",loading:"lazy"}):el("span",{className:"mini",innerHTML:ic("foto")});
-    const ed=el("button",{type:"button",className:"edita",onclick:()=>abreEditor(i)},el("b",{textContent:p.n}),el("span",{className:"num",textContent:resumoPreco(p)}),p.oculto?el("em",{textContent:"Oculto no site"}):null);
+    const ed=el("button",{type:"button",className:"edita",onclick:()=>abreEditor(i)},el("b",{textContent:p.n}),el("span",{className:"num",textContent:resumoPreco(p)}),p.oculto||p.esgotado?el("em",{textContent:p.oculto?"Oculto no site":"Indisponível"}):null);
     ed.setAttribute("aria-label",`Editar ${p.n}`);
     const sobe=el("button",{type:"button",innerHTML:ic("sobe"),disabled:i===0,onclick:()=>move(i,-1)}),desce=el("button",{type:"button",innerHTML:ic("desce"),disabled:i===lista.length-1,onclick:()=>move(i,1)});
     sobe.setAttribute("aria-label",`Subir ${p.n}`);desce.setAttribute("aria-label",`Descer ${p.n}`);
@@ -276,7 +276,7 @@ function abreEditor(i){
   edImg=p.img||null;pintaFoto();
   $("edNome").value=p.n||"";$("edDesc").value=p.d||"";
   const combo=cat==="combos",pronta=cat==="pronta";
-  mostra("edDescL",true);mostra("edPrecoDica",cat==="pratos");mostra("edItensF",combo);mostra("edKcalF",!pronta);mostra("edFichaF",!pronta);mostra("edMarmitaF",pronta);
+  mostra("edDescL",true);mostra("edPrecoDica",cat==="pratos");mostra("edItensF",combo);mostra("edKcalF",!pronta);mostra("edFichaF",!pronta);mostra("edMarmitaF",pronta);mostra("edEsgotadoL",pronta);$("edEsgotado").checked=pronta&&!!p.esgotado;
   mostra("edPrecos3",!pronta);mostra("edPrecoUL",pronta);
   const itens=[...(p.itens||[])];while(itens.length<5)itens.push("");
   $("edItens").replaceChildren(...itens.slice(0,5).map((t,k)=>{const x=el("input",{type:"text",value:t,maxLength:70,placeholder:k?"":"Ex.: Arroz com frango grelhado"});x.setAttribute("aria-label",`Marmita ${k+1}`);return x}));
@@ -312,11 +312,12 @@ function leEditor(){
     let ruim=false;xs.forEach((x,k)=>{const r=!/^\S.* com \S/i.test(itens[k]);x.setAttribute("aria-invalid",r);if(r){ruim=true;primeiro??=x}});if(ruim)ok=false;$("edItensErro").hidden=!ruim;
     itens=itens.map(t=>t.replace(/ com /i," com ").replace(/^./,c=>c.toUpperCase()))}
   let preco;
-  if(pronta){preco=num($("edPU").value);marca("edPU",!(preco>0))}
+  const semPreco=pronta&&$("edEsgotado").checked&&!$("edPU").value.trim();   // indisponível pode ficar sem preço
+  if(pronta){preco=semPreco?undefined:num($("edPU").value);marca("edPU",!semPreco&&!(preco>0))}
   else{preco={};const um=cat==="pratos";["P","M","G"].forEach(t=>{const s=$("edP"+t).value.trim(),v=num(s);if(um&&!s){marca("edP"+t,false);return}preco[t]=v;marca("edP"+t,!(v>0))});if(um&&!Object.keys(preco).length)marca("edPM",true)}
-  $("edPrecoErro").hidden=pronta?preco>0:Object.keys(preco).length>0&&Object.values(preco).every(v=>v>0);
+  $("edPrecoErro").hidden=pronta?semPreco||preco>0:Object.keys(preco).length>0&&Object.values(preco).every(v=>v>0);
   if(!ok){primeiro?.focus();return null}
-  const antigo=edIdx==null?{}:D[cat][edIdx],p={...antigo,n:nome,preco};
+  const antigo=edIdx==null?{}:D[cat][edIdx],p={...antigo,n:nome,preco};if(semPreco)delete p.preco;
   if(edImg)p.img=edImg;else delete p.img;
   p.d=$("edDesc").value.replace(/[<>]/g,"").trim();
   if(combo)p.itens=itens;
@@ -324,6 +325,7 @@ function leEditor(){
   if(!pronta){const pr=$("edProt").value.trim(),rs=[...$("edRestr").querySelectorAll("input:checked")].map(x=>x.value);
     if(pr)p.prot=pr;else delete p.prot;if(rs.length)p.restr=rs;else delete p.restr;if($("edTop").checked)p.top=true;else delete p.top}
   delete p.doce;if(pronta&&document.querySelector("[name=edMarmita]:checked")?.value==="nao")p.naoMarmita=true;else delete p.naoMarmita;
+  if(pronta&&$("edEsgotado").checked)p.esgotado=true;else delete p.esgotado;
   if($("edMostra").checked)delete p.oculto;else p.oculto=true;
   return p;
 }

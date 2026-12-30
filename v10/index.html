@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="img/icone-180.png">
 <link rel="icon" type="image/png" href="img/icone-64.png">
 <link rel="preload" as="font" type="font/woff2" href="fontes/lilita-one.woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=3113">
+<link rel="stylesheet" href="estilo.css?v=3114">
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -224,9 +224,9 @@
 
 <!-- ============ PEDIDO ENVIADO ============ -->
 <section class="tela" id="enviado" aria-labelledby="t-enviado">
-  <div class="alto-e"><img class="bol"  src="img/bolota/v9/comemorando.webp" width="380" height="400" alt=""><h1 id="t-enviado">Pedido pronto!</h1><p>Agora é só tocar em enviar na conversa do WhatsApp.</p></div>
+  <div class="alto-e"><img class="bol"  src="img/bolota/v9/comemorando.webp" width="380" height="400" alt=""><h1 id="t-enviado">Pedido pronto!</h1><p id="envTxt"></p></div>
   <div class="bilhete"><div class="papel"><div class="alto"><img src="img/cliente/boneco.webp" width="36" height="36" alt="">Seu pedido</div><dl id="envDl"></dl></div></div>
-  <div class="botoes"><button class="bt prim cheio" id="envFim">Já enviei</button><a class="bt cheio" id="envZap" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-zap"/></svg>Abrir o WhatsApp de novo</a><button class="bt leve cheio" id="envCopia">Copiar o pedido</button></div>
+  <div class="botoes"><button class="bt prim cheio" id="envPix" hidden><svg class="icone" aria-hidden="true"><use href="#i-pix"/></svg>Pagar com Pix</button><button class="bt prim cheio" id="envFim">Já enviei</button><a class="bt cheio" id="envZap" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-zap"/></svg>Abrir o WhatsApp de novo</a><button class="bt leve cheio" id="envCopia">Copiar o pedido</button><button class="bt leve cheio" id="envVer" hidden>Ainda não paguei, ver o Pix</button></div>
 </section>
 </main>
 
@@ -255,12 +255,27 @@
   <p class="lead" id="confLead">O pedido abre pronto no WhatsApp. É só enviar.</p>
   <div class="bilhete"><div class="papel"><div class="alto"><img src="img/cliente/boneco.webp" width="36" height="36" alt="">Dias de Marmita<span class="num" id="confHoje"></span></div><dl id="confDl"></dl></div></div>
   <ul class="prox">
-    <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Confirmamos o pedido e o valor final pelo WhatsApp.</li>
+    <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg><span id="confFinal"></span></li>
     <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg><span id="confChega"></span></li>
     <li><svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>Todas as marmitas são sem glúten e sem lactose.</li>
   </ul>
-  <div class="botoes"><a class="bt prim cheio" id="confZap" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-zap"/></svg>Enviar pedido no WhatsApp</a><p class="ajuda priv-nota concorda">Ao enviar, você concorda com os <button type="button" class="link-bt" data-termos>termos do pedido</button> e com o <button type="button" class="link-bt" data-priv>uso dos seus dados</button>.</p></div>
+  <div class="botoes"><button class="bt prim cheio" id="confPix" hidden><svg class="icone" aria-hidden="true"><use href="#i-pix"/></svg>Pagar com Pix</button><a class="bt prim cheio" id="confZap" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-zap"/></svg>Enviar pedido no WhatsApp</a><p class="ajuda priv-nota concorda">Ao enviar, você concorda com os <button type="button" class="link-bt" data-termos>termos do pedido</button> e com o <button type="button" class="link-bt" data-priv>uso dos seus dados</button>.</p></div>
   <button class="bt leve cheio" id="confVolta">Voltar e ajustar</button>
+</div></dialog>
+
+<!-- Pix: QR Code com o valor do pedido (pix.js). Abre depois da conferência ou, para quem deixou para depois, na tela de pedido pronto -->
+<dialog class="folha" id="pix" aria-labelledby="t-pix"><div class="dentro">
+  <div class="pega" aria-hidden="true"></div>
+  <h2 id="t-pix">Pague com Pix</h2>
+  <p class="pix-v num" id="pixV"></p>
+  <p class="pix-para">Para <b id="pixNome"></b><span class="num">CNPJ <span id="pixCnpj"></span></span></p>
+  <p class="lead pix-mudou" id="pixMudou" hidden></p>
+  <div id="pixCobra"><div class="qr" id="pixQr" role="img"></div>
+  <button class="bt cheio" id="pixCopia">Copiar código Pix</button>
+  <p class="ajuda pix-cola" id="pixCola" role="status"></p></div>
+  <p class="pix-lembra"><svg class="icone" aria-hidden="true"><use href="#i-zap"/></svg><span>Depois de pagar, <b>mande o comprovante no WhatsApp.</b></span></p>
+  <div class="botoes"><a class="bt prim cheio" id="pixPago" target="_blank" rel="noopener"></a></div>
+  <div class="pix-dois"><button class="bt leve" id="pixVolta">Voltar</button><a class="bt" id="pixDepois" target="_blank" rel="noopener">Enviar e pagar depois</a></div>
 </div></dialog>
 
 <!-- texto de privacidade (LGPD): rascunho para o proprietário revisar -->
@@ -287,6 +302,7 @@
   <ul class="priv">
     <li><b>O pedido fecha no WhatsApp.</b> O site monta o pedido e abre a conversa. Ele só vale depois que a gente confirmar por lá, com o valor final.</li>
     <li><b>Preços e fotos.</b> Os valores do site podem mudar e alguns aparecem como "a confirmar". Vale o que for confirmado na conversa. As fotos são ilustrativas e a montagem pode variar um pouco.</li>
+    <li><b>Pagamento no Pix.</b> O QR Code já vem com o valor do pedido. Antes de pagar, confira o nome e o CNPJ no aplicativo do banco. Depois, mande o comprovante na conversa do WhatsApp.</li>
     <li><b>Alergias e restrições.</b> Avise sempre no campo de observação e na conversa. Todas as nossas marmitas são sem glúten e sem lactose. Se você tem doença celíaca ou alergia grave, fale com a gente antes de pedir.</li>
     <li><b>Mudar ou cancelar.</b> Encomendas podem ser canceladas pelo WhatsApp até as 22h30 do dia anterior à entrega. Depois disso a produção já está organizada. Pronta entrega só pode ser cancelada na hora do pedido.</li>
     <li><b>Chegou errado ou com problema?</b> Avise pelo WhatsApp no mesmo dia, com uma foto. A gente refaz o item ou devolve o valor dele.</li>
@@ -304,7 +320,8 @@ document.addEventListener("click",cedo);
    app.js liga window.abriu na última linha. Vem antes do dados.js, para valer mesmo se ele travar. JavaScript antigo de propósito */
 var voltas=0;setTimeout(function avisa(){if(window.abriu)return;var e=document.getElementById("estado"),n=typeof LOJA_PADRAO==="object"?LOJA_PADRAO.whatsapp:"";if(!n&&!window.structuredClone&&++voltas<8){setTimeout(avisa,1200);return}e.className="estado fechado";e.innerHTML='<span><b>O cardápio não abriu.</b> <a href="">Tentar de novo</a>'+(n?' ou <a href="https://wa.me/'+n+'">pedir pelo WhatsApp</a>':"")+"</span>";scrollTo(0,0)},window.structuredClone?10000:1500);
 </script>
-<script src="dados.js?v=3113"></script>
-<script src="loja.js?v=3113" data-depois="app.js?v=3113"></script>
+<script src="dados.js?v=3114"></script>
+<script src="pix.js?v=3114"></script>
+<script src="loja.js?v=3114" data-depois="app.js?v=3114"></script>
 </body>
 </html>

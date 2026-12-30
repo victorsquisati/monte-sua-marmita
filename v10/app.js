@@ -25,7 +25,7 @@ const limpaProd = p => ({...p, n:txt(p.n), d:txt(p.d), prot:p.prot&&txt(p.prot),
   img:typeof p.img==="string"&&/^(data:image\/[\w+.-]+;base64,[\w+/=]+|https:\/\/[^\s"'<>()]+|[\w\/-]+)$/.test(p.img)?p.img:null});
 const COMBOS = L.combos.filter(visivel).map(limpaProd);
 const PRATOS = L.pratos.filter(visivel).map(limpaProd).map(p=>({...p,preco:Object.fromEntries(Object.entries(p.preco).filter(([,v])=>v>0))}));   // só os tamanhos que o prato tem
-const PRONTA = L.pronta.filter(visivel).map(limpaProd);
+const PRONTA = L.pronta.filter(visivel).map(limpaProd).sort((a,b)=>!!a.esgotado-!!b.esgotado);   // indisponível vai para o fim da lista
 const PRECOS = L.monte.precos, KCAL = L.monte.kcal||{};   // KCAL: calorias de cada ingrediente (veja dados.js)
 const noSite = x => x[x.length-1]!==true;   // item do Monte a sua oculto pelo dono termina com true
 const CARBOS_TODOS = L.monte.carbos, CARBOS = CARBOS_TODOS.filter(noSite), PROTS = L.monte.prots.filter(noSite), EXTRAS = L.monte.extras.filter(noSite);
@@ -89,6 +89,7 @@ addEventListener("popstate",()=>{
   if($("troca").open){$("troca").close();history.pushState({i:1},"","#ajustar");return}
   if($("conf").open){$("conf").close();history.pushState({i:1},"","#sacola");return}
   if($("priv").open){$("priv").close();history.pushState({i:1},"","#"+tela);return}
+  if($("pix").open){if(!pixAberto.so)$("pixVolta").click();history.pushState({i:1},"","#"+tela);return}
   ir(location.hash.slice(1)||"inicio",false);
 });
 addEventListener("scroll",()=>$("topo").classList.toggle("rolou",scrollY>4),{passive:true});
@@ -169,7 +170,7 @@ function precoAtual(i){
   const [tp,a,b,c,e,cx,fl]=i.chave.split("|");
   if(tp==="combo")return precoCombo(COMBOS.find(x=>x.n===a),b,leMods(c));
   if(tp==="prato")return PRATOS.find(x=>x.n===a)?.preco[b];
-  if(tp==="pronta")return PRONTA.find(x=>x.n===a)?.preco;
+  if(tp==="pronta")return PRONTA.find(x=>x.n===a&&!x.esgotado)?.preco;
   const ca=CARBOS.find(x=>x[0]===b),pr=PROTS.find(x=>x[0]===c),ex=(e?e.split(","):[]).map(n=>EXTRAS.find(x=>x[0]===n));
   const extra=cx?(CARBO_EXTRA&&CARBOS.some(x=>x[0]===cx)?CARBO_EXTRA:undefined):0;   // carbo extra que saiu do cardápio tira o item
   const pe=/p/.test(fl||"")?(pr&&PROT_EXTRA[pr[2]])||undefined:0;
@@ -177,15 +178,17 @@ function precoAtual(i){
 }
 const itemPronta=p=>({chave:"pronta|"+p.n,tipo:"pronta",nome:p.n,det:p.naoMarmita?"Unidade":"Pronta entrega",un:p.preco,q:1,marmitas:p.naoMarmita?0:1,img:p.img||null});
 /* item guardado no celular com os dados do cardápio de agora; na pronta entrega, também se conta como marmita */
-const atualiza=i=>{const p=i.tipo==="pronta"&&PRONTA.find(x=>"pronta|"+x.n===i.chave);return p?{...itemPronta(p),q:i.q}:{...i,un:precoAtual(i)}};
+const atualiza=i=>{const p=i.tipo==="pronta"&&PRONTA.find(x=>"pronta|"+x.n===i.chave&&!x.esgotado);return p?{...itemPronta(p),q:i.q}:{...i,un:precoAtual(i)}};
 const naSacolaAntes=sacola.length;
 const precoMudou=sacola.some(i=>{const n=precoAtual(i);return n!=null&&i.un!=null&&Math.abs(n-i.un)>.004});   // o dono mudou o preço desde a última visita
 sacola=sacola.map(atualiza).filter(i=>i.un!=null);   // preço sempre o do cardápio de agora
 const saiuDaSacola=naSacolaAntes-sacola.length;   // itens que o dono tirou, escondeu ou renomeou desde a última visita
-const salvaSacola=()=>{guarda.set("sacola",sacola);guarda.set("enviado",null)};   // mexeu na sacola depois de enviar: já é outro pedido
+/* pedido já pago que a pessoa mexeu depois: lembra o valor, para não cobrar tudo de novo sem avisar */
+const soltaEnviado=()=>{const e=guarda.get("enviado");if(e?.pix==="pago"&&e.total>0)guarda.set("jaPago",{total:e.total,em:Date.now()});guarda.set("enviado",null)};
+const salvaSacola=()=>{guarda.set("sacola",sacola);soltaEnviado();guarda.set("pix",null)};   // mexeu na sacola depois de enviar: já é outro pedido
 /* pedido enviado e sem mexer há mais de 12 horas: a sacola se esvazia, para o próximo pedido não sair somado a ele */
 const venceu=()=>{const e=guarda.get("enviado");return !!e?.em&&Date.now()-e.em>432e5};
-const fimPedido=()=>{sacola=[];salvaSacola();["cupom","obs"].forEach(i=>{$(i).value="";guarda.set(i,"")})};
+const fimPedido=()=>{sacola=[];salvaSacola();guarda.set("jaPago",null);["cupom","obs"].forEach(i=>{$(i).value="";guarda.set(i,"")})};
 
 /* ---------- pedir de novo: guarda só os itens do último pedido, neste celular ---------- */
 let ultimo=limpa(guarda.get("ultimo"));
@@ -202,7 +205,7 @@ function pintaDeNovo(){
 function pedeDeNovo(){
   const novos=ultimo.map(atualiza).filter(i=>i.un!=null),fora=ultimo.length-novos.length,mudou=novos.some(n=>n.un!==ultimo.find(u=>u.chave===n.chave).un);
   sacola=novos;salvaSacola();ir("sacola");
-  if(fora)aviso(fora===1?"1 item saiu do cardápio":`${fora} itens saíram do cardápio`,null,"alerta");
+  if(fora)aviso(fora===1?"1 item não está mais disponível":`${fora} itens não estão mais disponíveis`,null,"alerta");
   else aviso(mudou?"Pedido montado, com preços atualizados":"Pedido montado");
 }
 const nMarm=()=>sacola.reduce((a,i)=>a+i.q*i.marmitas,0);
@@ -362,20 +365,22 @@ function salvaAjuste(){
 /* doce, bebida e salgado (naoMarmita) vão junto com qualquer pedido; marmita congelada é a pronta entrega de hoje */
 PRONTA.forEach(p=>{
   const c=document.createElement("div");c.className="linha-prod";
-  c.classList.add("com");c.innerHTML=`${p.img?`<img src="${foto(p.img)}" width="72" height="72" loading="lazy" alt="">`:`<span class="sem-foto" aria-hidden="true">${ic(p.naoMarmita?"doce":"raio")}</span>`}<h2>${p.n}</h2><p>${p.d}</p><span class="num">${brl(p.preco)}</span>`;
+  c.classList.add("com");c.innerHTML=`${p.img?`<img src="${foto(p.img)}" width="72" height="72" loading="lazy" alt="">`:`<span class="sem-foto" aria-hidden="true">${ic(p.naoMarmita?"doce":"raio")}</span>`}<h2>${p.n}</h2><p>${p.d}</p><span class="num">${p.esgotado?"Indisponível":brl(p.preco)}</span>`;
+  if(p.esgotado){c.classList.add("fora");$("lPronta").appendChild(c);return}
   const bt=document.createElement("button");bt.setAttribute("aria-label","Adicionar "+p.n);bt.innerHTML=ic("mais");
   bt.onclick=()=>{if(!estado.aberto){aviso("A pronta entrega volta quando a loja abrir",null,"alerta");return}poe(itemPronta(p))};
   c.appendChild(bt);$("lPronta").appendChild(c);
 });
 /* docinhos na aba Doces fit do cardápio e dentro da sacola: um toque coloca no pedido, e o número mostra quantos já foram */
-const DOCES=PRONTA.filter(p=>p.naoMarmita);
+const DOCES=PRONTA.filter(p=>p.naoMarmita),TEM_DOCE=DOCES.some(p=>!p.esgotado);
 function botaoDoce(p,desc){
-  const b=document.createElement("button");b.type="button";b.className="doce";
-  b.innerHTML=`<span class="fig">${p.img?`<img src="${foto(p.img)}" width="120" height="120" loading="lazy" alt="">`:`<span class="sem-foto" aria-hidden="true">${ic("doce")}</span>`}<i aria-hidden="true"></i></span><span class="nm">${p.n}</span>${desc&&p.d?`<span class="ds" id="${desc}">${p.d}</span>`:""}<span class="num">${brl(p.preco)}</span>`;
-  if(desc&&p.d)b.setAttribute("aria-describedby",desc);
+  const b=document.createElement(p.esgotado?"div":"button");b.className="doce";if(p.esgotado)b.classList.add("fora");else b.type="button";
+  b.innerHTML=`<span class="fig">${p.img?`<img src="${foto(p.img)}" width="120" height="120" loading="lazy" alt="">`:`<span class="sem-foto" aria-hidden="true">${ic("doce")}</span>`}${p.esgotado?"":`<i aria-hidden="true"></i>`}</span><span class="nm">${p.n}</span>${desc&&p.d?`<span class="ds" id="${desc}">${p.d}</span>`:""}<span class="num">${p.esgotado?"Indisponível":brl(p.preco)}</span>`;
+  if(desc&&p.d&&!p.esgotado)b.setAttribute("aria-describedby",desc);
   return {p,b};
 }
 const BOTOES_DOCE=DOCES.flatMap((p,n)=>{
+  if(p.esgotado){$("gDoces").appendChild(botaoDoce(p,"ds"+n).b);return []}   // indisponível só aparece no cardápio, sem botão
   const s=botaoDoce(p),c=botaoDoce(p,"ds"+n);
   s.b.onclick=()=>{const y=s.b.getBoundingClientRect().top;if(!poe(itemPronta(p),true))return;desenhaSacola();scrollBy({top:s.b.getBoundingClientRect().top-y,behavior:"instant"})};   // a lista cresce em cima: segura a tela no lugar
   c.b.onclick=()=>poe(itemPronta(p),true);
@@ -565,10 +570,10 @@ function pintaTipo(){
 /* taxa de cada entrega pela cidade do endereço; cidade fora da lista paga a taxa de Maringá e região */
 const normal=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 function taxa(){
-  if(retira||!sacola.length)return {v:0,un:0,n:0,lugar:""};
+  if(retira||!sacola.length)return {v:0,un:0,n:0,lugar:"",certa:true};
   const semUF=s=>normal(s).replace(/([\s,\/-]+(pr|parana))+$/,"");   // "Sarandi - PR" vale como "Sarandi", nos dois lados
   const cid=$("cidade").value.replace(/[<>&"]/g,"").trim(),t=TAXAS.find(([c])=>semUF(c)===semUF(cid)),un=t?t[1]:TAXA,n=soPronta()?1:diasEntrega().length;
-  return {v:centavos(un*n),un,n,lugar:t?t[0]:cid||"Maringá e região"};
+  return {v:centavos(un*n),un,n,lugar:t?t[0]:cid||"Maringá e região",certa:!!t||semUF(cid)==="maringa"};   // certa: a taxa desta cidade já está combinada
 }
 const linhaTaxa=tx=>retira?["Retirada no local","sem taxa"]:[`Taxa de entrega (${tx.lugar}${tx.n>1?`, ${tx.n} entregas`:""})`,tx.v?brl(tx.v):"grátis"];
 fichas($("hora"),"hora",HORARIOS,hora,v=>{hora=v;salvaEnt()});
@@ -767,7 +772,7 @@ const temDados=()=>PESSOAIS.some(i=>guarda.get(i))||ultimo.length>0||favs.length
 $("apaga").onclick=()=>{
   const antes={campos:Object.fromEntries(PESSOAIS.map(i=>[i,guarda.get(i)||""])),ultimo,favs,enviado:guarda.get("enviado"),pNome:$("pNome").value};
   PESSOAIS.forEach(i=>{$(i).value="";guarda.set(i,"")});cepBusca++;cepMsg("Digite o CEP e a gente preenche o endereço.");$("pNome").value="";
-  ultimo=[];guarda.set("ultimo",[]);favs=[];salvaFavs();guarda.set("enviado",null);pintaDeNovo();$("apaga").hidden=true;
+  ultimo=[];guarda.set("ultimo",[]);favs=[];salvaFavs();guarda.set("enviado",null);guarda.set("jaPago",null);guarda.set("pix",null);pintaDeNovo();$("apaga").hidden=true;
   aviso("Dados apagados",()=>{
     PESSOAIS.forEach(i=>{$(i).value=antes.campos[i];guarda.set(i,antes.campos[i])});$("pNome").value=antes.pNome;
     ultimo=antes.ultimo;guarda.set("ultimo",ultimo);favs=antes.favs;salvaFavs();guarda.set("enviado",antes.enviado);pintaDeNovo();$("apaga").hidden=false;
@@ -793,14 +798,87 @@ function valida(){
 VALIDA.forEach(id=>$(id).addEventListener("blur",()=>{if($(id).getAttribute("aria-invalid")==="true"){const v=vale(id);$(id).setAttribute("aria-invalid",!v);$("e-"+id).hidden=v}}));
 $("cidade").addEventListener("input",()=>{contasSacola();barra()});   // Sarandi e outras cidades têm taxa própria
 DADOS.forEach(id=>$(id).addEventListener("input",()=>{guarda.set(id,$(id).value.trim());if(VALIDA.includes(id)&&vale(id)){$(id).removeAttribute("aria-invalid");$("e-"+id).hidden=true}}));
-function mensagem(){
-  const c=contas(),sp=soPronta();
-  return ["Olá! Quero fazer um pedido:",...sacola.flatMap(i=>[`• ${i.q}× ${i.nome} (${i.det}): ${brl(i.un*i.q)}`,...mudancas(i.chave).map(x=>"   - "+x)]),"",`Subtotal: ${brl(c.sub)}`,c.dq&&`Desconto de ${pct(c.faixa[1])}: −${brl(c.dq)}`,c.dp&&`Pix, ${pctPix} a menos: −${brl(c.dp)}`,linhaTaxa(c.tx).join(": "),`Total: ${brl(c.total)}`,`Pagamento: ${pag}`,$("cupom").value.trim()&&`Cupom: ${$("cupom").value.trim()}`,
-    linhaEntrega(),
-    `Nome: ${$("nome").value.trim()}`,retira?`Retirada em: ${END_RETIRADA||"combinar pelo WhatsApp"}`:`Endereço: ${endereco()}`,$("obs").value.trim()&&`Alergia ou observação: ${$("obs").value.trim()}`].filter(Boolean).join("\n");
+/* um assunto por bloco, com uma linha em branco entre eles, para ler rápido no WhatsApp. As calorias ficam só no site. */
+function mensagem(pago=false){
+  const c=contas(),semKcal=d=>d.replace(/, cerca de \d+ kcal.*$/,""),v=id=>$(id).value.trim();
+  return [["Olá! Quero fazer um pedido:"],
+    ...sacola.map(i=>[`• ${i.q}× ${i.nome} (${semKcal(i.det)}): ${brl(i.un*i.q)}`,...mudancas(i.chave).map(x=>"   - "+x)]),
+    [`Subtotal: ${brl(c.sub)}`,c.dq&&`Desconto de ${pct(c.faixa[1])}: −${brl(c.dq)}`,c.dp&&`Pix, ${pctPix} a menos: −${brl(c.dp)}`],
+    [linhaTaxa(c.tx).join(": ")],
+    [`Total: ${brl(c.total)}`,`Pagamento: ${pag}`,v("cupom")&&`Cupom: ${v("cupom")}`],
+    ehPix(pag)&&TEM_PIX?pago?["Já paguei pelo Pix e vou mandar o comprovante aqui."]:[`Chave Pix (CNPJ): ${PIX_CONTA.mostra}`,"Vou mandar o comprovante aqui depois de pagar."]:[],
+    [linhaEntrega()],
+    [`Nome: ${v("nome")}`,retira?`Retirada em: ${END_RETIRADA||"combinar pelo WhatsApp"}`:`Endereço: ${endereco()}`],
+    [v("obs")&&`Alergia ou observação: ${v("obs")}`]
+  ].map(b=>b.filter(Boolean).join("\n")).filter(Boolean).join("\n\n");
 }
-let conferido=[];
+/* ---------- Pix (pix.js): QR Code com o valor do pedido. O site não sabe se foi pago: a pessoa diz que pagou e manda o comprovante na conversa ---------- */
+const TEM_PIX=typeof qrSvg==="function";   // se o pix.js não chegar, o pedido segue como antes
+/* "" = mostra o QR. Senão, o motivo: o valor ainda pode mudar na conversa, e o QR cobraria errado */
+function semQr(c){
+  if(!TEM_PIX)return "O Pix vai pela conversa do WhatsApp.";
+  if($("cupom").value.trim())return "Com cupom, o valor final e o Pix vão pela conversa do WhatsApp.";
+  if(!c.tx.certa)return "A taxa para a sua cidade e o Pix vão pela conversa do WhatsApp.";
+  if(sacola.some(i=>aConfirmar(i.tipo,tamanhoDe(i))))return "O valor final e o Pix vão pela conversa do WhatsApp.";
+  return "";
+}
+let pixAberto=null;   // {total, pago e depois (as duas mensagens), linhas, em}; com enviado:true, o pedido já foi e só falta pagar; com so:true, o pedido mudou e não se cobra mais
+const pixBom=s=>!!s&&Number.isFinite(s.total)&&s.total>0&&typeof s.pago==="string"&&typeof s.depois==="string"&&Array.isArray(s.linhas)&&Math.abs(Date.now()-s.em)<36e5;
+/* o pedido guardado no Pix ainda é o da sacola, e a loja ainda pode atender? */
+const pixMudou=s=>{if(!sacola.length)return true;renovaDatas();return mensagem()!==s.depois||!!motivoFechado()};
+/* toque duplo: o segundo toque caía num botão da janela que acabou de abrir, e o pedido ia sem a pessoa ver. Teclado e leitor de tela não têm espera */
+["conf","pix"].forEach(id=>{const d=$(id),abre=d.showModal.bind(d);let desde=0;
+  d.showModal=()=>{desde=performance.now();abre()};
+  d.addEventListener("click",e=>{if(e.detail&&performance.now()-desde<700){e.preventDefault();e.stopImmediatePropagation()}},true)});
+/* antes de copiar, o botão principal é copiar; depois, é avisar que pagou */
+const pixPasso=foi=>{$("pixCopia").classList.toggle("prim",!foi);$("pixPago").classList.toggle("prim",foi)};
+function abrePix(s){
+  pixAberto=s;const cod=codigoPix(s.total),j=guarda.get("jaPago"),antes=j?.total>0&&Date.now()-j.em<432e5?j.total:0;
+  $("pixV").textContent=brl(s.total);$("pixQr").innerHTML=qrSvg(cod);$("pixQr").setAttribute("aria-label",`QR Code do Pix de ${brl(s.total)}`);
+  $("pixNome").textContent=EMPRESA.nome;$("pixCnpj").textContent=PIX_CONTA.mostra;$("pixCola").textContent="";$("pixCopia").textContent="Copiar código Pix";
+  $("pixCopia").onclick=async()=>{const foi=await copia(cod,$("pixCopia"));$("pixCopia").innerHTML=foi?ic("ok")+"Código copiado":"Não deu para copiar";$("pixCola").textContent=foi?"Cole no app do banco, em Pix copia e cola. O valor já vai preenchido.":`Use o CNPJ acima como chave Pix, no valor de ${brl(s.total)}.`;pixPasso(true);if(!s.enviado){s.copiou=true;guarda.set("pix",s)}};
+  $("pixPago").innerHTML=ic("zap")+(s.enviado?"Já paguei, avisar no WhatsApp":"Já paguei, enviar pedido");$("pixPago").href=zap(s.pago);
+  $("pixDepois").hidden=!!(s.enviado||s.so);if(!s.enviado)$("pixDepois").href=zap(s.depois);
+  $("pixCobra").hidden=!!s.so;$("pixMudou").hidden=!s.so&&!antes;$("pixMudou").textContent=s.so?"O pedido pode ter mudado enquanto você pagava. Se já pagou, avise. Se não pagou, confira de novo.":antes?`Você já avisou que pagou ${brl(antes)}. Se é o mesmo pedido, não pague de novo: toque em “Já paguei” e a loja acerta a diferença.`:"";$("t-pix").textContent=s.so?"Você já pagou este Pix?":"Pague com Pix";$("pixVolta").textContent=s.so?"Não paguei, rever o pedido":"Voltar";pixPasso(!!(s.copiou||s.so||antes));
+  if(!$("pix").open)$("pix").showModal();$("pix").scrollTop=0;$("pix").querySelector(".dentro").scrollTop=0;
+}
+$("confPix").onclick=()=>{
+  if(confMudou())return;
+  const s={total:contas().total,pago:mensagem(true),depois:mensagem(),linhas:conferido,em:Date.now()};
+  guarda.set("pix",s);$("conf").close();abrePix(s);   // guardado: no iPhone, ir ao app do banco pode recarregar o site
+};
+/* tocar fora não fecha: a pessoa pode já ter pago. Esc faz o mesmo que Voltar */
+$("pix").addEventListener("cancel",e=>{e.preventDefault();if(!pixAberto.so)$("pixVolta").click()});
+$("pix").addEventListener("close",()=>guarda.set("pix",null));
+/* volta para a conferência; se a data ou o pedido mudou com o Pix aberto, o título avisa */
+const reconfere=s=>{abreConf();if($("conf").open&&mensagem()!==s.depois)$("t-conf").textContent="O pedido mudou. Confira de novo"};
+$("pixVolta").onclick=()=>{const s=pixAberto;$("pix").close();if(s.so){if(tela==="sacola")desenhaSacola()}else if(!s.enviado)reconfere(s)};
+/* quem já pagou envia o pedido do jeito que pagou, mesmo se um preço mudou no meio do caminho */
+$("pixPago").addEventListener("click",()=>{
+  const s=pixAberto;
+  if(s.enviado){const e=guarda.get("enviado");if(e){guarda.set("enviado",{...e,pix:"pago",aviso:s.pago});guarda.set("jaPago",null)}setTimeout(()=>{$("pix").close();if(tela==="enviado"&&guarda.get("enviado")){desenhaEnviado();$("t-enviado").focus({preventScroll:true});aviso("Agora mande o comprovante")}},300)}
+  else enviou(s.pago,s.linhas,"pago",s.total);
+});
+$("pixDepois").addEventListener("click",e=>{
+  const s=pixAberto;
+  if((window.LOJA_MUDOU&&guarda.get("sacola")?.length)||pixMudou(s)){e.preventDefault();guarda.set("pix",null);$("pix").close();reconfere(s);return}
+  enviou(s.depois,s.linhas,"depois",s.total);
+});
+/* pix: "pago", "depois" (tem QR) ou "conversa" (o valor sai na conversa) */
+function enviou(msg,linhas,pix,total){
+  if(sacola.length)guardaUltimo();guarda.set("enviado",{msg,linhas,em:Date.now(),pix,total,pago:pix==="pago"});if(pix==="pago")guarda.set("jaPago",null);
+  setTimeout(()=>{$("conf").close();$("pix").close();ir("enviado")},300);
+}
+let conferido=[],confMsg="";
+/* com a conferência aberta, o endereço pode chegar do CEP, a loja fechar ou o dia vencer: mostra de novo antes de cobrar ou enviar */
+function confMudou(){
+  const data=renovaDatas()&&!soPronta();
+  if(!data&&!(window.LOJA_MUDOU&&guarda.get("sacola")?.length)&&!motivoFechado()&&mensagem()===confMsg)return false;
+  $("conf").close();if(data){desenhaSacola();aviso("A data mudou. Confira a entrega",null,"alerta");return true}
+  abreConf();if($("conf").open)$("t-conf").textContent="O pedido mudou. Confira de novo";return true;
+}
 function abreConf(){
+  if(guarda.get("enviado")?.pix==="pago"){ir("enviado");aviso("Este pedido já foi enviado como pago");return}   // não cobra duas vezes; mexeu na sacola, o registro some e segue normal
   if(window.LOJA_MUDOU&&guarda.get("sacola")?.length){guarda.set("mudou",true);guarda.set("enviado",null);location.reload();return}   // preço ou item mudou com o site aberto: volta na sacola, já com o valor novo
   if(renovaDatas()&&!soPronta()){desenhaSacola();aviso("A data mudou. Confira a entrega",null,"alerta");return}
   if(nMarm()>MAX_PEDIDO){aviso(MSG_TETO,null,"alerta");return}
@@ -815,21 +893,31 @@ function abreConf(){
   $("confLead").textContent="O pedido abre pronto no WhatsApp. "+(sp?"Só dá para cancelar na hora.":agoraLoja()<lim?"Dá para cancelar até as 22h30 do dia anterior.":"É só enviar.");
   const linhas=[["Itens",composicao()],(c.dq||c.dp)&&["Desconto","− "+brl(centavos(c.dq+c.dp))],c.tx.v&&["Taxa de entrega",brl(c.tx.v)],["Total",brl(c.total)],["Pagamento",pag],[retira?"Retirada":"Entrega",sp?"Hoje":ds.length===1?`${fmtCurto.format(ds[0])}, ${hora}`:`${ds.length} dias (${ds.map(d=>fmtCurto.format(d)).join(", ")}), ${hora}`],retira?["Retirar em",END_RETIRADA||"Combinamos pelo WhatsApp"]:["Endereço",endereco()]].filter(Boolean);
   const dl=$("confDl");dl.innerHTML="";linhas.forEach(([a,b])=>{const t=document.createElement("dt");t.textContent=a;const d=document.createElement("dd");d.textContent=b;d.className="num";if(a==="Total"){t.className="tt";d.className="num tt"}dl.append(t,d)});conferido=linhas;
-  $("confHoje").hidden=false;$("confHoje").textContent=fmtCurto.format(agoraLoja());$("confZap").href=zap(mensagem());$("conf").showModal();
+  const ph=ehPix(pag),falta=ph?semQr(c):"";$("confPix").hidden=!ph||!!falta;$("confZap").hidden=ph&&!falta;
+  $("confFinal").textContent=falta||(ph?"Confirmamos o pedido e o Pix pelo WhatsApp.":"Confirmamos o pedido e o valor final pelo WhatsApp.");
+  $("confHoje").hidden=false;$("confHoje").textContent=fmtCurto.format(agoraLoja());confMsg=mensagem();$("confZap").href=zap(confMsg);$("conf").showModal();confereLoja(true);   // enquanto a pessoa lê, confere se algo saiu do cardápio; se saiu, confMudou() não deixa cobrar nem enviar
 }
 $("conf").addEventListener("click",e=>{if(e.target===$("conf"))$("conf").close()});
-$("confZap").addEventListener("click",e=>{if(window.LOJA_MUDOU&&guarda.get("sacola")?.length){e.preventDefault();e.stopImmediatePropagation();abreConf()}else guardaUltimo()});   // preço mudou com a conferência aberta: não envia o antigo
-$("confZap").addEventListener("click",()=>{guarda.set("enviado",{msg:mensagem(),linhas:conferido,em:Date.now()});setTimeout(()=>{$("conf").close();ir("enviado")},300)});
+$("confZap").addEventListener("click",e=>{if(confMudou())e.preventDefault();else enviou(confMsg,conferido,ehPix(pag)?"conversa":"")});   // mudou com a conferência aberta: não envia o antigo
 function desenhaEnviado(){
   const e=guarda.get("enviado"),dl=$("envDl");dl.innerHTML="";
   e.linhas.forEach(([a,b])=>{const t=document.createElement("dt"),x=document.createElement("dd");t.textContent=a;x.textContent=b;x.className="num";if(a==="Total"){t.className="tt";x.className="num tt"}dl.append(t,x)});
-  $("envZap").href=zap(e.msg);$("envCopia").textContent="Copiar o pedido";pose($("enviado").querySelector(".bol"),"comemorando");
+  $("envTxt").textContent=e.pix?"Toque em enviar no WhatsApp e mande o comprovante do Pix na mesma conversa.":"Agora é só tocar em enviar na conversa do WhatsApp.";
+  const paga=e.pix==="depois"&&e.total>0&&TEM_PIX;$("envPix").hidden=!paga;$("envVer").hidden=!(e.pix==="pago"&&e.total>0&&TEM_PIX);$("envFim").classList.toggle("prim",!paga);   // "Já enviei" apaga o pedido daqui: com o Pix por pagar, não é o botão principal
+  $("envZap").href=zap(e.aviso||e.msg);   // quem já avisou que pagou reabre o aviso, não o pedido
+  $("envCopia").textContent="Copiar o pedido";pose($("enviado").querySelector(".bol"),"comemorando");
 }
-["input","change","click"].forEach(v=>$("fPedido").addEventListener(v,()=>{const e=guarda.get("enviado");if(e&&mensagem()!==e.msg)guarda.set("enviado",null)}));   // mudou endereço, dia ou pagamento depois de enviar; só tocar não conta
+["input","change","click"].forEach(v=>$("fPedido").addEventListener(v,()=>{const e=guarda.get("enviado");if(e&&mensagem(!!e.pago)!==e.msg)soltaEnviado()}));   // mudou endereço, dia ou pagamento depois de enviar; só tocar não conta
 $("envFim").onclick=()=>{fimPedido();ir("inicio");aviso("Obrigado pelo pedido!")};
+$("envVer").onclick=$("envPix").onclick=()=>{const e=guarda.get("enviado");if(!e?.total)return;const n=$("nome").value.trim();abrePix({total:e.total,enviado:true,pago:zapPago(e.total,n)})};
+const zapPago=(v,n)=>`Olá! Já paguei o Pix de ${brl(v)} do meu pedido${n?`, em nome de ${n}`:""}.\nVou mandar o comprovante aqui.`;
+/* copia um texto; no navegador do Instagram e em celular antigo, pelo jeito antigo. O campo entra ao lado do botão: fora da janela aberta ele não recebe foco */
+async function copia(t,b){
+  try{await navigator.clipboard.writeText(t);return true}
+  catch{const a=document.createElement("textarea");a.value=t;a.readOnly=true;a.style.cssText="position:fixed;opacity:0;top:0";b.after(a);a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand("copy")}catch{}a.remove();b.focus();return ok}
+}
 $("envCopia").onclick=async()=>{
-  const b=$("envCopia"),t=guarda.get("enviado")?.msg||"";let ok=true;
-  try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();ok=document.execCommand("copy");a.remove();b.focus()}
+  const b=$("envCopia"),ok=await copia(guarda.get("enviado")?.msg||"",b);
   b.innerHTML=ok?ic("ok")+"Pedido copiado":"Não deu para copiar";
 };
 
@@ -853,19 +941,20 @@ function pintaEstado(){
   if(tela==="sacola")pintaFechado();
 }
 function pintaFechado(){
-  $("doces").hidden=!DOCES.length||bloqueia();$("blocoHoje").hidden=!soPronta()||!estado.aberto;
+  $("doces").hidden=!TEM_DOCE||bloqueia();$("blocoHoje").hidden=!soPronta()||!estado.aberto;
   const A=$("avFechado"),m=motivoFechado();A.hidden=!m;if(m){const t=textoEstado(estado);A.textContent=`${m}. ${t.detalhe}.`}
 }
 /* o dono pode abrir ou fechar a loja com o site aberto: confere no banco ao voltar para a página e a cada 3 minutos */
 let lojaConferida=Date.now();
-const confereLoja=()=>{if(Date.now()-lojaConferida<20000)return;lojaConferida=Date.now();atualizaEstado().then(ok=>{if(ok)pintaEstado()})};
-document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(venceu()){fimPedido();$("conf").close();if(tela==="enviado"||tela==="sacola")ir("inicio");else barra()}pintaEstado();confereLoja()});
+const confereLoja=(ja)=>{if(!ja&&Date.now()-lojaConferida<20000)return;lojaConferida=Date.now();atualizaEstado().then(ok=>{if(ok)pintaEstado()})};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(venceu()){fimPedido();$("conf").close();$("pix").close();if(tela==="enviado"||tela==="sacola")ir("inicio");else barra()}pintaEstado();confereLoja();
+  if($("pix").open&&!pixAberto.enviado&&!pixAberto.so&&(!pixBom(pixAberto)||pixMudou(pixAberto)))abrePix({...pixAberto,so:true})});   // voltou horas depois: não deixa o QR de um pedido vencido na tela
 setInterval(()=>{if(!document.hidden)confereLoja()},180000);
 setInterval(pintaEstado,60000);
 /* textos da tela inicial que dependem do cardápio, dos descontos e da entrega */
 {
   const sem0=v=>brl(v).replace(",00","");
-  const porMarmita=[...PRATOS.map(p=>Math.min(...Object.values(p.preco))),...COMBOS.map(c=>c.preco.P/5),...[...new Set(PROTS.map(p=>p[2]))].map(t=>PRECOS[t][0]+Math.min(...CARBOS.map(c=>c[2]))),...PRONTA.filter(p=>!p.naoMarmita).map(p=>p.preco)].filter(v=>v>0);
+  const porMarmita=[...PRATOS.map(p=>Math.min(...Object.values(p.preco))),...COMBOS.map(c=>c.preco.P/5),...[...new Set(PROTS.map(p=>p[2]))].map(t=>PRECOS[t][0]+Math.min(...CARBOS.map(c=>c[2]))),...PRONTA.filter(p=>!p.naoMarmita&&!p.esgotado).map(p=>p.preco)].filter(v=>v>0);
   if(LOJA.aPartir>0)$("aPartir").textContent=`A partir de ${sem0(LOJA.aPartir)}`;   // valor escolhido no painel
   else if(porMarmita.length)$("aPartir").textContent=`A partir de ${sem0(Math.floor(Math.min(...porMarmita)))}`;
   const G=$("ganhos"),top=DESC_QTD[0];G.replaceChildren();
@@ -908,13 +997,15 @@ let h0=location.hash.slice(1),limpou=false;
 if(venceu()){fimPedido();limpou=true;if(h0==="enviado"||h0==="sacola")h0=""}
 else if(h0==="sacola"&&guarda.get("enviado")?.em)h0="enviado";
 if(TELAS.includes(h0)&&h0!=="inicio")ir(h0,false);else barra();
+/* foi ao app do banco e o celular recarregou o site: volta no mesmo Pix, por até 1 hora */
+{const s=guarda.get("pix");if(TEM_PIX&&pixBom(s)&&!guarda.get("enviado")){if(tela!=="sacola")ir("sacola",false);abrePix({...s,so:pixMudou(s)})}else guarda.set("pix",null)}
 /* aviso único em cada lista com preço ainda não confirmado */
 [["avPratos",PROVISORIO.pratos&&PRATOS.length],["avPronta",PROVISORIO.pronta&&PRONTA.length],["avDoces",PROVISORIO.pronta&&DOCES.length]].forEach(([id,v])=>{if(!$(id))return;$(id).hidden=!v;$(id).textContent="Preços a confirmar pelo WhatsApp."});
 if(WHATSAPP){$("duvida").hidden=false;$("duvidaZap").href=zap("Olá! Tenho uma dúvida.")}
 /* toque dado antes de o cardápio chegar */
 document.removeEventListener("click",window.cedo);
 if(window.toqueCedo){const b=window.toqueCedo;window.toqueCedo=null;b.removeAttribute("aria-busy");ir(b.dataset.ir)}
-if(saiuDaSacola&&!limpou){guarda.set("sacola",sacola);aviso(saiuDaSacola===1?"1 item da sacola saiu do cardápio":`${saiuDaSacola} itens da sacola saíram do cardápio`,null,"alerta")}
-else if((precoMudou||guarda.get("mudou"))&&sacola.length){guarda.set("sacola",sacola);aviso("O cardápio mudou. Confira",null,"alerta")}
+if(saiuDaSacola&&!limpou){guarda.set("sacola",sacola);if(tela!=="enviado")aviso(saiuDaSacola===1?"1 item da sacola não está mais disponível":`${saiuDaSacola} itens da sacola não estão mais disponíveis`,null,"alerta")}
+else if((precoMudou||guarda.get("mudou"))&&sacola.length){guarda.set("sacola",sacola);if(tela!=="enviado")aviso("O cardápio mudou. Confira",null,"alerta")}   // pedido já enviado não muda mais: sem aviso
 guarda.set("mudou",null);
 window.abriu=true;   // última linha: o index.html avisa se ela não rodar
