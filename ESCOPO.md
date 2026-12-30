@@ -1,25 +1,29 @@
 # Dias de Marmita · Site de pedidos
 
-Escopo para quem vai ajudar a construir. Situação em 18/12/2026.
+Escopo para quem vai ajudar a construir. Situação em 29/12/2026. O cliente quer lançar em 31/12, com pedidos a partir de 01/01.
 
-- **Ver no ar (atual):** https://victorsquisati.github.io/monte-sua-marmita/v9/
-- **Ver com dados de exemplo:** https://victorsquisati.github.io/monte-sua-marmita/v9/?exemplo (filtros, proteína e "Mais pedido" com dados inventados)
-- **Código:** em `v9/`, sem framework e sem build: `index.html` (as telas), `estilo.css` (a aparência), `dados.js` (cardápio, preços e regras padrão), `loja.js` (lê do banco o que o painel salvou e calcula aberto/fechado e dias de entrega pela hora do servidor) e `app.js` (a lógica)
+- **Ver no ar (atual, V10):** https://victorsquisati.github.io/monte-sua-marmita/v10/ e o painel em https://victorsquisati.github.io/monte-sua-marmita/v10/admin/
+- **Onde está o código:** branch `reuniao-19-12`, na PR 7, pastas `v9/` e `admin/`. É aqui que se edita.
+- **O que é a `v10/`:** só a cópia publicada, na `main`. Não edite lá. Ela é a `v9/` com o `admin/` dentro; na cópia, os caminhos `../v9/` do painel viram `../` e o endereço do cartão do link (`og:`) aponta para `v10/`.
+- **Páginas antigas ainda no ar:** a página principal do link, `v2/`, `v8/`, `v9/` e `versao-anterior.html` da `main` têm preço velho e não leem o banco. `previa/` também é antiga, e o painel dela não salva mais. Tudo isso sai no lançamento.
+- **`?exemplo` no endereço:** liga filtros, proteína e "Mais pedido" com dados inventados, inclusive "Sem glúten". Serve só para mostrar a ideia; não mandar para cliente e tirar no lançamento.
+- **Arquivos:** em `v9/`, sem framework e sem build: `index.html` (as telas), `estilo.css` (a aparência), `dados.js` (cardápio, preços e regras padrão), `loja.js` (lê do banco o que o painel salvou e calcula aberto/fechado e dias de entrega pela hora do servidor), `pix.js` (QR Code e copia e cola) e `app.js` (a lógica)
 - **Painel do dono:** em `admin/` (`index.html`, `admin.css`, `admin.js`). Entra com e-mail e senha, e o botão "Senha" troca a senha de quem está logado. Só quem tem o e-mail na tabela `donos` consegue salvar.
-- **Banco:** Supabase, projeto `site-do-dias`. O esquema está em `supabase/esquema.sql` (tabela `loja` com um registro só, em JSON; tabela `donos`; função `loja_publica`, que devolve os dados e a hora do servidor; pasta `fotos`). O site usa só a chave pública, que deixa ler e não gravar. A conta de cada dono é criada no Supabase em Authentication > Users, e o e-mail entra na tabela `donos`.
+- **Banco:** Supabase, projeto `site-do-dias`. O esquema está em `supabase/esquema.sql` (tabela `loja` com um registro só, em JSON; tabela `donos`; função `loja_publica`, que devolve os dados e a hora do servidor; pasta `fotos`). O site usa só a chave pública, que deixa ler e não gravar. O cadastro público está desligado desde 29/12: a conta de cada dono é criada no Supabase em Authentication > Users > Add user, e depois o e-mail entra na tabela `donos`. Só dono lê a tabela `loja` direto.
 - **Travas de segurança (29/12):** `v9/index.html` e `admin/index.html` têm uma lista (CSP, no `<meta>` do alto) do que a página pode rodar e com quem pode conversar. Endereço novo de script, foto ou banco precisa entrar nessa lista, senão o navegador barra. O `<script>` em linha do site é liberado por um código sha256: mudou uma letra dele, mude o código (o console do navegador mostra o novo). O arquivo `_headers` traz os outros cabeçalhos e só vale na Cloudflare Pages.
-- O `index.html` da raiz só redireciona para `v9/` (quem abre o endereço principal cai na versão atual).
+- No branch `reuniao-19-12`, o `index.html` da raiz só redireciona para `v9/`. Na `main`, a página da raiz ainda é a antiga.
 - As outras páginas do repositório (`rascunho-inicial.html`, que era a página da raiz, `v2/`, `versao-anterior.html`) são rascunhos antigos. A base é a V9; a V8 fica em `v8/` para comparar.
 
 ## O que é
 
-Site de pedidos de uma marmitaria saudável de Maringá (PR). A pessoa escolhe as marmitas, vê o total com os descontos, marca a entrega e **envia o pedido pronto pelo WhatsApp**. Não há pagamento no site. O público é praticamente 100% celular.
+Site de pedidos de uma marmitaria saudável de Maringá (PR). A pessoa escolhe as marmitas, vê o total com os descontos, marca a entrega e **envia o pedido pronto pelo WhatsApp**. O Pix abre com QR Code no próprio site, mas a loja confere o pagamento pelo comprovante no WhatsApp. O público é praticamente 100% celular.
 
 ## Como rodar
 
 ```
 git clone https://github.com/victorsquisati/monte-sua-marmita
-cd monte-sua-marmita/v9
+cd monte-sua-marmita
+git checkout reuniao-19-12
 npx serve
 ```
 
@@ -28,13 +32,14 @@ npx serve
 1. **Início:** aviso "Aberto agora" ou "Fechado agora" (com a próxima abertura ou o recado do dono), Cardápio, Personalizadas, Pronta entrega e "Pedir de novo" (só depois do primeiro pedido naquele celular).
 2. **Cardápio:**
    - Combos: 4, com 5 marmitas cada, em P, M e G. Cada tamanho leva o mesmo peso de carbo e de proteína (P 100 g, M 150 g, G 200 g) e sempre 80 g de legumes; o card e a tela Personalizar mostram esses gramas.
-   - Pratos fechados: omelete, fricassê e 2 escondidinhos.
+   - Pratos fechados: omelete, fricassê, 2 escondidinhos e sobrecoxa.
+   - Doces fit: brownie e açaizinhos. São os itens da pronta entrega que não contam como marmita; sem nenhum à venda, a aba some.
    - Personalizar combo: tirar ou trocar itens, em uma marmita ou nas cinco.
    - Monte o seu: um passo por vez (tamanho, carboidrato, proteína e extras), com carbo extra (um, o cliente escolhe qual), opção sem legumes, calorias somadas enquanto monta (valor de cada ingrediente no painel) e favoritas (salvas pela sacola).
    - Taxa de entrega por cidade, cobrada em cada entrega (padrão: R$ 10 Maringá e região, R$ 15 Sarandi), e retirada no local sem taxa. Valores e endereço de retirada no painel.
 3. **Personalizadas:** para quem já tem dieta do nutri ou personal. Poucas perguntas e mensagem pronta. Não mostra preço: o orçamento é feito no WhatsApp, onde a pessoa anexa a dieta.
-4. **Pronta entrega:** marmitas congeladas e brownie, com entrega no mesmo dia. Com a loja fechada, a lista fica parada e não dá para pôr na sacola.
-5. **Sacola:** itens, entrega, pagamento, cupom, alergias, conferência e envio.
+4. **Pronta entrega:** marmitas congeladas, brownie e açaizinhos, com entrega no mesmo dia. Item marcado como "Indisponível" no painel aparece sem botão e pode ficar sem preço. Com a loja fechada, a lista fica parada e não dá para pôr na sacola.
+5. **Sacola:** itens, entrega, pagamento, cupom, alergias, conferência (com a alergia à vista), Pix e envio.
 6. **Depois do envio:** resumo do pedido e botão para abrir o WhatsApp de novo.
 
 ## Regras do pedido
@@ -53,7 +58,7 @@ npx serve
 ## Onde mexer
 
 - Cardápio, preços, WhatsApp, descontos, horários e regras ficam em `dados.js` (`LOJA_PADRAO`). O painel salva por cima disso, e `loja.js` junta os dois (`juntaLoja`) no objeto `LOJA`, que o `app.js` lê no começo, no bloco **CONFIGURAÇÃO**. Produto com `oculto: true` não aparece no site. `PROVISORIO` marca os preços ainda não confirmados (pratos, pronta entrega e tamanho G), que aparecem com "a confirmar". `EMPRESA` (CNPJ e contato) aparece no aviso de privacidade quando for preenchido. `MAX_PEDIDO` (150 marmitas, a confirmar) é o teto de um pedido pelo site; `PEDIDO_MINIMO` (R$, hoje 0 = sem mínimo) bloqueia pedidos abaixo do valor.
-- **Ao publicar:** troque o número do `?v=` em `v9/index.html` (4 lugares) e em `admin/index.html` (4 lugares). Sem isso, por alguns minutos o celular pode misturar arquivo novo com velho.
+- **Ao publicar:** troque o número do `?v=` em todos os lugares de `v9/index.html` (5) e de `admin/index.html` (4). Sem isso, por alguns minutos o celular pode misturar arquivo novo com velho.
 - **Campo novo em `dados.js`:** suba o `versao`. Um painel esquecido aberto, de antes da mudança, para de salvar e pede para abrir de novo, em vez de apagar o campo que ele não conhece. A trava olha o `versao` que está no banco: se o campo entrar por SQL, grave o `versao` novo junto com ele.
 - **Pedido enviado:** 12 horas depois de tocar em enviar, a sacola se esvazia sozinha, ao abrir ou voltar para o site (`venceu()` e `fimPedido()`). Se o cliente mexer em qualquer coisa do pedido depois de enviar, ele vale como pedido novo e nada é apagado. Se o dono mudar preço ou item com o site aberto, a sacola recarrega antes da conferência (`LOJA_MUDOU`).
 - `contas()` calcula o total. `mensagem()` monta o texto do WhatsApp.
@@ -74,25 +79,24 @@ Painel do dono (com login e banco): abrir e fechar a loja, na mão ou pelo horá
 ## Falta
 
 **Depende do cliente**
-- Número do WhatsApp. Hoje está vazio, então o envio abre sem destinatário.
-- Preços finais. Os do tamanho G, dos pratos fechados e da pronta entrega são provisórios.
-- Calorias de cada combo em P, M e G. Hoje só existe uma faixa por combo, posta no M; P e G mostram "calorias a confirmar".
-- Foto do brownie (hoje aparece um ícone no lugar).
-- Calorias das marmitas montadas.
-- Fotos de omelete, escondidinhos, brownie e parte dos ingredientes. Confirmar se as fotos do combo Bem-Estar e do fricassê são dos pratos certos.
-- Fontes da marca e cerca de 10 dietas de exemplo em PDF.
-- Confirmar: pronta entrega junto com encomenda vai na data escolhida (ou no dia em que a pessoa colocar, quando divide)?
-
-- Aprovar: pronta entrega no mesmo dia e troca de itens no combo.
-- Quais pratos são sem lactose, sem glúten, vegetarianos ou low carb; proteína de cada um; o mais pedido.
+- Domínio (registro.br, no nome da empresa).
+- Primeiro dia de entrega e hora limite para pedir para o dia seguinte. Hoje o site já aceita pedido para o dia seguinte, sem hora limite.
+- Taxa: por entrega (como está) ou por pedido?
+- Cancelamento até as 22h30 do dia anterior e os textos dos termos e da privacidade.
+- A frase "sem glúten e sem lactose" nas marmitas.
+- Peso de cada tamanho (100, 150 e 200 g foi suposição nossa).
+- Calorias dos combos: a faixa do Leve não bate com a lista nova, Os Preferidos do Chef está sem, e P e G também.
+- Preço do Açaizinho protein, que está como "Indisponível".
+- Qual combo é o mais pedido.
 
 **Para construir**
-- Testar em iPhone e Android reais.
-- Acabamento da entrega: domínio, ícone na tela do celular, prévia do link e QR code.
-- No lançamento: tirar o `noindex` e os rascunhos antigos.
+- Testar em iPhone e Android de verdade, também no navegador do Instagram: um pedido completo e o QR do Pix lido por um app de banco.
+- Hospedagem (a ideia é Cloudflare Pages) com o domínio. O `_headers` já está pronto. Trocar `og:url` e `og:image` em `v9/index.html`.
+- No lançamento: tirar o `noindex`, o `?exemplo` e as páginas antigas.
+- Criar no Supabase as contas de dono que faltam e colocar os e-mails na tabela `donos`.
 
 **Em estudo, ainda não combinado com o cliente**
-- Painel do dono: **primeiro desligar o cadastro aberto** no Supabase (Authentication > Sign In / Providers > "Allow new users to sign up"), senão um estranho pode criar a conta com o e-mail de um dono antes dele. Depois criar as contas dos donos e colocar os e-mails na tabela `donos`. Depois: "Esqueci a senha" por e-mail (quando o site tiver o endereço definitivo) e, se quiserem, guardar os pedidos.
+- "Esqueci a senha" por e-mail (precisa do endereço definitivo e de um envio de e-mail próprio) e, se quiserem, guardar os pedidos.
 - Ler o PDF da dieta e já preencher a mensagem.
 - Cartão fidelidade.
 
