@@ -21,7 +21,8 @@ document.addEventListener("close",e=>{if(e.target.contains($("aviso")))document.
 
 /* banco: cada mudança vai para o Supabase meio segundo depois (várias mudanças seguidas viram um envio só).
    O painel já mostra a mudança na hora; se a internet falhar, tenta de novo até conseguir. */
-const sb = MODO_DEMO||typeof supabase==="undefined" ? null : supabase.createClient(SUPABASE.url, SUPABASE.chave);   // sem a biblioteca (internet caiu ao abrir), avisa no fim do arquivo
+const CHAVE_SESSAO = MODO_DEMO ? "" : `sb-${new URL(SUPABASE.url).hostname.split(".")[0]}-auth-token`;   // onde a biblioteca guarda a entrada neste aparelho
+const sb = MODO_DEMO||typeof supabase==="undefined" ? null : supabase.createClient(SUPABASE.url, SUPABASE.chave, {auth:{storageKey:CHAVE_SESSAO}});   // sem a biblioteca (internet caiu ao abrir), avisa no fim do arquivo
 const PASTA_FOTOS = MODO_DEMO ? "" : `${SUPABASE.url}/storage/v1/object/public/fotos/`;
 /* painel aberto há dias, de antes de uma atualização: não salva, para não apagar campos que ele não conhece.
    Toda mudança de campo sobe "versao" em dados.js; o painel novo grava esse número junto com os dados */
@@ -44,7 +45,7 @@ async function envia(){
   enviando=false;
   if(r.error){
     pendente=true;
-    if(/JWT|401|403|PGRST30/i.test(r.error.code||r.error.message||"")){estadoSalvo("Sua entrada no painel expirou. Entre de novo para salvar as últimas mudanças.");mostraEntrar("Entre de novo para salvar as últimas mudanças.");return}
+    if(r.status===401||r.status===403||/JWT|PGRST30/i.test((r.error.code||"")+(r.error.message||""))){estadoSalvo("Sua entrada no painel expirou. Entre de novo para salvar as últimas mudanças.");mostraEntrar("Entre de novo para salvar as últimas mudanças.");return}
     estadoSalvo("Mudanças ainda não salvas: sem conexão com o banco. Tentando de novo…");envioT=setTimeout(envia,5000);return;
   }
   if(!r.data.length){   // outra pessoa salvou depois que este painel abriu
@@ -147,6 +148,7 @@ $("sair").onclick=async()=>{
     if(pendente||enviando){aviso("Ainda não deu para salvar. Confira a internet antes de sair.",true);return}
   }
   sessao.poe(false);if(sb)await sb.auth.signOut().catch(()=>{});
+  try{localStorage.removeItem(CHAVE_SESSAO)}catch(e){}   // sem internet, a biblioteca não apaga a entrada deste aparelho
   mostraEntrar();history.replaceState(null,"",location.pathname);
 };
 

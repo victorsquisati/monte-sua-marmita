@@ -1,0 +1,8 @@
+# Cabeçalhos de segurança para quando o site estiver na Cloudflare Pages (o GitHub Pages ignora este arquivo).
+# A lista do que cada página pode carregar fica no <meta> do v9/index.html e do admin/index.html.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000

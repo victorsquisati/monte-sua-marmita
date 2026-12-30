@@ -2,6 +2,9 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<!-- trava de segurança: a página só roda código e só conversa com os endereços desta lista.
+     Mudou uma letra do <script> em linha lá embaixo? O código sha256 muda junto: o console do navegador mostra o novo -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WeBWcE66URbKeMYNCa7nBo8q3b/mofmhD2VISjnR4SI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://mzkarfpmfzcudemqkhdm.supabase.co; font-src 'self'; connect-src https://mzkarfpmfzcudemqkhdm.supabase.co https://viacep.com.br; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Dias de Marmita · Faça seu pedido</title>
@@ -26,7 +29,7 @@
 <link rel="apple-touch-icon" href="img/icone-180.png">
 <link rel="icon" type="image/png" href="img/icone-64.png">
 <link rel="preload" as="font" type="font/woff2" href="fontes/lilita-one.woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=3114">
+<link rel="stylesheet" href="estilo.css?v=3115">
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -320,8 +323,8 @@ document.addEventListener("click",cedo);
    app.js liga window.abriu na última linha. Vem antes do dados.js, para valer mesmo se ele travar. JavaScript antigo de propósito */
 var voltas=0;setTimeout(function avisa(){if(window.abriu)return;var e=document.getElementById("estado"),n=typeof LOJA_PADRAO==="object"?LOJA_PADRAO.whatsapp:"";if(!n&&!window.structuredClone&&++voltas<8){setTimeout(avisa,1200);return}e.className="estado fechado";e.innerHTML='<span><b>O cardápio não abriu.</b> <a href="">Tentar de novo</a>'+(n?' ou <a href="https://wa.me/'+n+'">pedir pelo WhatsApp</a>':"")+"</span>";scrollTo(0,0)},window.structuredClone?10000:1500);
 </script>
-<script src="dados.js?v=3114"></script>
-<script src="pix.js?v=3114"></script>
-<script src="loja.js?v=3114" data-depois="app.js?v=3114"></script>
+<script src="dados.js?v=3115"></script>
+<script src="pix.js?v=3115"></script>
+<script src="loja.js?v=3115" data-depois="app.js?v=3115"></script>
 </body>
 </html>

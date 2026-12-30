@@ -7,6 +7,7 @@ Escopo para quem vai ajudar a construir. Situação em 18/12/2026.
 - **Código:** em `v9/`, sem framework e sem build: `index.html` (as telas), `estilo.css` (a aparência), `dados.js` (cardápio, preços e regras padrão), `loja.js` (lê do banco o que o painel salvou e calcula aberto/fechado e dias de entrega pela hora do servidor) e `app.js` (a lógica)
 - **Painel do dono:** em `admin/` (`index.html`, `admin.css`, `admin.js`). Entra com e-mail e senha, e o botão "Senha" troca a senha de quem está logado. Só quem tem o e-mail na tabela `donos` consegue salvar.
 - **Banco:** Supabase, projeto `site-do-dias`. O esquema está em `supabase/esquema.sql` (tabela `loja` com um registro só, em JSON; tabela `donos`; função `loja_publica`, que devolve os dados e a hora do servidor; pasta `fotos`). O site usa só a chave pública, que deixa ler e não gravar. A conta de cada dono é criada no Supabase em Authentication > Users, e o e-mail entra na tabela `donos`.
+- **Travas de segurança (29/12):** `v9/index.html` e `admin/index.html` têm uma lista (CSP, no `<meta>` do alto) do que a página pode rodar e com quem pode conversar. Endereço novo de script, foto ou banco precisa entrar nessa lista, senão o navegador barra. O `<script>` em linha do site é liberado por um código sha256: mudou uma letra dele, mude o código (o console do navegador mostra o novo). O arquivo `_headers` traz os outros cabeçalhos e só vale na Cloudflare Pages.
 - O `index.html` da raiz só redireciona para `v9/` (quem abre o endereço principal cai na versão atual).
 - As outras páginas do repositório (`rascunho-inicial.html`, que era a página da raiz, `v2/`, `versao-anterior.html`) são rascunhos antigos. A base é a V9; a V8 fica em `v8/` para comparar.
 
@@ -91,7 +92,7 @@ Painel do dono (com login e banco): abrir e fechar a loja, na mão ou pelo horá
 - No lançamento: tirar o `noindex` e os rascunhos antigos.
 
 **Em estudo, ainda não combinado com o cliente**
-- Painel do dono: criar as contas dos donos no Supabase e colocar os e-mails na tabela `donos`. Depois: "Esqueci a senha" por e-mail (quando o site tiver o endereço definitivo) e, se quiserem, guardar os pedidos.
+- Painel do dono: **primeiro desligar o cadastro aberto** no Supabase (Authentication > Sign In / Providers > "Allow new users to sign up"), senão um estranho pode criar a conta com o e-mail de um dono antes dele. Depois criar as contas dos donos e colocar os e-mails na tabela `donos`. Depois: "Esqueci a senha" por e-mail (quando o site tiver o endereço definitivo) e, se quiserem, guardar os pedidos.
 - Ler o PDF da dieta e já preencher a mensagem.
 - Cartão fidelidade.
 

@@ -36,16 +36,19 @@ revoke all on function public.eh_dono() from public;
 grant execute on function public.eh_dono() to anon, authenticated;
 
 -- só ler e atualizar; ninguém pelo site cria ou apaga o registro da loja, nem mexe na lista de donos
-revoke insert, delete, truncate on public.loja  from anon, authenticated;
-revoke insert, update, delete, truncate on public.donos from anon, authenticated;
+revoke all on public.loja, public.donos from anon;
+revoke insert, delete, truncate on public.loja  from authenticated;
+revoke insert, update, delete, truncate on public.donos from authenticated;
 -- o dono logado lê e salva só a coluna dados (a regra abaixo confere se é dono); o site lê por loja_publica
 grant select on public.loja to authenticated;
 grant update (dados) on public.loja to authenticated;
 grant select on public.donos to authenticated;
 
+-- só dono lê a tabela direto (ela guarda o e-mail de quem salvou por último); o site lê por loja_publica
 drop policy if exists "todos leem a loja" on public.loja;
-create policy "todos leem a loja" on public.loja
-  for select to anon, authenticated using (true);
+drop policy if exists "donos leem a loja" on public.loja;
+create policy "donos leem a loja" on public.loja
+  for select to authenticated using (public.eh_dono());
 
 drop policy if exists "donos atualizam a loja" on public.loja;
 create policy "donos atualizam a loja" on public.loja
@@ -96,6 +99,8 @@ create policy "donos apagam fotos" on storage.objects
   for delete to authenticated using (bucket_id = 'fotos' and public.eh_dono());
 
 -- ---------- quem pode entrar no painel ----------
+-- Antes de tudo: em Authentication > Sign In / Providers, deixe "Allow new users to sign up" DESLIGADO.
+-- Ligado, um estranho pode criar a conta com o e-mail de um dono antes dele.
 -- Depois de criar a conta de cada dono em Authentication > Users, coloque o e-mail aqui (em minúsculas):
 -- insert into public.donos (email) values ('dono@exemplo.com') on conflict do nothing;
 
