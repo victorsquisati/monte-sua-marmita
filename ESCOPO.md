@@ -2,8 +2,8 @@
 
 Escopo para quem vai ajudar a construir. Situação em 30/12/2026. O cliente quer lançar em 31/12, com pedidos a partir de 01/01.
 
-- **Site oficial:** https://diasdemarmita.com.br (domínio registrado em 30/12, falta trocar os servidores no Registro.br). Enquanto isso: https://diasdemarmita-pedidos.netlify.app e o painel em https://diasdemarmita-pedidos.netlify.app/admin/
-- **Hospedagem:** Cloudflare, plano grátis, Worker `diasdemarmita` (só arquivos estáticos), na conta do Victor. `diasdemarmita.com.br` e `www` já estão ligados a ele. O envio é manual, pelo painel da Cloudflare: a pasta enviada é a `v9/` na raiz, com o `admin/` dentro (`../v9/` vira `../`) e o `_headers`. A cópia no Netlify (`diasdemarmita-pedidos`) é provisória e sai depois que o domínio abrir.
+- **Site oficial:** https://diasdemarmita.com.br (no ar desde 30/12, 18h03, com https) e o painel em https://diasdemarmita.com.br/admin/
+- **Hospedagem:** Cloudflare, plano grátis, Worker `diasdemarmita` (só arquivos estáticos), na conta do Victor. `diasdemarmita.com.br` e `www` já estão ligados a ele. O envio é manual, pelo painel da Cloudflare: a pasta enviada é a `v9/` na raiz, com o `admin/` dentro (`../v9/` vira `../`) e o `_headers`. **Por enquanto o domínio abre pela cópia do Netlify** (`diasdemarmita-pedidos`, `A` → `75.2.60.5` na zona do Registro.br), até a troca de servidores. Enquanto for assim, mudança no site precisa ser enviada nos dois lugares.
 - **Onde está o código:** branch `reuniao-19-12`, na PR 7, pastas `v9/` e `admin/`. É aqui que se edita.
 - **A `v10/` da `main`** é a cópia de teste que estava no GitHub Pages até 29/12. Não edite lá.
 - **Páginas antigas ainda no ar:** a página principal do link, `v2/`, `v8/`, `v9/` e `versao-anterior.html` da `main` têm preço velho e não leem o banco. `previa/` também é antiga, e o painel dela não salva mais. Tudo isso sai no lançamento.
@@ -90,7 +90,7 @@ Painel do dono (com login e banco): abrir e fechar a loja, na mão ou pelo horá
 
 **Para construir**
 - Testar em iPhone e Android de verdade, também no navegador do Instagram: um pedido completo e o QR do Pix lido por um app de banco.
-- Trocar os servidores DNS no Registro.br para `alberto.ns.cloudflare.com` e `brianna.ns.cloudflare.com` (liberado em 30/12 perto das 18h). Depois, tirar a cópia do Netlify.
+- Trocar os servidores DNS no Registro.br para `alberto.ns.cloudflare.com` e `brianna.ns.cloudflare.com` (a tentativa de 30/12, 17h58, não ficou registrada). Só depois de o domínio abrir pela Cloudflare, tirar a cópia do Netlify.
 - Tirar do ar as páginas antigas do GitHub Pages.
 - Criar no Supabase as contas de dono que faltam e colocar os e-mails na tabela `donos`.
 
