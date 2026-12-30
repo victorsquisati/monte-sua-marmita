@@ -1,4 +1,4 @@
-# Cabeçalhos de segurança lidos pelo Netlify e pela Cloudflare Pages (o GitHub Pages ignora este arquivo).
+# Cabeçalhos de segurança lidos pela Cloudflare e pelo Netlify (o GitHub Pages ignora este arquivo).
 # A lista do que cada página pode carregar fica no <meta> do v9/index.html e do admin/index.html.
 /*
   X-Content-Type-Options: nosniff
