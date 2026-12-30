@@ -43,7 +43,7 @@ npx serve
 - **Pix:** mais 3%, calculado depois do desconto por quantidade.
 - **Troca no combo:** tirar não muda o preço; trocar soma a diferença. Regra provisória, falta o cliente aprovar.
 - **Cupom:** só vai escrito na mensagem. O site não valida.
-- **Pagamento:** Pix, crédito, débito, VR, Alelo, Coop Certo e Ticket. É só informado, ninguém paga pelo site.
+- **Pagamento:** Pix, crédito, débito, VR, Alelo, Coop Certo e Ticket. É só informado, menos o Pix: o site mostra um QR Code e um código copia e cola com o valor do pedido (`v9/pix.js`). O site não sabe se foi pago; a pessoa manda o comprovante no WhatsApp.
 - **Encomenda:** entrega a partir do dia seguinte, das 12h às 14h ou das 18h30 às 20h. Se o dono marcar um horário de corte, depois dele a primeira data passa a ser o outro dia. Só aparecem os dias da semana com entrega, e as datas sem entrega (feriados, folgas) ficam bloqueadas.
 - **Loja aberta ou fechada:** o dono escolhe no painel entre abrir e fechar na mão, todo dia, ou pelo horário (dias da semana e hora de abrir e de fechar, com "fechar por hoje" e "abrir hoje" para exceções). Com a loja fechada, ele escolhe se o site deixa agendar para os próximos dias ou não aceita pedido nenhum.
 - **Em dias diferentes:** a pessoa marca no calendário os dias que quiser (até `MAX_DIAS`, hoje 4) e escolhe quantas unidades de cada item vão em cada dia. Combo vai inteiro. Só deixa enviar quando todo item tem dia e nenhum dia fica vazio. A mensagem lista o que chega em cada data.

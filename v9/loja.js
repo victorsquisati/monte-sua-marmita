@@ -33,8 +33,8 @@ const chaveNome = s => String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g
 const precoOk = (v, cat) => cat==="pronta" ? typeof v==="number"&&v>0 : tipoDe(v)==="object"&&["P","M","G"][cat==="pratos"?"some":"every"](t=>typeof v[t]==="number"&&v[t]>0);   // prato pode não ter todos os tamanhos
 function confereProdutos(lista, cat){   // tira o produto sem nome ou sem preço válido; o resto dele é limpo campo a campo
   if(tipoDe(lista)!=="array")return null;
-  return lista.filter(p=>tipoDe(p)==="object"&&typeof p.n==="string"&&p.n.trim()&&precoOk(p.preco,cat)&&(cat!=="combos"||(tipoDe(p.itens)==="array"&&p.itens.length&&p.itens.every(i=>typeof i==="string"))))
-    .map(p=>{const r={n:semTags(p.n),preco:p.preco};   // os textos vão para a página: tira < e >
+  return lista.filter(p=>tipoDe(p)==="object"&&typeof p.n==="string"&&p.n.trim()&&(precoOk(p.preco,cat)||(cat==="pronta"&&p.esgotado===true))&&(cat!=="combos"||(tipoDe(p.itens)==="array"&&p.itens.length&&p.itens.every(i=>typeof i==="string"))))
+    .map(p=>{const r={n:semTags(p.n)};if(precoOk(p.preco,cat))r.preco=p.preco;if(cat==="pronta"&&p.esgotado===true)r.esgotado=true;   // os textos vão para a página: tira < e >
       for(const k of ["img","d","prot"])if(typeof p[k]==="string")r[k]=k==="img"?p[k]:semTags(p[k]);
       for(const k of ["top","oculto","naoMarmita"])if(p[k]===true)r[k]=true;
       if(p.doce===true)r.naoMarmita=true;   // nome antigo do mesmo campo

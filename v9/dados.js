@@ -2,7 +2,7 @@
    Este é o PADRÃO. O dono muda tudo isso no painel (/admin); o que ele salva passa por cima daqui (veja loja.js).
    Para mudar o padrão à mão, edite aqui ou use "Exportar" no painel e cole o resultado neste arquivo. */
 const LOJA_PADRAO = {
-  versao: 1,
+  versao: 2,
   empresa: {nome:"Dias de Marmita", cnpj:"55.712.462/0001-23", contato:"WhatsApp (44) 99100-3435"},   // CNPJ e contato: aparece no aviso de privacidade quando CNPJ ou contato estiverem preenchidos
   whatsapp: "5544991003435",                                               // só dígitos, com 55 e DDD
 
@@ -47,9 +47,10 @@ const LOJA_PADRAO = {
     {n:"Macarrão com patinho moído",img:"cliente/pronta-macarrao",d:"Tamanho M",preco:30},
     {n:"Arroz com ragu",img:"cliente/ragu",d:"Carne desfiada, tamanho M",preco:30},
     {n:"Purê de mandioca com frango desfiado",img:"comida/frango-desfiado",d:"Tamanho M",preco:25.5},
-    {n:"Brownie",img:"cliente/brownie",d:"Para depois do almoço.",preco:12.5,naoMarmita:true},
+    {n:"Brownie",img:"cliente/brownie",d:"Sem glúten. Contém lactose.",preco:15,naoMarmita:true},
     {n:"Açaizinho tradicional",img:"cliente/acaizinho-tradicional",d:"70 ml, com banana e guaraná. Pode conter soja.",preco:4,naoMarmita:true},
-    {n:"Açaizinho zero açúcar",img:"cliente/acaizinho-zero",d:"70 ml, com banana e guaraná. Só 41 kcal. Pode conter soja.",preco:4.5,naoMarmita:true}],
+    {n:"Açaizinho zero açúcar",img:"cliente/acaizinho-zero",d:"70 ml, com banana e guaraná. Só 41 kcal. Pode conter soja.",preco:4.5,naoMarmita:true},
+    {n:"Açaizinho protein",img:"cliente/acaizinho-protein",d:"70 ml, com 10 g de proteína e zero açúcar. Só 76 kcal. Pode conter soja.",naoMarmita:true,esgotado:true}],   // esgotado: aparece como Indisponível; pode ficar sem preço
 
   /* monte a sua · precos: por tipo de proteína [P, M, G] · carbos: [nome, foto, acréscimo] · prots: [nome, foto, tipo] · extras: [nome, preço]
      kcal: calorias de cada ingrediente, preenchidas pelo dono no painel. "c:Nome" carboidrato e "p:Nome" proteína em kcal a cada 100 g;
