@@ -28,12 +28,13 @@ function confere(p, s){
   return tipoDe(s)===tp&&(tp!=="number"||isFinite(s))?s:p;
 }
 const textos = o => tipoDe(o)==="object"?Object.fromEntries(Object.entries(o).filter(([,v])=>typeof v==="string")):{};
-const semTags = s => s.replace(/[<>]/g,"");
-const precoOk = (v, unico) => unico ? typeof v==="number"&&v>0 : tipoDe(v)==="object"&&["P","M","G"].every(t=>typeof v[t]==="number"&&v[t]>0);
+const semTags = s => s.replace(/[<>|]/g,"").replace(/"/g,"”");   // aspas e | também saem: o nome entra em atributo e na chave do item
+const chaveNome = s => String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();   // "Almôndegas" vira "almondegas": acha a descrição pelo nome
+const precoOk = (v, cat) => cat==="pronta" ? typeof v==="number"&&v>0 : tipoDe(v)==="object"&&["P","M","G"][cat==="pratos"?"some":"every"](t=>typeof v[t]==="number"&&v[t]>0);   // prato pode não ter todos os tamanhos
 function confereProdutos(lista, cat){   // tira o produto sem nome ou sem preço válido; o resto dele é limpo campo a campo
   if(tipoDe(lista)!=="array")return null;
-  return lista.filter(p=>tipoDe(p)==="object"&&typeof p.n==="string"&&p.n.trim()&&precoOk(p.preco,cat==="pronta")&&(cat!=="combos"||(tipoDe(p.itens)==="array"&&p.itens.length&&p.itens.every(i=>typeof i==="string"))))
-    .map(p=>{const r={n:semTags(p.n),preco:p.preco};   // os textos vão para a página: tira < e >
+  return lista.filter(p=>tipoDe(p)==="object"&&typeof p.n==="string"&&p.n.trim()&&(precoOk(p.preco,cat)||(cat==="pronta"&&p.esgotado===true))&&(cat!=="combos"||(tipoDe(p.itens)==="array"&&p.itens.length&&p.itens.every(i=>typeof i==="string"))))
+    .map(p=>{const r={n:semTags(p.n)};if(precoOk(p.preco,cat))r.preco=p.preco;if(cat==="pronta"&&p.esgotado===true)r.esgotado=true;   // os textos vão para a página: tira < e >
       for(const k of ["img","d","prot"])if(typeof p[k]==="string")r[k]=k==="img"?p[k]:semTags(p[k]);
       for(const k of ["top","oculto","naoMarmita"])if(p[k]===true)r[k]=true;
       if(p.doce===true)r.naoMarmita=true;   // nome antigo do mesmo campo
@@ -43,7 +44,7 @@ function confereProdutos(lista, cat){   // tira o produto sem nome ou sem preço
 }
 /* Monte a sua: carboidrato [nome, foto, acréscimo], proteína [nome, foto, tipo], extra [nome, preço].
    Um true no fim do item = oculto no site. Nome sem | , ; > porque o site usa esses sinais para montar o pedido. */
-const nomeMonte = s => typeof s==="string" ? s.replace(/[<>|,;]/g,"").trim().replace(/\s+/g," ").slice(0,50) : "";
+const nomeMonte = s => typeof s==="string" ? s.replace(/[<>|,;]/g,"").replace(/"/g,"”").trim().replace(/\s+/g," ").slice(0,50) : "";
 const fotoMonte = a => typeof a==="string"&&/^(data:image\/[\w+.-]+;base64,[\w+/=]+|https:\/\/[^\s"'<>()]+|[\w\/-]+)$/.test(a) ? a : "";
 const REAIS = new Set(["almondegas","carne-moida","frango-creme-milho","frango-grelhado","grao-de-bico","ragu","strogonoff-frango"]);   // fotos do cliente em img/cliente; as outras em img/comida
 function confereMonte(p, s){
@@ -58,6 +59,8 @@ function confereMonte(p, s){
   r.prots=lista(s.prots,c=>typeof c[2]==="string"&&Object.hasOwn(p.precos,c[2])?[nomeMonte(c[0]),fotoMonte(c[1]),c[2],...fim(c[3])]:null)||r.prots;
   r.extras=lista(s.extras,c=>preco(c[1])&&!/^carbo extra/i.test(c[0])?[nomeMonte(c[0]),c[1],...fim(c[2])]:null,true)||r.extras;
   if(preco(s.carboExtra))r.carboExtra=s.carboExtra;   // o carbo extra virou campo próprio: o extra antigo com esse nome sai da lista
+  if(tipoDe(s.protExtra)==="object")for(const t of Object.keys(p.protExtra))if(preco(s.protExtra[t]))r.protExtra[t]=s.protExtra[t];
+  for(const [k,v] of Object.entries(textos(s.desc)))r.desc[chaveNome(k)]=semTags(v).slice(0,300);   // vazia = o dono tirou a descrição
   if(tipoDe(s.kcal)==="object")r.kcal=Object.fromEntries(Object.entries(s.kcal).filter(([k,v])=>/^([cpe]:.{1,60}|legumes)$/.test(k)&&typeof v==="number"&&v>0&&v<=5000));   // calorias por ingrediente
   return r;
 }
@@ -111,11 +114,11 @@ async function carregaLoja(){
   LOJA=juntaLoja(LOJA_PADRAO,j.dados);salvaLoja(j.dados);return true;
 }
 /* com o site aberto: o dono pode ter aberto ou fechado a loja. Só o estado muda na hora;
-   cardápio e preços novos valem quando a página for aberta de novo */
+   cardápio e preços novos valem quando a página abrir de novo: LOJA_MUDOU faz a sacola recarregar antes de enviar (app.js) */
 async function atualizaEstado(){
   if(MODO_DEMO){const d=lojaSalva();if(!d)return false;LOJA.status=juntaLoja(LOJA_PADRAO,d).status;return true}   // demonstração: o painel grava neste aparelho
   const j=await lojaDoBanco(4000);if(!j)return false;
-  const novo=juntaLoja(LOJA_PADRAO,j.dados);LOJA.status=novo.status;salvaLoja(j.dados);return true;
+  const novo=juntaLoja(LOJA_PADRAO,j.dados),sem=o=>JSON.stringify({...o,status:0});window.LOJA_MUDOU=sem(novo)!==sem(LOJA);LOJA.status=novo.status;salvaLoja(j.dados);return true;
 }
 /* hora de Maringá pelo relógio do servidor, mesmo que o celular esteja com a hora ou o fuso errados.
    As contas de dia e hora usam getHours/getDate, então a data devolvida já vem "no fuso" de Brasília (UTC−3) */
@@ -126,7 +129,7 @@ function agoraLoja(){
 
 /* páginas que dependem dos dados carregam depois deles: <script src="loja.js" data-depois="app.js"> */
 (()=>{const s=document.currentScript,depois=s&&s.dataset.depois;if(!depois)return;
-  const vai=()=>{const x=document.createElement("script");x.src=depois;document.body.append(x)};
+  const vai=()=>{const x=document.createElement("script");x.src=depois;x.onerror=()=>setTimeout(vai,2000);document.body.append(x)};
   if(s.dataset.espera==="nao")vai();else carregaLoja().finally(vai);
 })();
 
