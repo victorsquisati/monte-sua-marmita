@@ -90,7 +90,7 @@ Painel do dono (com login e banco): abrir e fechar a loja, na mão ou pelo horá
 
 **Para construir**
 - Testar em iPhone e Android de verdade, também no navegador do Instagram: um pedido completo e o QR do Pix lido por um app de banco.
-- Na Cloudflare, falta ligar o redirecionamento de `http` para `https` e de `www` para o endereço principal. A Cloudflare tenta incluir um contador de visitas dela (`static.cloudflareinsights.com`), e a CSP barra: sem efeito no site. Depois, desligar a cópia do Netlify.
+- Desligar o domínio da cópia do Netlify (30/12, depois das 22h15). Na Cloudflare já estão ligados `http` → `https` (Always Use HTTPS) e `www` → endereço principal (Redirect Rule). Ela tenta incluir um contador de visitas (`static.cloudflareinsights.com`), e a CSP barra: sem efeito no site.
 - Tirar do ar as páginas antigas do GitHub Pages.
 - Criar no Supabase as contas de dono que faltam e colocar os e-mails na tabela `donos`.
 
