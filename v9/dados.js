@@ -64,8 +64,9 @@ const LOJA_PADRAO = {
     protExtra: {frango:2,suino:2.5,carne:4.5,tilapia:5.5,vegetal:2},   // 50 g de proteína a mais, pelo tipo · 0 = não oferece
     kcal: {
       "c:Arroz branco":128,"c:Arroz integral":124,"c:Penne sem glúten":150,"c:Purê de mandioquinha":90,"c:Purê de batata":85,"c:Batata assada":105,"c:Purê de cabotiá":55,"c:Purê de mandioca":130,
-      "p:Frango grelhado":159,"p:Strogonoff de frango":157,"p:Frango desfiado":163,"p:Frango ao creme de milho":140,"p:Patinho moído":210,"p:Strogonoff de carne":173,"p:Carne de panela (ragu)":200,"p:Almôndegas":190,"p:Tiras de carne":215,"p:Filé mignon suíno":170,"p:Filé de tilápia":128,"p:Lentilha":93,"p:Grão-de-bico":164,
-      "e:Grão-de-bico (60 g)":98},
+      "p:Frango grelhado":159,"p:Strogonoff de frango":157,"p:Frango desfiado":163,"p:Frango ao creme de milho":140,"p:Patinho moído":210,"p:Strogonoff de carne":173,"p:Carne de panela (ragu)":200,"p:Almôndegas":190,"p:Tiras de carne":215,"p:Filé mignon suíno":170,"p:Filé de tilápia":128,"p:Lentilha":93,"p:Grão-de-bico":164,"p:Strogonoff de grão-de-bico":157,
+      "e:Grão-de-bico (60 g)":98,"e:Feijão (100 g)":76,"e:Lentilha":56,"e:Fatia de mussarela":66,"e:Legumes a mais (50 g)":30,
+      "legumes":50},
     /* descrição que aparece ao segurar o dedo, passar o mouse ou tocar no "i" · chave: o nome sem acento e em minúsculas */
     desc: {
       "legumes":"Mix de legumes frescos, refogado em temperos naturais e ervas, sem adição de gorduras ou conservantes. Acompanha: abóbora cabotiá, batata-doce crispy, batata inglesa assada, cenoura e cabotiá assado.",
