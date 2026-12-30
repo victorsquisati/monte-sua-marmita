@@ -47,7 +47,7 @@ const LOJA_PADRAO = {
     {n:"Macarrão com patinho moído",img:"cliente/pronta-macarrao",d:"Tamanho M",preco:30},
     {n:"Arroz com ragu",img:"cliente/ragu",d:"Carne desfiada, tamanho M",preco:30},
     {n:"Purê de mandioca com frango desfiado",img:"comida/frango-desfiado",d:"Tamanho M",preco:25.5},
-    {n:"Brownie",img:"cliente/brownie",d:"Sem glúten. Contém lactose.",preco:15,naoMarmita:true},
+    {n:"Brownie",img:"cliente/brownie",d:"120 g. Sem glúten. Contém lactose.",preco:15,naoMarmita:true},
     {n:"Açaizinho tradicional",img:"cliente/acaizinho-tradicional",d:"70 ml, com banana e guaraná. Pode conter soja.",preco:4,naoMarmita:true},
     {n:"Açaizinho zero açúcar",img:"cliente/acaizinho-zero",d:"70 ml, com banana e guaraná. Só 41 kcal. Pode conter soja.",preco:4.5,naoMarmita:true},
     {n:"Açaizinho protein",img:"cliente/acaizinho-protein",d:"70 ml, com 10 g de proteína e zero açúcar. Só 76 kcal. Pode conter soja.",naoMarmita:true,esgotado:true}],   // esgotado: aparece como Indisponível; pode ficar sem preço
