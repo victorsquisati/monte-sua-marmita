@@ -3,7 +3,7 @@
 Escopo para quem vai ajudar a construir. Situação em 30/12/2026. O cliente quer lançar em 31/12, com pedidos a partir de 01/01.
 
 - **Site oficial:** https://diasdemarmita.com.br (no ar desde 30/12, 18h03, com https) e o painel em https://diasdemarmita.com.br/admin/
-- **Hospedagem:** Cloudflare, plano grátis, Worker `diasdemarmita` (só arquivos estáticos), na conta do Victor. `diasdemarmita.com.br` e `www` serão ligados a ele quando a Cloudflare ativar o domínio; até lá, a zona de lá aponta para o Netlify, para o site não cair na troca. O envio é manual, pelo painel da Cloudflare: a pasta enviada é a `v9/` na raiz, com o `admin/` dentro (`../v9/` vira `../`) e o `_headers`. **Por enquanto o domínio abre pela cópia do Netlify** (`diasdemarmita-pedidos`, `A` → `75.2.60.5` na zona do Registro.br), até a troca de servidores. Enquanto for assim, mudança no site precisa ser enviada nos dois lugares.
+- **Hospedagem:** Cloudflare, plano grátis, Worker `diasdemarmita` (só arquivos estáticos), na conta do Victor. `diasdemarmita.com.br` e `www` estão ligados a ele desde 30/12, 20h07 (servidores `alberto.ns.cloudflare.com` e `brianna.ns.cloudflare.com` no Registro.br). O envio é manual, pelo painel da Cloudflare: a pasta enviada é a `v9/` na raiz, com o `admin/` dentro (`../v9/` vira `../`) e o `_headers`. A cópia no Netlify (`diasdemarmita-pedidos`) não é mais usada pelo domínio e vai ser desligada.
 - **Onde está o código:** branch `reuniao-19-12`, na PR 7, pastas `v9/` e `admin/`. É aqui que se edita.
 - **A `v10/` da `main`** é a cópia de teste que estava no GitHub Pages até 29/12. Não edite lá.
 - **Páginas antigas ainda no ar:** a página principal do link, `v2/`, `v8/`, `v9/` e `versao-anterior.html` da `main` têm preço velho e não leem o banco. `previa/` também é antiga, e o painel dela não salva mais. Tudo isso sai no lançamento.
@@ -90,7 +90,7 @@ Painel do dono (com login e banco): abrir e fechar a loja, na mão ou pelo horá
 
 **Para construir**
 - Testar em iPhone e Android de verdade, também no navegador do Instagram: um pedido completo e o QR do Pix lido por um app de banco.
-- Servidores DNS da Cloudflare (`alberto.ns.cloudflare.com` e `brianna.ns.cloudflare.com`) já salvos no Registro.br em 30/12, 17h58; ele aplica perto das 19h58. Depois, ligar o domínio ao Worker no lugar dos registros do Netlify. Só depois de o domínio abrir pela Cloudflare, tirar a cópia do Netlify.
+- Na Cloudflare, falta ligar o redirecionamento de `http` para `https` e de `www` para o endereço principal. A Cloudflare tenta incluir um contador de visitas dela (`static.cloudflareinsights.com`), e a CSP barra: sem efeito no site. Depois, desligar a cópia do Netlify.
 - Tirar do ar as páginas antigas do GitHub Pages.
 - Criar no Supabase as contas de dono que faltam e colocar os e-mails na tabela `donos`.
 
