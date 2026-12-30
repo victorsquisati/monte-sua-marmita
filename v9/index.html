@@ -6,7 +6,6 @@
      Mudou uma letra do <script> em linha lá embaixo? O código sha256 muda junto: o console do navegador mostra o novo -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WeBWcE66URbKeMYNCa7nBo8q3b/mofmhD2VISjnR4SI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://mzkarfpmfzcudemqkhdm.supabase.co; font-src 'self'; connect-src https://mzkarfpmfzcudemqkhdm.supabase.co https://viacep.com.br; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex">
 <title>Dias de Marmita · Faça seu pedido</title>
 <meta name="description" content="Marmitas saudáveis em Maringá. Combos, pratos da casa, marmitas montadas do seu jeito, dietas personalizadas e pronta entrega.">
 <meta name="theme-color" content="#FFFBF0">
@@ -20,8 +19,9 @@
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Dias de Marmita · Faça seu pedido">
 <meta property="og:description" content="Marmitas saudáveis em Maringá. Escolha, agende e envie pelo WhatsApp.">
-<meta property="og:url" content="https://victorsquisati.github.io/monte-sua-marmita/v9/">
-<meta property="og:image" content="https://victorsquisati.github.io/monte-sua-marmita/v9/img/compartilhar.jpg">
+<link rel="canonical" href="https://diasdemarmita.com.br/">
+<meta property="og:url" content="https://diasdemarmita.com.br/">
+<meta property="og:image" content="https://diasdemarmita.com.br/img/compartilhar.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Bolota, o mascote da Dias de Marmita, ao lado da frase Seus dias, resolvidos.">
@@ -29,7 +29,7 @@
 <link rel="apple-touch-icon" href="img/icone-180.png">
 <link rel="icon" type="image/png" href="img/icone-64.png">
 <link rel="preload" as="font" type="font/woff2" href="fontes/lilita-one.woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=3115">
+<link rel="stylesheet" href="estilo.css?v=3116">
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -72,7 +72,6 @@
 </div></header>
 
 <main id="conteudo" class="w" tabindex="-1">
-<p class="exemplo" id="exemplo" hidden>Filtros, proteína e selo com dados de exemplo.</p>
 
 <!-- ============ INÍCIO ============ -->
 <section class="tela on" id="inicio" aria-labelledby="t-inicio">
@@ -323,8 +322,8 @@ document.addEventListener("click",cedo);
    app.js liga window.abriu na última linha. Vem antes do dados.js, para valer mesmo se ele travar. JavaScript antigo de propósito */
 var voltas=0;setTimeout(function avisa(){if(window.abriu)return;var e=document.getElementById("estado"),n=typeof LOJA_PADRAO==="object"?LOJA_PADRAO.whatsapp:"";if(!n&&!window.structuredClone&&++voltas<8){setTimeout(avisa,1200);return}e.className="estado fechado";e.innerHTML='<span><b>O cardápio não abriu.</b> <a href="">Tentar de novo</a>'+(n?' ou <a href="https://wa.me/'+n+'">pedir pelo WhatsApp</a>':"")+"</span>";scrollTo(0,0)},window.structuredClone?10000:1500);
 </script>
-<script src="dados.js?v=3115"></script>
-<script src="pix.js?v=3115"></script>
-<script src="loja.js?v=3115" data-depois="app.js?v=3115"></script>
+<script src="dados.js?v=3116"></script>
+<script src="pix.js?v=3116"></script>
+<script src="loja.js?v=3116" data-depois="app.js?v=3116"></script>
 </body>
 </html>

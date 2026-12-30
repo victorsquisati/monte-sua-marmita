@@ -35,8 +35,6 @@ const PROT_MAIS = 50;   // gramas da proteína a mais
 const TAXA = L.entrega.taxa, TAXAS = L.entrega.taxas, RETIRADA = L.entrega.retirada, END_RETIRADA = L.entrega.endRetirada;   // taxa por entrega; cidades com taxa própria
 /* ficha de cada combo ou prato: restrições, proteína e selo Mais pedido, como o dono marcou */
 const FICHA = Object.fromEntries([...COMBOS,...PRATOS].filter(p=>p.top||p.restr?.length||p.prot).map(p=>[p.n,{restr:p.restr||[],prot:p.prot||"",top:!!p.top}]));
-const EXEMPLO = new URLSearchParams(location.search).has("exemplo");   // ?exemplo no link mostra como fica preenchido
-if(EXEMPLO)Object.assign(FICHA,{"Leve":{restr:["Low carb"],prot:"25 a 32 g"},"Energia":{prot:"28 a 35 g",top:true},"Os Preferidos do Chef":{prot:"26 a 34 g"},"Caseiro":{prot:"24 a 30 g"},"Omelete de frango":{prot:"18 g"},"Fricassê de frango":{prot:"30 g",top:true},"Escondidinho de carne moída":{restr:["Sem glúten"],prot:"27 g"}});
 const PROVISORIO = L.provisorio;   // preços ainda não confirmados: mostram "a confirmar"
 /* ============================================================================================== */
 
@@ -307,7 +305,6 @@ document.querySelectorAll(".restr").forEach(f=>{
   if(!nomes.length)return;f.hidden=false;
   ["Todos",...nomes].forEach((n,i)=>{const b=document.createElement("button");b.textContent=n;b.setAttribute("aria-pressed",!i);b.onclick=()=>{[...f.children].forEach(x=>x.setAttribute("aria-pressed",x===b));cs.forEach(c=>c.hidden=!!i&&!c._restr.includes(n))};f.appendChild(b)});
 });
-$("exemplo").hidden=!EXEMPLO;
 
 /* ---------- personalizar combo ---------- */
 let aj=null;   // {c,t,mods,chave}; chave existe quando a mudança é num combo que já está na sacola

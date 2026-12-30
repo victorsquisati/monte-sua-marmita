@@ -569,7 +569,6 @@ html{scroll-padding-top:76px}
 .bt.leve{background:transparent;box-shadow:none;color:var(--tinta)}
 .bt.leve .icone{color:var(--verde)}
 .nada{padding:28px 16px;text-align:center;color:var(--apoio)}
-.exemplo{margin:8px 0;padding:8px 14px;border-radius:12px;background:var(--tinta);color:var(--creme);font-size:14px;text-align:center}
 
 /* personalizar o combo */
 .marm{padding:16px 16px 8px;border-radius:var(--r-card);background:var(--papel);box-shadow:var(--cartao)}

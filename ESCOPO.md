@@ -1,16 +1,16 @@
 # Dias de Marmita · Site de pedidos
 
-Escopo para quem vai ajudar a construir. Situação em 29/12/2026. O cliente quer lançar em 31/12, com pedidos a partir de 01/01.
+Escopo para quem vai ajudar a construir. Situação em 30/12/2026. O cliente quer lançar em 31/12, com pedidos a partir de 01/01.
 
-- **Ver no ar (atual, V10):** https://victorsquisati.github.io/monte-sua-marmita/v10/ e o painel em https://victorsquisati.github.io/monte-sua-marmita/v10/admin/
+- **Site oficial:** https://diasdemarmita.com.br (domínio registrado em 30/12, falta apontar o DNS). Enquanto isso: https://diasdemarmita-pedidos.netlify.app e o painel em https://diasdemarmita-pedidos.netlify.app/admin/
+- **Hospedagem:** Netlify, plano grátis, site `diasdemarmita-pedidos`, na conta do Victor. O envio é manual: a pasta enviada é a `v9/` na raiz, com o `admin/` dentro (`../v9/` vira `../`) e o `_headers`. São 300 créditos por mês para a conta toda; cada envio gasta 15 e cada GB gasta 20. Se acabar, os sites param até o mês virar.
 - **Onde está o código:** branch `reuniao-19-12`, na PR 7, pastas `v9/` e `admin/`. É aqui que se edita.
-- **O que é a `v10/`:** só a cópia publicada, na `main`. Não edite lá. Ela é a `v9/` com o `admin/` dentro; na cópia, os caminhos `../v9/` do painel viram `../` e o endereço do cartão do link (`og:`) aponta para `v10/`.
+- **A `v10/` da `main`** é a cópia de teste que estava no GitHub Pages até 29/12. Não edite lá.
 - **Páginas antigas ainda no ar:** a página principal do link, `v2/`, `v8/`, `v9/` e `versao-anterior.html` da `main` têm preço velho e não leem o banco. `previa/` também é antiga, e o painel dela não salva mais. Tudo isso sai no lançamento.
-- **`?exemplo` no endereço:** liga filtros, proteína e "Mais pedido" com dados inventados, inclusive "Sem glúten". Serve só para mostrar a ideia; não mandar para cliente e tirar no lançamento.
 - **Arquivos:** em `v9/`, sem framework e sem build: `index.html` (as telas), `estilo.css` (a aparência), `dados.js` (cardápio, preços e regras padrão), `loja.js` (lê do banco o que o painel salvou e calcula aberto/fechado e dias de entrega pela hora do servidor), `pix.js` (QR Code e copia e cola) e `app.js` (a lógica)
 - **Painel do dono:** em `admin/` (`index.html`, `admin.css`, `admin.js`). Entra com e-mail e senha, e o botão "Senha" troca a senha de quem está logado. Só quem tem o e-mail na tabela `donos` consegue salvar.
 - **Banco:** Supabase, projeto `site-do-dias`. O esquema está em `supabase/esquema.sql` (tabela `loja` com um registro só, em JSON; tabela `donos`; função `loja_publica`, que devolve os dados e a hora do servidor; pasta `fotos`). O site usa só a chave pública, que deixa ler e não gravar. O cadastro público está desligado desde 29/12: a conta de cada dono é criada no Supabase em Authentication > Users > Add user, e depois o e-mail entra na tabela `donos`. Só dono lê a tabela `loja` direto.
-- **Travas de segurança (29/12):** `v9/index.html` e `admin/index.html` têm uma lista (CSP, no `<meta>` do alto) do que a página pode rodar e com quem pode conversar. Endereço novo de script, foto ou banco precisa entrar nessa lista, senão o navegador barra. O `<script>` em linha do site é liberado por um código sha256: mudou uma letra dele, mude o código (o console do navegador mostra o novo). O arquivo `_headers` traz os outros cabeçalhos e só vale na Cloudflare Pages.
+- **Travas de segurança (29/12):** `v9/index.html` e `admin/index.html` têm uma lista (CSP, no `<meta>` do alto) do que a página pode rodar e com quem pode conversar. Endereço novo de script, foto ou banco precisa entrar nessa lista, senão o navegador barra. O `<script>` em linha do site é liberado por um código sha256: mudou uma letra dele, mude o código (o console do navegador mostra o novo). O arquivo `_headers` traz os outros cabeçalhos e vale no Netlify (e na Cloudflare Pages, se mudar).
 - No branch `reuniao-19-12`, o `index.html` da raiz só redireciona para `v9/`. Na `main`, a página da raiz ainda é a antiga.
 - As outras páginas do repositório (`rascunho-inicial.html`, que era a página da raiz, `v2/`, `versao-anterior.html`) são rascunhos antigos. A base é a V9; a V8 fica em `v8/` para comparar.
 
@@ -79,7 +79,6 @@ Painel do dono (com login e banco): abrir e fechar a loja, na mão ou pelo horá
 ## Falta
 
 **Depende do cliente**
-- Domínio (registro.br, no nome da empresa).
 - Primeiro dia de entrega e hora limite para pedir para o dia seguinte. Hoje o site já aceita pedido para o dia seguinte, sem hora limite.
 - Taxa: por entrega (como está) ou por pedido?
 - Cancelamento até as 22h30 do dia anterior e os textos dos termos e da privacidade.
@@ -91,8 +90,8 @@ Painel do dono (com login e banco): abrir e fechar a loja, na mão ou pelo horá
 
 **Para construir**
 - Testar em iPhone e Android de verdade, também no navegador do Instagram: um pedido completo e o QR do Pix lido por um app de banco.
-- Hospedagem (a ideia é Cloudflare Pages) com o domínio. O `_headers` já está pronto. Trocar `og:url` e `og:image` em `v9/index.html`.
-- No lançamento: tirar o `noindex`, o `?exemplo` e as páginas antigas.
+- Apontar o DNS do domínio no Registro.br: `A` sem nome para `75.2.60.5` e `CNAME` `www` para `diasdemarmita-pedidos.netlify.app`.
+- Tirar do ar as páginas antigas do GitHub Pages.
 - Criar no Supabase as contas de dono que faltam e colocar os e-mails na tabela `donos`.
 
 **Em estudo, ainda não combinado com o cliente**
